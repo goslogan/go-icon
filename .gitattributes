@@ -1,0 +1,2 @@
+# The tests compare files byte for byte, so line endings must not change.
+* -text
