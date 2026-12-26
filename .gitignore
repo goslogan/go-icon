@@ -1,0 +1,47 @@
+# Compiled binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/bin/
+/dist/
+
+# Test binaries, coverage and profiles
+*.test
+*.out
+*.prof
+coverage.*
+*.coverprofile
+profile.cov
+
+# Dependency directory (remove this line if you commit vendored modules)
+/vendor/
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Visual Studio Code: ignore everything except shareable project config
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+*.code-workspace
+.history/
+*.vsix
+
+# Delve debugger output
+__debug_bin*
+
+# OS files
+.DS_Store
+Thumbs.db
+*~
