@@ -47,6 +47,8 @@ Differences from the C version:
 
 The package `github.com/goslogan/go-icon` lets Go programs run Icon code:
 
+    go get github.com/goslogan/go-icon
+
 ```go
 prog, err := icon.Compile("words.icn", `
 procedure words(s)
@@ -104,3 +106,9 @@ output and standard error together) as `prog.std`. Input, if any, goes in
 
 `internal/trans/testdata/errors.txt` has incorrect programs and the messages that
 C `icont` gives for them. `tpp.icn` is Icon's own test of the preprocessor.
+
+## Licence
+
+This is in the public domain, like the
+[C implementation of Icon](https://github.com/gtownsend/icon) that it is derived
+from. See [LICENSE](LICENSE).
