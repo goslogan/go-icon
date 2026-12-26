@@ -72,8 +72,9 @@ such as reading from a slow `Stdin` or multiplying huge integers.
 
 Unless `Config.Access` says otherwise, programs can't use files, commands, or
 environment variables. That is not enough to make hostile code safe to run,
-because nothing limits the memory that it uses. `$include` and `link` can read any
-file when a program is compiled.
+because nothing limits the memory that it uses. While a program is compiled,
+`$include` and `link` can read only what is in the directories in `Compiler.Path`,
+and with `CompileFiles`, those that the source files are in.
 
 ## Layout
 

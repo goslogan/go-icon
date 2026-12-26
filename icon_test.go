@@ -18,6 +18,7 @@ import (
 	"time"
 
 	icon "github.com/goslogan/go-icon"
+	"github.com/goslogan/go-icon/internal/trans"
 )
 
 var ctx = context.Background()
@@ -293,6 +294,98 @@ func TestCompile(t *testing.T) {
 	if _, err := new(icon.Compiler).CompileFiles(filepath.Join(dir, "none.icn")); !os.IsNotExist(err) {
 		t.Error(err)
 	}
+}
+
+// TestCompileAccess checks that programs can read only what is in the search path.
+func TestCompileAccess(t *testing.T) {
+	dir := t.TempDir()
+	path := func(s string) string { return filepath.Join(dir, filepath.FromSlash(s)) }
+	for _, d := range []string{"lib/sub", "src", "private"} {
+		if err := os.MkdirAll(path(d), 0o777); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for f, s := range map[string]string{
+		"lib/inc.icn":        "$define N 1\n",
+		"lib/sub/deep.icn":   "$define N 2\n",
+		"lib/leak.icn":       "$include \"" + filepath.ToSlash(path("private/secret.icn")) + "\"\n",
+		"private/secret.icn": "$define N 3\n",
+		"src/near.icn":       "$define N 4\n",
+		"src/main.icn":       "$include \"near.icn\"\nlink u\nprocedure n(); return N + u(); end\n",
+		"src/bad.icn":        "$include \"../private/secret.icn\"\nprocedure n(); return N; end\n",
+	} {
+		if err := os.WriteFile(path(f), []byte(s), 0o666); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Ucode, in a place that is allowed and in one that isn't.
+	for _, d := range []string{"lib/u", "private/p"} {
+		var stderr bytes.Buffer
+		name := filepath.Base(d)
+		u, n := trans.Translate(name+".icn", strings.NewReader("procedure "+name+"(); return 10; end\n"),
+			&trans.Options{Silent: true, Stderr: &stderr})
+		if n > 0 {
+			t.Fatal(stderr.String())
+		}
+		os.WriteFile(path(d+".u1"), u.U1, 0o666)
+		os.WriteFile(path(d+".u2"), u.U2, 0o666)
+	}
+	links := os.Symlink(path("private/secret.icn"), path("lib/link.icn")) == nil
+	if links {
+		os.Symlink(path("private/p.u1"), path("lib/q.u1"))
+		os.Symlink(path("private/p.u2"), path("lib/q.u2"))
+		os.Symlink(path("lib"), path("alias"))
+	}
+	t.Chdir(path("private")) // which is not to be searched
+
+	result := func(p *icon.Program, err error) string {
+		if err != nil {
+			return "error"
+		}
+		in, err := p.New(icon.Config{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer in.Close()
+		return call(in, "n")
+	}
+	lib := &icon.Compiler{Path: []string{path("lib"), path("missing")}}
+	none := new(icon.Compiler)
+	include := func(c *icon.Compiler, name, file string) string {
+		return result(c.Compile(name, "$include \""+filepath.ToSlash(file)+"\"\nprocedure n(); return N; end\n"))
+	}
+	link := func(c *icon.Compiler, file, proc string) string {
+		return result(c.Compile("x.icn", "link \""+filepath.ToSlash(file)+"\"\nprocedure n(); return "+proc+"(); end\n"))
+	}
+	secret := path("private/secret.icn")
+	check(t, "include", include(lib, "x.icn", "inc.icn"), "1")
+	check(t, "include by full name", include(lib, "x.icn", path("lib/sub/deep.icn")), "2")
+	check(t, "include outside", include(lib, "x.icn", secret), "error")
+	check(t, "include ..", include(lib, "x.icn", path("lib")+"/../private/secret.icn"), "error")
+	check(t, "include indirectly", include(lib, "x.icn", "leak.icn"), "error")
+	check(t, "include from the current directory", include(lib, "x.icn", "secret.icn"), "error")
+	check(t, "include without a path", include(none, "x.icn", secret), "error")
+	check(t, "include next to the name", include(none, secret, "secret.icn"), "error")
+	check(t, "include with .", include(&icon.Compiler{Path: []string{"."}}, "x.icn", "secret.icn"), "3")
+	check(t, "link", link(lib, "u", "u"), "10")
+	check(t, "link by full name", link(lib, path("lib/u"), "u"), "10")
+	check(t, "link outside", link(lib, path("private/p"), "p"), "error")
+	check(t, "link from the current directory", link(lib, "p", "p"), "error")
+	check(t, "link without a path", link(none, path("lib/u"), "u"), "error")
+	if links {
+		check(t, "include by a link", include(lib, "x.icn", "link.icn"), "error")
+		check(t, "link by a link", link(lib, "q", "p"), "error")
+		check(t, "path that is a link", include(&icon.Compiler{Path: []string{path("alias")}}, "x.icn", "inc.icn"), "1")
+	}
+	check(t, "files", result(lib.CompileFiles(path("src/main.icn"))), "14")
+	check(t, "files outside", result(lib.CompileFiles(path("src/bad.icn"))), "error")
+
+	// The message doesn't say whether the file exists.
+	message := func(file string) string {
+		_, err := lib.Compile("x.icn", "$include \""+filepath.ToSlash(path(file))+"\"\n")
+		return strings.ReplaceAll(fmt.Sprint(err), file, "FILE")
+	}
+	check(t, "message", message("private/secret.icn"), message("private/nothing.icn"))
 }
 
 func TestValues(t *testing.T) {

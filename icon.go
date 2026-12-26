@@ -44,12 +44,15 @@ import (
 )
 
 // Compiler says how to compile programs. The zero value is ready to use.
-//
-// While it is being compiled, a program can read any file with $include and link
-// declarations, whatever access it has when it runs.
 type Compiler struct {
-	// Path lists the directories to search, after the current one, for
-	// $include files, and for the ucode files that link declarations name.
+	// Path lists the directories to search for $include files, and for the
+	// ucode files that link declarations name. For CompileFiles, the
+	// directories that the source files are in come first.
+	//
+	// Nothing else can be read by a program while it is being compiled, so a
+	// file name in it is of no use if it leads anywhere else, even by way of a
+	// symbolic link. In particular, the current directory isn't searched
+	// unless Path includes ".".
 	Path []string
 	// Defines lists preprocessor symbols to define with the value 1.
 	Defines []string
@@ -85,7 +88,7 @@ func Compile(name, source string) (*Program, error) { return new(Compiler).Compi
 //
 // The program doesn't need a main procedure unless [Interp.Main] is to be used.
 func (c *Compiler) Compile(name, source string) (*Program, error) {
-	return c.compile([]string{name}, func(string) (io.ReadCloser, error) {
+	return c.compile([]string{name}, false, func(string) (io.ReadCloser, error) {
 		return io.NopCloser(strings.NewReader(source)), nil
 	})
 }
@@ -95,12 +98,14 @@ func (c *Compiler) CompileFiles(names ...string) (*Program, error) {
 	if len(names) == 0 {
 		return nil, errors.New("icon: no files to compile")
 	}
-	return c.compile(names, func(name string) (io.ReadCloser, error) { return os.Open(name) })
+	return c.compile(names, true, func(name string) (io.ReadCloser, error) { return os.Open(name) })
 }
 
 var identifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z_0-9]*$`)
 
-func (c *Compiler) compile(names []string, open func(string) (io.ReadCloser, error)) (*Program, error) {
+// compile compiles source files that it gets from open. If onDisk is true, the
+// names say where they are.
+func (c *Compiler) compile(names []string, onDisk bool, open func(string) (io.ReadCloser, error)) (*Program, error) {
 	for _, name := range slices.Concat(slices.Collect(maps.Keys(c.Funcs)), slices.Collect(maps.Keys(c.GenFuncs))) {
 		if !identifier.MatchString(name) {
 			return nil, fmt.Errorf("icon: %q can't be the name of a function", name)
@@ -110,6 +115,22 @@ func (c *Compiler) compile(names []string, open func(string) (io.ReadCloser, err
 		}
 	}
 
+	path := c.Path
+	if onDisk {
+		path = nil
+		for _, name := range names {
+			if d := filepath.Dir(name); !slices.Contains(path, d) {
+				path = append(path, d)
+			}
+		}
+		path = append(path, c.Path...)
+	}
+	dirs, err := openSourceDirs(path)
+	if err != nil {
+		return nil, fmt.Errorf("icon: search path: %w", err)
+	}
+	defer dirs.close()
+
 	files := map[string][]byte{}
 	var bases []string
 	var errs []error
@@ -118,8 +139,14 @@ func (c *Compiler) compile(names []string, open func(string) (io.ReadCloser, err
 		if err != nil {
 			return nil, err
 		}
+		includes := path
+		if onDisk {
+			// This file's own directory comes before those of the others.
+			includes = append([]string{filepath.Dir(name)}, path...)
+		}
 		u, n := trans.Translate(name, r, &trans.Options{
-			Path:    append([]string{filepath.Dir(name)}, c.Path...),
+			Path:    includes,
+			Open:    dirs.open,
 			Defines: append(slices.Clone(trans.DefaultDefines), c.Defines...),
 			Silent:  true,
 			Stderr:  io.Discard,
@@ -140,7 +167,8 @@ func (c *Compiler) compile(names []string, open func(string) (io.ReadCloser, err
 		return nil, errors.Join(errs...)
 	}
 	prog, err := ucode.Link(bases, ucode.Options{
-		Path: c.Path,
+		Path: path,
+		Open: dirs.open,
 		IsBuiltin: func(name string) bool {
 			return rt.IsBuiltin(name) || c.Funcs[name] != nil || c.GenFuncs[name] != nil
 		},

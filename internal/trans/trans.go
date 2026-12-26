@@ -25,6 +25,9 @@ type Options struct {
 	Silent     bool      // don't list the procedures
 	Stderr     io.Writer // for messages
 
+	// Open opens $include files. If it is nil, os.Open does.
+	Open func(name string) (io.ReadCloser, error)
+
 	// Report, if not nil, receives the errors instead of Stderr.
 	Report func(file string, line int, msg string)
 }

@@ -36,6 +36,8 @@ type Options struct {
 	// Path lists directories searched for linked files that are not found
 	// relative to the current directory.
 	Path []string
+	// Open opens ucode files. If it is nil, os.Open does.
+	Open func(name string) (io.ReadCloser, error)
 	// IsBuiltin reports whether a name is a built-in function.
 	IsBuiltin func(name string) bool
 	// Warn receives linker warnings. It may be nil.
@@ -84,6 +86,9 @@ type linker struct {
 // Link reads the named ucode files, and everything they link, and returns the
 // resulting program. Names may be given with or without a .u1 or .u2 suffix.
 func Link(names []string, opt Options) (*Program, error) {
+	if opt.Open == nil {
+		opt.Open = func(name string) (io.ReadCloser, error) { return os.Open(name) }
+	}
 	l := &linker{
 		opt:    opt,
 		seen:   map[string]bool{},
@@ -150,9 +155,11 @@ func (l *linker) addFile(name string) error {
 	}
 	for _, full := range names {
 		if _, ok := l.opt.Files[full+".u1"]; !ok {
-			if _, err := os.Stat(full + ".u1"); err != nil {
+			f, err := l.opt.Open(full + ".u1")
+			if err != nil {
 				continue
 			}
+			f.Close()
 		}
 		if !l.seen[full] {
 			l.seen[full] = true
@@ -177,7 +184,7 @@ func (l *linker) open(name string) (*lineReader, error) {
 		r := bytes.NewReader(b)
 		return &lineReader{name: name, r: bufio.NewReader(r), f: io.NopCloser(r)}, nil
 	}
-	f, err := os.Open(name)
+	f, err := l.opt.Open(name)
 	if err != nil {
 		return nil, err
 	}

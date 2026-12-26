@@ -18,6 +18,7 @@ const eof = -1
 type preprocessor struct {
 	*report
 	path  []string // where to look for included files
+	open  func(name string) (io.ReadCloser, error)
 	files []*ppFile
 	defs  map[string]*definition
 	// ifdepth is the number of $ifs that are open.
@@ -64,7 +65,10 @@ func at(s string, i int) int {
 }
 
 func newPreprocessor(rep *report, name string, r io.Reader, opt *Options) *preprocessor {
-	p := &preprocessor{report: rep, path: opt.Path, defs: map[string]*definition{}}
+	p := &preprocessor{report: rep, path: opt.Path, open: opt.Open, defs: map[string]*definition{}}
+	if p.open == nil {
+		p.open = func(name string) (io.ReadCloser, error) { return os.Open(name) }
+	}
 	for _, d := range opt.Defines {
 		p.defs[d] = &definition{val: "1"}
 	}
@@ -323,7 +327,7 @@ func (p *preprocessor) include(s string) string {
 	}
 	for _, dir := range append([]string{""}, p.path...) {
 		full := joinPath(dir, name)
-		f, err := os.Open(full)
+		f, err := p.open(full)
 		if err != nil {
 			continue
 		}
