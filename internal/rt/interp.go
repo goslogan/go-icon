@@ -17,6 +17,10 @@ type Config struct {
 	Stderr io.Writer
 	Name   string // initial value of &progname
 	Trace  int64  // initial value of &trace
+
+	// Profile receives a profile when the program ends, if the program was
+	// linked for profiling.
+	Profile io.Writer
 }
 
 // Interp is one running Icon program.
@@ -62,6 +66,10 @@ type Interp struct {
 	input, output, errout *File
 	files                 map[*File]bool // open files, closed at exit
 	strs                  stringSpace
+
+	prof      *profile // nil if not profiling
+	profOut   io.Writer
+	profLines []ucode.SourceLine
 }
 
 // instr is a loaded instruction.
@@ -123,6 +131,10 @@ func New(p *ucode.Program, cfg Config) (*Interp, error) {
 	mu := new(sync.Mutex)
 	in.output = newOutput("&output", cfg.Stdout, mu)
 	in.errout = newOutput("&errout", cfg.Stderr, mu)
+
+	if cfg.Profile != nil && len(p.ProfileLines) > 0 {
+		in.profOut, in.profLines = cfg.Profile, p.ProfileLines
+	}
 
 	records := make([]*Proc, len(p.Records))
 	for i, r := range p.Records {
@@ -226,7 +238,13 @@ func (in *Interp) Run(args []string) (status int) {
 		}
 		in.output.w.Flush()
 		in.errout.w.Flush()
+		if in.prof != nil {
+			in.prof.report(in.profOut)
+		}
 	}()
+	if in.profOut != nil {
+		in.prof = newProfile(in.profLines)
+	}
 
 	in.coexprSer = 1
 	c := &Coexpr{id: 1, size: 1, isMain: true}

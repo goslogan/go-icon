@@ -1,0 +1,883 @@
+=== program
+procedure main()
+x := )
+end
+=== messages
+File t.icn; Line 2 # ")": invalid argument in assignment
+1 error
+=== program
+procedure main()
+x := + 
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument for unary operator
+1 error
+=== program
+procedure main()
+write(1
+end
+=== messages
+File t.icn; Line 2 # missing right parenthesis
+1 error
+=== program
+procedure main()
+write(1;2)
+end
+=== messages
+File t.icn; Line 2 # ";": missing right parenthesis
+1 error
+=== program
+procedure main()
+{ 1; 2
+end
+=== messages
+File t.icn; Line 3 # "end": invalid expression
+1 error
+=== program
+procedure main()
+[1, 2
+end
+=== messages
+File t.icn; Line 2 # missing right bracket
+1 error
+=== program
+procedure main()
+a[1
+end
+=== messages
+File t.icn; Line 2 # missing right bracket
+1 error
+=== program
+procedure main()
+a[1:
+end
+=== messages
+File t.icn; Line 3 # "end": invalid section
+1 error
+=== program
+procedure main()
+a[1+:
+end
+=== messages
+File t.icn; Line 3 # "end": invalid section
+1 error
+=== program
+procedure main()
+a[
+end
+=== messages
+File t.icn; Line 3 # "end": invalid subscript
+1 error
+=== program
+procedure main()
+a{
+end
+=== messages
+File t.icn; Line 3 # "end": invalid pdco list
+1 error
+=== program
+procedure main()
+a{1
+end
+=== messages
+File t.icn; Line 2 # missing right brace
+1 error
+=== program
+procedure main()
+a.3
+end
+=== messages
+File t.icn; Line 2 # ".3": missing semicolon or operator
+1 error
+=== program
+procedure main()
+if
+end
+=== messages
+File t.icn; Line 3 # "end": invalid if control expression
+1 error
+=== program
+procedure main()
+if x
+end
+=== messages
+File t.icn; Line 2 # missing then
+1 error
+=== program
+procedure main()
+if x then
+end
+=== messages
+File t.icn; Line 3 # "end": invalid then clause
+1 error
+=== program
+procedure main()
+if x then 1 else
+end
+=== messages
+File t.icn; Line 3 # "end": invalid else clause
+1 error
+=== program
+procedure main()
+case
+end
+=== messages
+File t.icn; Line 3 # "end": invalid case control expression
+1 error
+=== program
+procedure main()
+case x
+end
+=== messages
+File t.icn; Line 2 # missing of
+1 error
+=== program
+procedure main()
+case x of
+end
+=== messages
+File t.icn; Line 3 # "end": missing left brace
+1 error
+=== program
+procedure main()
+case x of {
+end
+=== messages
+File t.icn; Line 3 # "end": invalid case clause
+1 error
+=== program
+procedure main()
+case x of { 1 }
+end
+=== messages
+File t.icn; Line 2 # "}": missing colon or ampersand
+1 error
+=== program
+procedure main()
+case x of { 1: }
+end
+=== messages
+File t.icn; Line 2 # "}": invalid case clause
+1 error
+=== program
+procedure main()
+case x of { default }
+end
+=== messages
+File t.icn; Line 2 # "}": missing colon
+1 error
+=== program
+procedure main()
+case x of { default: 1; default: 2 }
+end
+=== messages
+File t.icn; Line 2 # more than one default clause
+  main
+1 error
+=== program
+procedure main()
+while
+end
+=== messages
+File t.icn; Line 3 # "end": invalid while control expression
+1 error
+=== program
+procedure main()
+until
+end
+=== messages
+File t.icn; Line 3 # "end": invalid until control expression
+1 error
+=== program
+procedure main()
+every
+end
+=== messages
+File t.icn; Line 3 # "end": invalid every control expression
+1 error
+=== program
+procedure main()
+repeat
+end
+=== messages
+File t.icn; Line 3 # "end": invalid repeat expression
+1 error
+=== program
+procedure main()
+while 1 do
+end
+=== messages
+File t.icn; Line 3 # "end": invalid do clause
+1 error
+=== program
+procedure main()
+every 1 do
+end
+=== messages
+File t.icn; Line 3 # "end": invalid do clause
+1 error
+=== program
+procedure main()
+until 1 do
+end
+=== messages
+File t.icn; Line 3 # "end": invalid do clause
+1 error
+=== program
+procedure main()
+suspend 1 do
+end
+=== messages
+File t.icn; Line 3 # "end": invalid do clause
+1 error
+=== program
+procedure main()
+suspend )
+end
+=== messages
+File t.icn; Line 2 # ")": missing semicolon or operator
+1 error
+=== program
+procedure main()
+return )
+end
+=== messages
+File t.icn; Line 2 # ")": missing semicolon or operator
+1 error
+=== program
+procedure main()
+create
+end
+=== messages
+File t.icn; Line 3 # "end": invalid create expression
+1 error
+=== program
+procedure main()
+create )
+end
+=== messages
+File t.icn; Line 2 # ")": invalid create expression
+1 error
+=== program
+procedure main()
+break )
+end
+=== messages
+File t.icn; Line 2 # ")": missing semicolon or operator
+1 error
+=== program
+procedure main()
+break
+end
+=== messages
+File t.icn; Line 2 # invalid context for break
+  main
+1 error
+=== program
+procedure main()
+next
+end
+=== messages
+File t.icn; Line 2 # invalid context for next
+  main
+1 error
+=== program
+procedure main()
+every 1 do create next
+end
+=== messages
+File t.icn; Line 2 # invalid context for next
+  main
+1 error
+=== program
+procedure main()
+create return 1
+end
+=== messages
+File t.icn; Line 2 # invalid context for return or fail
+  main
+1 error
+=== program
+procedure main()
+create suspend 1
+end
+=== messages
+File t.icn; Line 2 # invalid context for suspend
+  main
+1 error
+=== program
+procedure main()
+create fail
+end
+=== messages
+File t.icn; Line 2 # invalid context for return or fail
+  main
+1 error
+=== program
+procedure main()
+every 1 do create break
+end
+=== messages
+File t.icn; Line 2 # invalid context for break
+  main
+1 error
+=== program
+procedure main()
+1 to
+end
+=== messages
+File t.icn; Line 3 # "end": invalid to clause
+1 error
+=== program
+procedure main()
+1 to 2 by
+end
+=== messages
+File t.icn; Line 3 # "end": invalid by clause
+1 error
+=== program
+procedure main()
+1 | 
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument in alternation
+1 error
+=== program
+procedure main()
+x := := 2
+end
+=== messages
+File t.icn; Line 2 # ":=": invalid argument in assignment
+1 error
+=== program
+procedure main()
+x +:= ]
+end
+=== messages
+File t.icn; Line 2 # "]": invalid argument in augmented assignment
+1 error
+=== program
+procedure main()
+&
+end
+=== messages
+File t.icn; Line 3 # "end": invalid keyword construction
+1 error
+=== program
+procedure main()
+&foo
+end
+=== messages
+File t.icn; Line 2 # "foo": invalid keyword
+1 error
+=== program
+procedure main()
+&3
+end
+=== messages
+File t.icn; Line 2 # "3": invalid keyword construction
+1 error
+=== program
+procedure main()
+not
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument for unary operator
+1 error
+=== program
+procedure main()
+"abc
+end
+=== messages
+File t.icn; Line 2 # unclosed quote
+1 error
+=== program
+procedure main()
+'abc
+end
+=== messages
+File t.icn; Line 2 # unclosed quote
+1 error
+=== program
+procedure main()
+37r1
+end
+=== messages
+File t.icn; Line 2 # invalid radix for integer literal
+1 error
+=== program
+procedure main()
+2r3
+end
+=== messages
+File t.icn; Line 2 # invalid integer literal
+File t.icn; Line 2 # "3": missing semicolon or operator
+2 errors
+=== program
+procedure main()
+2r102
+end
+=== messages
+File t.icn; Line 2 # invalid digit in integer literal
+1 error
+=== program
+procedure main()
+2r
+end
+=== messages
+File t.icn; Line 2 # invalid integer literal
+1 error
+=== program
+procedure main()
+1e
+end
+=== messages
+File t.icn; Line 2 # invalid real literal
+1 error
+=== program
+procedure main()
+1e+
+end
+=== messages
+File t.icn; Line 2 # invalid real literal
+1 error
+=== program
+procedure main()
+1.5e-
+end
+=== messages
+File t.icn; Line 2 # invalid real literal
+1 error
+=== program
+procedure main()
+`
+end
+=== messages
+File t.icn; Line 2 # invalid character
+1 error
+=== program
+procedure main()
+++:= 1
+end
+=== messages
+File t.icn; Line 2 # "++:=": missing semicolon
+1 error
+=== program
+procedure main()
+~===
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument for unary operator
+1 error
+=== program
+procedure main()
+x y
+end
+=== messages
+File t.icn; Line 2 # "y": missing semicolon or operator
+1 error
+=== program
+procedure main()
+$
+end
+=== messages
+File t.icn; Line 2 # invalid preprocessing directive
+1 error
+=== program
+procedure main()
+"a_
+  b" + 
+end
+=== messages
+File t.icn; Line 4 # "end": invalid argument
+1 error
+=== program
+procedure main()
+(1,2
+end
+=== messages
+File t.icn; Line 2 # missing right parenthesis
+1 error
+=== program
+procedure main()
+not )
+end
+=== messages
+File t.icn; Line 2 # ")": invalid argument for unary operator
+1 error
+=== program
+procedure main()
+@
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument for unary operator
+1 error
+=== program
+procedure main()
+x
+)
+y
+(
+end
+=== messages
+File t.icn; Line 3 # ")": missing semicolon or operator
+File t.icn; Line 6 # "end": invalid expression list
+2 errors
+=== program
+procedure main()
+local x
+end
+=== messages
+  main
+No errors
+=== program
+procedure main()
+static x, y
+end
+=== messages
+  main
+No errors
+=== program
+procedure main()
+x &:= 
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument in augmented assignment
+1 error
+=== program
+procedure main()
+x ? 
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument
+1 error
+=== program
+procedure main()
+x \ 
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument
+1 error
+=== program
+procedure main()
+x ! 
+end
+=== messages
+File t.icn; Line 3 # "end": invalid argument
+1 error
+=== program
+procedure main()
+"" ""
+end
+=== messages
+File t.icn; Line 2 # "": missing semicolon or operator
+1 error
+=== program
+procedure main()
+then
+end
+=== messages
+File t.icn; Line 2 # "then": missing semicolon
+1 error
+=== program
+procedure main()
+of 1
+end
+=== messages
+File t.icn; Line 2 # "of": missing semicolon
+1 error
+=== program
+\
+=== messages
+No errors
+=== program
+x\
+=== messages
+File t.icn; Line 1 # "x": invalid declaration
+1 error
+=== program
+link\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+link a,\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+link 3\
+=== messages
+File t.icn; Line 1 # "3": link list expected
+1 error
+=== program
+invocable\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+invocable all
+=== messages
+No errors
+=== program
+invocable foo\
+=== messages
+File t.icn; Line 1 # "foo": invalid operand to invocable
+1 error
+=== program
+invocable "f":\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+invocable "f":x\
+=== messages
+File t.icn; Line 1 # "x": missing number of arguments
+1 error
+=== program
+global\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+global a b\
+=== messages
+File t.icn; Line 1 # "b": invalid declaration
+1 error
+=== program
+global a,
+procedure main() end\
+=== messages
+File t.icn; Line 2 # "procedure": missing identifier
+File t.icn; Line 2 # "end": missing semicolon
+2 errors
+=== program
+record\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+record r\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+record r(a\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+record r(a,3)\
+=== messages
+File t.icn; Line 1 # "3": missing identifier
+1 error
+=== program
+record r(a,a)
+=== messages
+File t.icn; Line 1 # "a": redeclared identifier
+1 error
+=== program
+procedure\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main(\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main(a\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main(a[\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main()\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main();\
+=== messages
+File t.icn; unexpected end of file
+1 error
+=== program
+procedure main()
+local
+end\
+=== messages
+File t.icn; Line 3 # "end": invalid local declaration
+1 error
+=== program
+procedure main()
+local a,
+end\
+=== messages
+File t.icn; Line 3 # "end": missing identifier
+1 error
+=== program
+procedure main(a)
+local a
+static b,b
+end\
+=== messages
+File t.icn; Line 2 # "a": inconsistent redeclaration
+File t.icn; Line 3 # "b": redeclared identifier
+2 errors
+=== program
+procedure main()
+initial
+end\
+=== messages
+File t.icn; Line 3 # "end": invalid initial expression
+1 error
+=== program
+procedure main()
+initial 1
+local x
+end\
+=== messages
+File t.icn; Line 3 # "local": invalid procedure body
+1 error
+=== program
+procedure f();end
+procedure f();end
+record f()
+global f
+=== messages
+  f
+File t.icn; Line 2 # "f": inconsistent redeclaration
+File t.icn; Line 3 # "f": inconsistent redeclaration
+2 errors
+=== program
+global f
+global f
+procedure f(); end
+end\
+=== messages
+  f
+File t.icn; Line 4 # "end": invalid declaration
+1 error
+=== program
+x := 1
+procedure f(); end
+procedure g(; x(; end
+record
+procedure h(); )(; end\
+=== messages
+File t.icn; Line 1 # "x": invalid declaration
+File t.icn; Line 3 # ";": invalid parameter list
+File t.icn; Line 5 # ")": invalid procedure body
+3 errors
+=== program
+$define
+$define 3
+$define x(a) b
+$define y "abc
+$define z 1
+$define z 2
+$define z 1 # same
+$undef
+$undef z z
+$undef z
+=== messages
+File t.icn; Line 1 # $define: missing name
+File t.icn; Line 2 # $define: missing name
+File t.icn; Line 3 # $define: "(" after name requires preceding space
+File t.icn; Line 4 # $define: unterminated literal
+File t.icn; Line 6 # "z": value redefined
+File t.icn; Line 8 # $undef: missing name
+File t.icn; Line 9 # $undef: too many arguments
+7 errors
+=== program
+$include
+$include "nosuch"
+$include x y
+$include "a" b
+$include 3
+=== messages
+File t.icn; Line 1 # $include: invalid file name
+File t.icn; Line 2 # "nosuch": cannot open
+File t.icn; Line 3 # $include: too many arguments
+File t.icn; Line 4 # $include: too many arguments
+File t.icn; Line 5 # "3": cannot open
+5 errors
+=== program
+$line
+$line x
+$line 5 7
+$line 5 "a" b
+$line 9 "q.icn"
+)
+$line 3 ok
+)
+=== messages
+File t.icn; Line 1 # $line: no line number
+File t.icn; Line 2 # $line: no line number
+File t.icn; Line 3 # $line: too many arguments
+File t.icn; Line 4 # $line: too many arguments
+File q.icn; Line 10 # ")": invalid declaration
+5 errors
+=== program
+$ifdef
+$endif
+$ifdef a b
+$endif
+$else
+$endif
+$ifdef a
+$else x
+$endif y
+$ifndef a
+$else
+$if
+$endif
+$line 77
+$endif
+$frob
+$error bad thing
+$ error  spaced
+)
+=== messages
+File t.icn; Line 1 # $ifdef/$ifndef: missing name
+File t.icn; Line 3 # $ifdef/$ifndef: too many arguments
+File t.icn; Line 5 # unexpected $else
+File t.icn; Line 6 # unexpected $endif
+File t.icn; Line 8 # "x": extraneous arguments on $else/$endif
+File t.icn; Line 9 # "y": extraneous arguments on $else/$endif
+File t.icn; Line 79 # "frob": invalid preprocessing directive
+File t.icn; Line 80 # "bad thing": explicit $error
+File t.icn; Line 81 # "spaced": explicit $error
+File t.icn; Line 82 # ")": invalid declaration
+10 errors
+=== program
+$ifdef a
+$ifdef b
+=== messages
+File t.icn; Line 2 # unterminated $if
+1 error
+=== program
+$ifndef a
+$else
+foo\
+=== messages
+File t.icn; Line 3 # unterminated $if
+1 error
+=== program
+#line 5 "x"
+)
+#line 7
+)
+=== messages
+File x; Line 6 # ")": invalid declaration
+1 error

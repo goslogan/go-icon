@@ -91,6 +91,7 @@ const (
 	OpArg    // push reference to argument or local A
 	OpStatic // push reference to static A
 	OpGlobal // push reference to global A
+	OpLine   // count a visit to line A of ProfileLines
 )
 
 // operand describes what follows an opcode in a .u1 file.

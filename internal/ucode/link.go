@@ -2,6 +2,7 @@ package ucode
 
 import (
 	"bufio"
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -39,6 +40,13 @@ type Options struct {
 	IsBuiltin func(name string) bool
 	// Warn receives linker warnings. It may be nil.
 	Warn func(msg string)
+	// Files gives the contents of ucode files that are not on disk.
+	Files map[string][]byte
+	// KeepAll keeps unreferenced procedures and records, which are otherwise
+	// dropped unless an invocable declaration says that they are wanted.
+	KeepAll bool
+	// Profile makes the program count visits to source lines.
+	Profile bool
 }
 
 type global struct {
@@ -70,6 +78,7 @@ type linker struct {
 	invAll  bool
 	prog    *Program
 	fields  map[string]int
+	errs    []error // that don't prevent more from being found
 }
 
 // Link reads the named ucode files, and everything they link, and returns the
@@ -81,6 +90,7 @@ func Link(names []string, opt Options) (*Program, error) {
 		byName: map[string]*global{},
 		fields: map[string]int{},
 		prog:   &Program{},
+		invAll: opt.KeepAll,
 	}
 	l.putGlobal("main", 0, 0) // must be the first global
 	for _, n := range names {
@@ -105,6 +115,9 @@ func Link(names []string, opt Options) (*Program, error) {
 			return nil, err
 		}
 	}
+	if l.errs != nil {
+		return nil, errors.Join(l.errs...)
+	}
 	l.finish()
 	return l.prog, nil
 }
@@ -113,6 +126,11 @@ func (l *linker) warnf(format string, args ...any) {
 	if l.opt.Warn != nil {
 		l.opt.Warn(fmt.Sprintf(format, args...))
 	}
+}
+
+// fatalf records an error in the source file that base came from.
+func (l *linker) fatalf(base, format string, args ...any) {
+	l.errs = append(l.errs, errors.New(filepath.Base(base)+".icn: "+fmt.Sprintf(format, args...)))
 }
 
 func trimSuffix(name string) string {
@@ -125,14 +143,16 @@ func trimSuffix(name string) string {
 
 func (l *linker) addFile(name string) error {
 	base := trimSuffix(name)
-	dirs := []string{""}
-	if !filepath.IsAbs(base) {
-		dirs = append(dirs, l.opt.Path...)
+	names := []string{base}
+	for _, d := range l.opt.Path {
+		// As in C Icon, this replaces any directory that the name has.
+		names = append(names, filepath.Join(d, filepath.Base(base)))
 	}
-	for _, d := range dirs {
-		full := filepath.Join(d, base)
-		if _, err := os.Stat(full + ".u1"); err != nil {
-			continue
+	for _, full := range names {
+		if _, ok := l.opt.Files[full+".u1"]; !ok {
+			if _, err := os.Stat(full + ".u1"); err != nil {
+				continue
+			}
 		}
 		if !l.seen[full] {
 			l.seen[full] = true
@@ -140,7 +160,7 @@ func (l *linker) addFile(name string) error {
 		}
 		return nil
 	}
-	return fmt.Errorf("cannot resolve reference to file %q", name)
+	return fmt.Errorf("cannot resolve reference to file '%s'", name)
 }
 
 // lineReader reads a ucode file line by line. Each line is an opcode and an
@@ -149,10 +169,14 @@ type lineReader struct {
 	name string
 	line int
 	r    *bufio.Reader
-	f    *os.File
+	f    io.Closer
 }
 
-func openLines(name string) (*lineReader, error) {
+func (l *linker) open(name string) (*lineReader, error) {
+	if b, ok := l.opt.Files[name]; ok {
+		r := bytes.NewReader(b)
+		return &lineReader{name: name, r: bufio.NewReader(r), f: io.NopCloser(r)}, nil
+	}
 	f, err := os.Open(name)
 	if err != nil {
 		return nil, err
@@ -216,7 +240,7 @@ func (l *linker) putGlobal(name string, flag, nargs int) *global {
 
 // readGlobals merges the declarations in a .u2 file into the symbol table.
 func (l *linker) readGlobals(base string) error {
-	r, err := openLines(base + ".u2")
+	r, err := l.open(base + ".u2")
 	if err != nil {
 		return err
 	}
@@ -249,7 +273,11 @@ func (l *linker) readGlobals(base string) error {
 				return err
 			}
 			if g := l.byName[p[0]]; g != nil && g.flag&^fGlobal != 0 {
-				return r.errorf("%q: inconsistent redeclaration", p[0])
+				l.fatalf(base, "\"%s\": inconsistent redeclaration", p[0])
+				for ; n > 0; n-- {
+					r.next()
+				}
+				break
 			}
 			g := l.putGlobal(p[0], fRecord, n)
 			for ; n > 0; n-- {
@@ -292,9 +320,8 @@ func (l *linker) readGlobals(base string) error {
 				g := l.byName[p[2]]
 				isProc := flag&fProc != 0
 				if g != nil && isProc && g.flag != fGlobal {
-					return r.errorf("%q: inconsistent redeclaration", p[2])
-				}
-				if g == nil || isProc {
+					l.fatalf(base, "\"%s\": inconsistent redeclaration", p[2])
+				} else if g == nil || isProc {
 					g = l.putGlobal(p[2], flag, nargs)
 					g.warn = warn
 				}
@@ -307,7 +334,7 @@ func (l *linker) readGlobals(base string) error {
 			}
 		case "link":
 			if err := l.addFile(arg); err != nil {
-				return r.errorf("%v", err)
+				return err
 			}
 		default:
 			return r.errorf("ill-formed global file: %q", op)
@@ -389,7 +416,7 @@ func (l *linker) dropUnreferenced() error {
 }
 
 func (l *linker) scanRefs(base string) error {
-	r, err := openLines(base + ".u1")
+	r, err := l.open(base + ".u1")
 	if err != nil {
 		return err
 	}
@@ -457,7 +484,7 @@ func (l *linker) numberRecords() {
 
 // readCode reads a .u1 file and generates code for each wanted procedure.
 func (l *linker) readCode(base string) error {
-	r, err := openLines(base + ".u1")
+	r, err := l.open(base + ".u1")
 	if err != nil {
 		return err
 	}
@@ -582,7 +609,7 @@ func (pr *procReader) one(op, arg string) error {
 			pr.args = append(pr.args, name)
 		case lp.flag&fDynamic != 0:
 			if flag == 0 && pr.g.warn {
-				pr.l.warnf("%q: undeclared identifier, procedure %s", name, pr.g.name)
+				pr.l.warnf("%s: \"%s\": undeclared identifier, procedure %s", pr.file, name, pr.g.name)
 			}
 			lp.slot = len(pr.dynamics)
 			pr.dynamics = append(pr.dynamics, name)
@@ -603,6 +630,10 @@ func (pr *procReader) one(op, arg string) error {
 	case "line":
 		n, err := pr.r.num(arg, 10)
 		pr.line = n
+		if pr.l.opt.Profile {
+			pr.emit(OpLine, len(pr.l.prog.ProfileLines))
+			pr.l.prog.ProfileLines = append(pr.l.prog.ProfileLines, SourceLine{pr.file, n})
+		}
 		return err
 	case "colm":
 		n, err := pr.r.num(arg, 10)

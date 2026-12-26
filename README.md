@@ -2,24 +2,41 @@
 
 ## Status
 
-`iconx` links and runs the ucode files (`.u1` and `.u2`) written by the C
-version of `icont`, so for now that is still needed to translate programs:
+`icont` and `iconx` replace the C programs of the same name:
 
-    icont -c prog.icn
-    go build -o bin/iconx ./cmd/iconx
-    bin/iconx -L /path/to/icon/lib prog [args...]
+    go build -o bin/ ./cmd/...
+    bin/icont prog.icn              # makes prog
+    ./prog [args...]
 
-`-L` (or `IPATH`) says where to find library files named in `link`
-declarations. Setting `TRACE=-1` turns on tracing.
+`icont` takes the options of the C version, including `-c` to make ucode
+(`.u1` and `.u2`) files, which are the same as those that C `icont` makes. If
+the command is called `icon`, for example through a symbolic link, it runs a
+source file directly:
+
+    ln -s icont bin/icon
+    bin/icon prog.icn [args...]
+    bin/icon -P 'procedure main(); write("hello"); end'
+
+`IPATH` and `LPATH` say where to look for linked ucode files and for `$include`
+files, after the current directory. The `lib` directory next to `bin` is searched
+last. This repository doesn't include the Icon program library; to use an existing
+one, set `IPATH` to its directory of ucode files. Setting `TRACE=-1` turns on
+tracing.
 
 Not done yet:
 
-- a Go translator, to replace `icont`
 - graphics, `loadfunc`, `fattrib`, and the keyboard functions
-- `&dump`, and icont's other options
+- `&dump`
 
 Differences from the C version:
 
+- Executable files are not interchangeable: each `iconx` runs only those of its
+  own `icont`. Ucode files are.
+- `icon`, and `icont` with `-x`, `-X`, or `-P`, run the program themselves
+  instead of starting `iconx`, and make no temporary files.
+- The preprocessor defines only the symbols for what is supported, so not
+  `_DYNAMIC_LOADING`, `_EXTERNAL_VALUES`, or `_KEYBOARD_FUNCTIONS`.
+- Profiles (`-p` and `ICONPROFILE`) measure elapsed time, not processor time.
 - `&regions` and `&storage` produce zeros, because Go manages memory.
   `&collections` counts calls of `collect`, and `&allocated` counts only
   big integers.
@@ -28,16 +45,26 @@ Differences from the C version:
 
 ## Layout
 
-- `internal/ucode`: reads and links ucode, producing a `Program`
+- `internal/trans`: the translator, from the preprocessor to the code generator.
+  `tables.go` has the parse tables that yacc made for the C version, so that
+  syntax errors get the same messages; `gentables.go` extracts them.
+- `internal/ucode`: links ucode, producing a `Program`, and reads and writes
+  executable files
 - `internal/rt`: the runtime. `vm.go` is the interpreter; its opening comment
   explains how generators and backtracking work. All state is in an `Interp`,
   so that it can become an embeddable library.
-- `cmd/iconx`: the command
+- `internal/command`: what the commands have in common
+- `cmd/icont`, `cmd/iconx`: the commands
 
 ## Tests
 
 `go test ./...` runs the programs in `internal/rt/testdata` and compares their
-output with that of the C version. They are from Icon's `tests/general`, except
-for `edge1` and `edge2`. To add one, put `prog.icn` there, run `icont -c
-prog.icn`, and save the output of the C version (standard output and standard
-error together) as `prog.std`. Input, if any, goes in `prog.dat`.
+output with that of the C version. It also translates them and compares the
+result with the ucode files there, which C `icont` made. They are from Icon's
+`tests/general`, except for `edge1`, `edge2`, and `edge3`. To add one, put `prog.icn`
+there, run C `icont -c prog.icn`, and save the output of the C version (standard
+output and standard error together) as `prog.std`. Input, if any, goes in
+`prog.dat`.
+
+`internal/trans/testdata/errors.txt` has incorrect programs and the messages that
+C `icont` gives for them. `tpp.icn` is Icon's own test of the preprocessor.

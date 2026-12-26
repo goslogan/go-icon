@@ -177,7 +177,7 @@ func opDiv(in *Interp, a []Value) (Value, signal) {
 		}
 		return in.realResult(x / y)
 	case w.isInt() && w.n == 0:
-		return in.err(201, w)
+		return in.errn(201)
 	case v.isInt() && w.isInt() && w.n != -1:
 		return ret(Int(v.n / w.n))
 	}

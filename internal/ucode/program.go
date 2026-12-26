@@ -9,6 +9,16 @@ type Program struct {
 	Fields   []string // field names, indexed by field id
 	NStatics int
 	Trace    bool // tracing requested at translation time
+
+	// ProfileLines gives the line that each OpLine instruction refers to. It
+	// is empty unless the program was linked for profiling.
+	ProfileLines []SourceLine
+}
+
+// SourceLine is a line of a source file.
+type SourceLine struct {
+	File string
+	Line int
 }
 
 // GlobalKind says how a global variable is initialized.

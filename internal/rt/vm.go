@@ -137,6 +137,10 @@ dispatch:
 		case ucode.OpStatic:
 			stk[sp] = Value{&in.statics[i.a], 0}
 			sp++
+		case ucode.OpLine:
+			if in.prof != nil {
+				in.prof.visit(i.a)
+			}
 		case ucode.OpPnull:
 			stk[sp] = Null
 			sp++

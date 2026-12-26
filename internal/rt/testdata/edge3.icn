@@ -1,0 +1,19 @@
+#  edge3.icn -- which arithmetic errors have an offending value
+
+procedure main()
+   every &error := 1 to 1 do {
+      check{1 / 0, 2 ^ 80 / 0, 1.0 / 0, 1 % 0, 2 ^ 80 % 0, 1.0 % 0}
+      }
+   &error := 0
+   write(1 / 0)
+end
+
+procedure check(L)
+   local c
+   every c := !L do {
+      &error := 1
+      errorclear()
+      @c
+      write(&errornumber, " ", &errortext, " ", image(&errorvalue) | "no value")
+      }
+end
