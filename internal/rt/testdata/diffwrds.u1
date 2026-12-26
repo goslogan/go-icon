@@ -1,0 +1,115 @@
+proc main
+	filen	diffwrds.icn
+	local	0,000000,words
+	local	1,000000,set
+	local	2,000000,text
+	local	3,000000,read
+	local	4,000000,tab
+	local	5,000000,upto
+	local	6,000000,insert
+	local	7,000000,many
+	local	8,000000,write
+	local	9,000000,sort
+	declend
+	line	8
+	colm	11
+	mark	L1
+	pnull
+	var	0
+	var	1
+	line	9
+	colm	16
+	invoke	0
+	line	9
+	colm	10
+	asgn
+	unmark
+lab L1
+	mark	L2
+lab L3
+	mark0
+	pnull
+	var	2
+	var	3
+	line	10
+	colm	22
+	invoke	0
+	line	10
+	colm	15
+	asgn
+	unmark
+	mark	L3
+	var	2
+	line	11
+	colm	12
+	bscan
+lab L6
+	mark0
+	var	4
+	var	5
+	line	11
+	colm	29
+	keywd	letters
+	line	11
+	colm	28
+	invoke	1
+	line	11
+	colm	23
+	invoke	1
+	unmark
+	mark	L6
+	var	6
+	var	0
+	var	4
+	var	7
+	line	12
+	colm	32
+	keywd	letters
+	line	12
+	colm	31
+	invoke	1
+	line	12
+	colm	26
+	invoke	1
+	line	12
+	colm	16
+	invoke	2
+lab L7
+	unmark
+	goto	L6
+lab L8
+	line	11
+	colm	12
+	escan
+lab L4
+	unmark
+	goto	L3
+lab L5
+	unmark
+lab L2
+	mark	L9
+	mark0
+	var	8
+	pnull
+	var	9
+	var	0
+	line	13
+	colm	21
+	invoke	1
+	line	13
+	colm	16
+	bang
+	line	13
+	colm	15
+	invoke	1
+	pop
+lab L10
+	efail
+lab L11
+	unmark
+lab L9
+	pnull
+	line	14
+	colm	1
+	pfail
+	end

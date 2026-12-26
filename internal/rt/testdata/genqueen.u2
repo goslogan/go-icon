@@ -1,0 +1,11 @@
+version	U9.0.00
+impl	local
+global	8
+	0,000001,n,0
+	1,000001,rw,0
+	2,000001,dd,0
+	3,000001,ud,0
+	4,000005,main,1
+	5,000005,placequeen,1
+	6,000005,solvequeen,1
+	7,000005,writeboard,0

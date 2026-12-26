@@ -1,0 +1,9 @@
+version	U9.0.00
+impl	local
+global	6
+	0,000005,spell,1
+	1,000005,spellw,1
+	2,000005,main,0
+	3,000005,sieve,0
+	4,000005,wordcnt,0
+	5,000005,wordcount,1

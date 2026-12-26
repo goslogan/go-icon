@@ -1,0 +1,17 @@
+version	U9.0.00
+impl	local
+global	14
+	0,000005,main,0
+	1,000005,star,1
+	2,000005,Galt,1
+	3,000005,Limit,1
+	4,000005,Ranseq,1
+	5,000005,Seqimage,1
+	6,000005,Allpar,1
+	7,000005,Call,1
+	8,000005,Extract,1
+	9,000005,Lifo,1
+	10,000005,Parallel,1
+	11,000005,Reverse,1
+	12,000005,Rotate,1
+	13,000005,Simple,1

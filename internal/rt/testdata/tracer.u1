@@ -1,0 +1,541 @@
+proc main
+	filen	tracer.icn
+	local	0,000000,s
+	local	1,000000,tracer
+	local	2,000000,foo
+	local	3,000000,display
+	local	4,000000,write
+	con	0,002000,1,1
+	con	1,010000,6,141,142,143,144,145,146
+	con	2,010000,6,061,062,063,064,065,066
+	con	3,002000,1,4
+	con	4,002000,1,2
+	con	5,002000,1,5
+	declend
+	line	2
+	colm	11
+	mark	L1
+	pnull
+	line	3
+	colm	4
+	keywd	trace
+	pnull
+	int	0
+	line	3
+	colm	14
+	neg
+	line	3
+	colm	11
+	asgn
+	unmark
+lab L1
+	mark	L2
+	pnull
+	var	0
+	str	1
+	line	4
+	colm	6
+	asgn
+	unmark
+lab L2
+	mark	L3
+	pnull
+	line	5
+	colm	4
+	keywd	subject
+	str	2
+	line	5
+	colm	13
+	asgn
+	unmark
+lab L3
+	mark	L4
+	pnull
+	line	6
+	colm	4
+	keywd	pos
+	int	3
+	line	6
+	colm	9
+	asgn
+	unmark
+lab L4
+	mark	L5
+	mark0
+	var	1
+	int	0
+	line	7
+	colm	16
+	invoke	1
+	pop
+lab L6
+	efail
+lab L7
+	unmark
+lab L5
+	mark	L8
+	mark0
+	var	2
+	mark	L11
+	line	8
+	colm	14
+	keywd	pos
+	esusp
+	goto	L12
+lab L11
+	mark	L13
+	line	8
+	colm	21
+	keywd	subject
+	esusp
+	goto	L14
+lab L13
+	mark	L15
+	pnull
+	line	8
+	colm	32
+	keywd	pos
+	int	0
+	line	8
+	colm	36
+	subsc
+	esusp
+	goto	L16
+lab L15
+	pnull
+	line	8
+	colm	42
+	keywd	subject
+	int	4
+	int	5
+	line	8
+	colm	52
+	sect
+lab L16
+lab L14
+lab L12
+	line	8
+	colm	13
+	invoke	1
+	pop
+lab L9
+	efail
+lab L10
+	unmark
+lab L8
+	mark	L17
+	var	3
+	line	9
+	colm	11
+	invoke	0
+	unmark
+lab L17
+	mark	L18
+	var	4
+	line	10
+	colm	10
+	keywd	line
+	line	10
+	colm	9
+	invoke	1
+	unmark
+lab L18
+	mark	L19
+	var	4
+	line	11
+	colm	10
+	keywd	file
+	line	11
+	colm	9
+	invoke	1
+	unmark
+lab L19
+	mark	L20
+	var	4
+	line	12
+	colm	10
+	keywd	level
+	line	12
+	colm	9
+	invoke	1
+	unmark
+lab L20
+	pnull
+	line	13
+	colm	1
+	pfail
+	end
+proc tracer
+	local	0,001000,a
+	local	1,000020,i
+	local	2,000040,j
+	local	3,000000,s
+	con	0,002000,1,2
+	con	1,002000,1,3
+	con	2,002000,1,4
+	con	3,002000,1,1
+	con	4,002000,1,5
+	declend
+	line	15
+	colm	11
+	mark	L1
+	pnull
+	var	1
+	int	0
+	line	18
+	colm	6
+	asgn
+	unmark
+lab L1
+	mark	L2
+	pnull
+	var	2
+	int	1
+	line	19
+	colm	6
+	asgn
+	unmark
+lab L2
+	mark	L3
+	mark0
+	pnull
+	mark	L6
+	var	0
+	esusp
+	goto	L7
+lab L6
+	mark	L8
+	var	1
+	esusp
+	goto	L9
+lab L8
+	mark	L10
+	var	2
+	esusp
+	goto	L11
+lab L10
+	mark	L12
+	var	3
+	esusp
+	goto	L13
+lab L12
+	mark	L14
+	line	20
+	colm	30
+	keywd	subject
+	esusp
+	goto	L15
+lab L14
+	mark	L16
+	line	21
+	colm	7
+	keywd	pos
+	esusp
+	goto	L17
+lab L16
+	mark	L18
+	line	21
+	colm	14
+	keywd	random
+	esusp
+	goto	L19
+lab L18
+	mark	L20
+	line	21
+	colm	24
+	keywd	trace
+	esusp
+	goto	L21
+lab L20
+	mark	L22
+	pnull
+	line	21
+	colm	33
+	keywd	subject
+	int	1
+	int	2
+	line	21
+	colm	43
+	sect
+	esusp
+	goto	L23
+lab L22
+	mark	L24
+	pnull
+	line	21
+	colm	49
+	keywd	pos
+	int	3
+	line	21
+	colm	53
+	subsc
+	esusp
+	goto	L25
+lab L24
+	mark	L26
+	pnull
+	var	3
+	int	1
+	line	22
+	colm	8
+	subsc
+	esusp
+	goto	L27
+lab L26
+	mark	L28
+	pnull
+	var	3
+	int	1
+	int	4
+	line	22
+	colm	17
+	sect
+	esusp
+	goto	L29
+lab L28
+	mark	L30
+	pnull
+	line	22
+	colm	23
+	keywd	random
+	int	3
+	line	22
+	colm	30
+	subsc
+	esusp
+	goto	L31
+lab L30
+	mark	L32
+	pnull
+	line	22
+	colm	36
+	keywd	trace
+	int	3
+	line	22
+	colm	42
+	subsc
+	esusp
+	goto	L33
+lab L32
+	pnull
+	pnull
+	line	22
+	colm	48
+	keywd	subject
+	int	0
+	int	4
+	line	22
+	colm	58
+	sect
+	int	3
+	line	22
+	colm	61
+	subsc
+lab L33
+lab L31
+lab L29
+lab L27
+lab L25
+lab L23
+lab L21
+lab L19
+lab L17
+lab L15
+lab L13
+lab L11
+lab L9
+lab L7
+	line	20
+	colm	12
+	value
+	line	20
+	colm	4
+	psusp
+	pop
+lab L4
+	efail
+lab L5
+	unmark
+lab L3
+	mark	L34
+	mark0
+	mark	L37
+	var	0
+	esusp
+	goto	L38
+lab L37
+	mark	L39
+	var	1
+	esusp
+	goto	L40
+lab L39
+	mark	L41
+	var	2
+	esusp
+	goto	L42
+lab L41
+	mark	L43
+	var	3
+	esusp
+	goto	L44
+lab L43
+	mark	L45
+	line	23
+	colm	29
+	keywd	subject
+	esusp
+	goto	L46
+lab L45
+	mark	L47
+	line	24
+	colm	7
+	keywd	pos
+	esusp
+	goto	L48
+lab L47
+	mark	L49
+	line	24
+	colm	14
+	keywd	random
+	esusp
+	goto	L50
+lab L49
+	mark	L51
+	line	24
+	colm	24
+	keywd	trace
+	esusp
+	goto	L52
+lab L51
+	mark	L53
+	pnull
+	line	24
+	colm	33
+	keywd	subject
+	int	1
+	int	2
+	line	24
+	colm	43
+	sect
+	esusp
+	goto	L54
+lab L53
+	mark	L55
+	pnull
+	line	24
+	colm	49
+	keywd	pos
+	int	3
+	line	24
+	colm	53
+	subsc
+	esusp
+	goto	L56
+lab L55
+	mark	L57
+	pnull
+	var	3
+	int	1
+	line	25
+	colm	8
+	subsc
+	esusp
+	goto	L58
+lab L57
+	mark	L59
+	pnull
+	var	3
+	int	1
+	int	4
+	line	25
+	colm	17
+	sect
+	esusp
+	goto	L60
+lab L59
+	mark	L61
+	pnull
+	line	25
+	colm	23
+	keywd	random
+	int	3
+	line	25
+	colm	30
+	subsc
+	esusp
+	goto	L62
+lab L61
+	mark	L63
+	pnull
+	line	25
+	colm	36
+	keywd	trace
+	int	3
+	line	25
+	colm	42
+	subsc
+	esusp
+	goto	L64
+lab L63
+	pnull
+	pnull
+	line	25
+	colm	48
+	keywd	subject
+	int	0
+	int	4
+	line	25
+	colm	58
+	sect
+	int	3
+	line	25
+	colm	61
+	subsc
+lab L64
+lab L62
+lab L60
+lab L58
+lab L56
+lab L54
+lab L52
+lab L50
+lab L48
+lab L46
+lab L44
+lab L42
+lab L40
+lab L38
+	line	23
+	colm	4
+	psusp
+	pop
+lab L35
+	efail
+lab L36
+	unmark
+lab L34
+	pnull
+	line	26
+	colm	1
+	pfail
+	end
+proc foo
+	local	0,001000,s
+	declend
+	line	28
+	colm	11
+	mark	L1
+	mark	L2
+	var	0
+	line	29
+	colm	4
+	pret
+lab L2
+	pfail
+	unmark
+lab L1
+	pnull
+	line	30
+	colm	1
+	pfail
+	end

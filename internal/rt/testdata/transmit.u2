@@ -1,0 +1,10 @@
+version	U9.0.00
+impl	local
+global	7
+	0,000001,words,0
+	1,000001,lines,0
+	2,000001,writer,0
+	3,000005,main,0
+	4,000005,word,0
+	5,000005,reader,0
+	6,000005,output,0

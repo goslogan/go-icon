@@ -1,0 +1,250 @@
+proc main
+	filen	over.icn
+	local	0,000000,stop
+	local	1,000000,i
+	local	2,000000,write
+	con	0,010000,14,154,141,162,147,145,040,151,156,164,145,147,145,162,163
+	con	1,010000,28,154,141,162,147,145,040,151,156,164,145,147,145,162,163,040,156,157,164,040,163,165,160,160,157,162,164,145,144
+	con	2,002000,6,100000
+	con	3,002000,5,10000
+	con	4,002000,1,2
+	con	5,002000,2,30
+	declend
+	line	1
+	colm	11
+	mark	L1
+	mark0
+	mark	L2
+	pnull
+	line	2
+	colm	11
+	keywd	features
+	str	0
+	line	2
+	colm	21
+	lexeq
+	unmark
+	efail
+lab L2
+	pnull
+	unmark
+	var	0
+	str	1
+	line	3
+	colm	11
+	invoke	1
+	unmark
+lab L1
+	mark	L3
+	pnull
+	var	1
+	pnull
+	int	2
+	int	3
+	line	4
+	colm	16
+	plus
+	line	4
+	colm	6
+	asgn
+	unmark
+lab L3
+	mark	L4
+	var	2
+	var	1
+	line	5
+	colm	9
+	invoke	1
+	unmark
+lab L4
+	mark	L5
+	pnull
+	var	1
+	dup
+	pnull
+	int	4
+	int	5
+	line	6
+	colm	12
+	power
+	line	6
+	colm	6
+	plus
+	asgn
+	unmark
+lab L5
+	mark	L6
+	var	2
+	var	1
+	line	7
+	colm	9
+	invoke	1
+	unmark
+lab L6
+	mark	L7
+	pnull
+	var	1
+	dup
+	var	1
+	line	8
+	colm	6
+	plus
+	asgn
+	unmark
+lab L7
+	mark	L8
+	var	2
+	var	1
+	line	9
+	colm	9
+	invoke	1
+	unmark
+lab L8
+	mark	L9
+	pnull
+	var	1
+	pnull
+	int	2
+	int	3
+	line	10
+	colm	16
+	mult
+	line	10
+	colm	6
+	asgn
+	unmark
+lab L9
+	mark	L10
+	var	2
+	var	1
+	line	11
+	colm	9
+	invoke	1
+	unmark
+lab L10
+	mark	L11
+	pnull
+	var	1
+	dup
+	pnull
+	int	4
+	int	5
+	line	12
+	colm	12
+	power
+	line	12
+	colm	6
+	plus
+	asgn
+	unmark
+lab L11
+	mark	L12
+	var	2
+	var	1
+	line	13
+	colm	9
+	invoke	1
+	unmark
+lab L12
+	mark	L13
+	pnull
+	var	1
+	dup
+	var	1
+	line	14
+	colm	6
+	mult
+	asgn
+	unmark
+lab L13
+	mark	L14
+	var	2
+	var	1
+	line	15
+	colm	9
+	invoke	1
+	unmark
+lab L14
+	mark	L15
+	pnull
+	var	1
+	pnull
+	pnull
+	int	2
+	line	16
+	colm	9
+	neg
+	int	3
+	line	16
+	colm	17
+	minus
+	line	16
+	colm	6
+	asgn
+	unmark
+lab L15
+	mark	L16
+	var	2
+	var	1
+	line	17
+	colm	9
+	invoke	1
+	unmark
+lab L16
+	mark	L17
+	pnull
+	var	1
+	dup
+	pnull
+	pnull
+	int	4
+	int	5
+	line	18
+	colm	14
+	power
+	line	18
+	colm	10
+	neg
+	line	18
+	colm	6
+	plus
+	asgn
+	unmark
+lab L17
+	mark	L18
+	var	2
+	var	1
+	line	19
+	colm	9
+	invoke	1
+	unmark
+lab L18
+	mark	L19
+	pnull
+	var	1
+	dup
+	pnull
+	int	4
+	int	5
+	line	20
+	colm	12
+	power
+	line	20
+	colm	6
+	minus
+	asgn
+	unmark
+lab L19
+	mark	L20
+	var	2
+	var	1
+	line	21
+	colm	9
+	invoke	1
+	unmark
+lab L20
+	pnull
+	line	22
+	colm	1
+	pfail
+	end

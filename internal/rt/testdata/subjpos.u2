@@ -1,0 +1,7 @@
+version	U9.0.00
+impl	local
+global	4
+	0,000005,main,0
+	1,000005,setpos,1
+	2,000005,setsubj,1
+	3,000005,ws,0

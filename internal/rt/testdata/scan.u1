@@ -1,0 +1,1363 @@
+proc p1
+	filen	scan.icn
+	local	0,000000,write
+	local	1,000000,image
+	local	2,000000,upto
+	local	3,000000,move
+	con	0,010000,7,040,055,055,055,055,076,040
+	con	1,010000,4,156,157,156,145
+	con	2,010000,66,145,166,145,162,171,040,167,162,151,164,145,050,050,042,142,141,144,143,042,040,174,040,042,145,144,147,146,042,040,174,040,042,170,042,051,040,077,040,167,162,151,164,145,050,165,160,164,157,050,041,046,154,143,141,163,145,051,051,051,040,055,055,055,055,076,040
+	con	3,010000,4,142,141,144,143
+	con	4,010000,4,145,144,147,146
+	con	5,010000,1,170
+	con	6,010000,73,145,166,145,162,171,040,167,162,151,164,145,050,050,050,042,141,145,151,157,165,042,040,174,040,042,146,157,157,142,141,172,042,051,040,077,040,165,160,164,157,050,047,144,162,141,143,165,154,141,047,051,051,040,077,040,075,050,061,040,164,157,040,061,060,051,051,040,055,055,055,055,076,040
+	con	7,010000,5,141,145,151,157,165
+	con	8,010000,6,146,157,157,142,141,172
+	con	9,020000,7,144,162,141,143,165,154,141
+	con	10,002000,1,1
+	con	11,002000,2,10
+	con	12,010000,39,145,166,145,162,171,040,167,162,151,164,145,050,050,061,040,164,157,040,061,060,051,040,077,040,155,157,166,145,050,061,051,051,040,055,055,055,055,076,040
+	con	13,010000,23,046,163,165,142,152,145,143,164,040,072,075,040,046,160,157,163,040,055,055,055,055,076,040
+	con	14,010000,24,046,160,157,163,040,072,075,072,040,046,163,165,142,152,145,143,164,040,055,055,055,055,076,040
+	con	15,010000,11,046,160,157,163,040,055,055,055,055,076,040
+	con	16,010000,15,046,163,165,142,152,145,143,164,040,055,055,055,055,076,040
+	con	17,010000,9,053,061,040,055,055,055,055,076,040
+	con	18,010000,9,055,061,040,055,055,055,055,076,040
+	declend
+	line	3
+	colm	11
+	mark	L1
+	var	0
+	str	0
+	mark	L2
+	var	1
+	line	4
+	colm	25
+	invoke	0
+	esusp
+	goto	L3
+lab L2
+	str	1
+lab L3
+	line	4
+	colm	9
+	invoke	2
+	unmark
+lab L1
+	mark	L4
+	var	0
+	str	2
+	mark	L5
+	var	1
+	mark0
+	var	0
+	mark	L9
+	str	3
+	esusp
+	goto	L10
+lab L9
+	mark	L11
+	str	4
+	esusp
+	goto	L12
+lab L11
+	str	5
+lab L12
+lab L10
+	line	5
+	colm	127
+	bscan
+	var	0
+	var	2
+	pnull
+	line	5
+	colm	141
+	keywd	lcase
+	line	5
+	colm	140
+	bang
+	line	5
+	colm	139
+	invoke	1
+	line	5
+	colm	134
+	invoke	1
+	line	5
+	colm	127
+	escan
+	line	5
+	colm	102
+	invoke	1
+	pop
+lab L7
+	efail
+lab L8
+	line	5
+	colm	90
+	invoke	1
+	esusp
+	goto	L6
+lab L5
+	str	1
+lab L6
+	line	5
+	colm	9
+	invoke	2
+	unmark
+lab L4
+	mark	L13
+	var	0
+	str	6
+	mark	L14
+	var	1
+	mark0
+	var	0
+	mark	L18
+	str	7
+	esusp
+	goto	L19
+lab L18
+	str	8
+lab L19
+	line	6
+	colm	130
+	bscan
+	var	2
+	cset	9
+	line	6
+	colm	136
+	invoke	1
+	line	6
+	colm	130
+	escan
+	line	6
+	colm	149
+	bscan
+	pnull
+	pnull
+	int	10
+	int	11
+	push1
+	line	6
+	colm	155
+	toby
+	line	6
+	colm	151
+	tabmat
+	line	6
+	colm	149
+	escan
+	line	6
+	colm	107
+	invoke	1
+	pop
+lab L16
+	efail
+lab L17
+	line	6
+	colm	95
+	invoke	1
+	esusp
+	goto	L15
+lab L14
+	str	1
+lab L15
+	line	6
+	colm	9
+	invoke	2
+	unmark
+lab L13
+	mark	L20
+	var	0
+	str	12
+	mark	L21
+	var	1
+	mark0
+	var	0
+	pnull
+	int	10
+	int	11
+	push1
+	line	7
+	colm	73
+	toby
+	line	7
+	colm	80
+	bscan
+	var	3
+	int	10
+	line	7
+	colm	86
+	invoke	1
+	line	7
+	colm	80
+	escan
+	line	7
+	colm	69
+	invoke	1
+	pop
+lab L23
+	efail
+lab L24
+	line	7
+	colm	57
+	invoke	1
+	esusp
+	goto	L22
+lab L21
+	str	1
+lab L22
+	line	7
+	colm	9
+	invoke	2
+	unmark
+lab L20
+	mark	L25
+	var	0
+	str	13
+	mark	L26
+	var	1
+	pnull
+	line	8
+	colm	42
+	keywd	subject
+	line	8
+	colm	54
+	keywd	pos
+	line	8
+	colm	51
+	asgn
+	line	8
+	colm	41
+	invoke	1
+	esusp
+	goto	L27
+lab L26
+	str	1
+lab L27
+	line	8
+	colm	9
+	invoke	2
+	unmark
+lab L25
+	mark	L28
+	var	0
+	str	14
+	mark	L29
+	var	1
+	pnull
+	line	9
+	colm	43
+	keywd	pos
+	line	9
+	colm	52
+	keywd	subject
+	line	9
+	colm	48
+	swap
+	line	9
+	colm	42
+	invoke	1
+	esusp
+	goto	L30
+lab L29
+	str	1
+lab L30
+	line	9
+	colm	9
+	invoke	2
+	unmark
+lab L28
+	mark	L31
+	var	0
+	str	15
+	mark	L32
+	var	1
+	line	10
+	colm	30
+	keywd	pos
+	line	10
+	colm	29
+	invoke	1
+	esusp
+	goto	L33
+lab L32
+	str	1
+lab L33
+	line	10
+	colm	9
+	invoke	2
+	unmark
+lab L31
+	mark	L34
+	var	0
+	str	16
+	mark	L35
+	var	1
+	line	11
+	colm	34
+	keywd	subject
+	line	11
+	colm	33
+	invoke	1
+	esusp
+	goto	L36
+lab L35
+	str	1
+lab L36
+	line	11
+	colm	9
+	invoke	2
+	unmark
+lab L34
+	mark	L37
+	var	0
+	str	17
+	mark	L38
+	var	1
+	pnull
+	int	10
+	line	12
+	colm	28
+	number
+	line	12
+	colm	27
+	invoke	1
+	esusp
+	goto	L39
+lab L38
+	str	1
+lab L39
+	line	12
+	colm	9
+	invoke	2
+	unmark
+lab L37
+	mark	L40
+	var	0
+	str	18
+	mark	L41
+	var	1
+	pnull
+	int	10
+	line	13
+	colm	28
+	neg
+	line	13
+	colm	27
+	invoke	1
+	esusp
+	goto	L42
+lab L41
+	str	1
+lab L42
+	line	13
+	colm	9
+	invoke	2
+	unmark
+lab L40
+	pnull
+	line	14
+	colm	1
+	pfail
+	end
+proc p2
+	local	0,000000,write
+	local	1,000000,image
+	local	2,000000,string
+	con	0,010000,10,077,061,060,040,055,055,055,055,076,040
+	con	1,002000,2,10
+	con	2,010000,4,156,157,156,145
+	con	3,010000,13,176,046,143,163,145,164,040,055,055,055,055,076,040
+	con	4,010000,14,176,046,141,163,143,151,151,040,055,055,055,055,076,040
+	con	5,010000,33,046,163,165,142,152,145,143,164,040,072,075,040,163,164,162,151,156,147,050,046,154,143,141,163,145,051,040,055,055,055,055,076,040
+	con	6,010000,11,075,042,141,042,040,055,055,055,055,076,040
+	con	7,010000,1,141
+	con	8,010000,11,075,042,142,042,040,055,055,055,055,076,040
+	con	9,010000,1,142
+	con	10,010000,11,075,042,144,042,040,055,055,055,055,076,040
+	con	11,010000,1,144
+	declend
+	line	16
+	colm	11
+	mark	L1
+	var	0
+	str	0
+	mark	L2
+	var	1
+	pnull
+	int	1
+	line	17
+	colm	29
+	random
+	line	17
+	colm	28
+	invoke	1
+	esusp
+	goto	L3
+lab L2
+	str	2
+lab L3
+	line	17
+	colm	9
+	invoke	2
+	unmark
+lab L1
+	mark	L4
+	var	0
+	str	0
+	mark	L5
+	var	1
+	pnull
+	int	1
+	line	18
+	colm	29
+	random
+	line	18
+	colm	28
+	invoke	1
+	esusp
+	goto	L6
+lab L5
+	str	2
+lab L6
+	line	18
+	colm	9
+	invoke	2
+	unmark
+lab L4
+	mark	L7
+	var	0
+	str	0
+	mark	L8
+	var	1
+	pnull
+	int	1
+	line	19
+	colm	29
+	random
+	line	19
+	colm	28
+	invoke	1
+	esusp
+	goto	L9
+lab L8
+	str	2
+lab L9
+	line	19
+	colm	9
+	invoke	2
+	unmark
+lab L7
+	mark	L10
+	var	0
+	str	3
+	mark	L11
+	var	1
+	pnull
+	line	20
+	colm	33
+	keywd	cset
+	line	20
+	colm	32
+	compl
+	line	20
+	colm	31
+	invoke	1
+	esusp
+	goto	L12
+lab L11
+	str	2
+lab L12
+	line	20
+	colm	9
+	invoke	2
+	unmark
+lab L10
+	mark	L13
+	var	0
+	str	4
+	mark	L14
+	var	1
+	pnull
+	line	21
+	colm	34
+	keywd	ascii
+	line	21
+	colm	33
+	compl
+	line	21
+	colm	32
+	invoke	1
+	esusp
+	goto	L15
+lab L14
+	str	2
+lab L15
+	line	21
+	colm	9
+	invoke	2
+	unmark
+lab L13
+	mark	L16
+	var	0
+	str	5
+	mark	L17
+	var	1
+	pnull
+	line	22
+	colm	52
+	keywd	subject
+	var	2
+	line	22
+	colm	71
+	keywd	lcase
+	line	22
+	colm	70
+	invoke	1
+	line	22
+	colm	61
+	asgn
+	line	22
+	colm	51
+	invoke	1
+	esusp
+	goto	L18
+lab L17
+	str	2
+lab L18
+	line	22
+	colm	9
+	invoke	2
+	unmark
+lab L16
+	mark	L19
+	var	0
+	str	6
+	mark	L20
+	var	1
+	pnull
+	str	7
+	line	23
+	colm	32
+	tabmat
+	line	23
+	colm	31
+	invoke	1
+	esusp
+	goto	L21
+lab L20
+	str	2
+lab L21
+	line	23
+	colm	9
+	invoke	2
+	unmark
+lab L19
+	mark	L22
+	var	0
+	str	8
+	mark	L23
+	var	1
+	pnull
+	str	9
+	line	24
+	colm	32
+	tabmat
+	line	24
+	colm	31
+	invoke	1
+	esusp
+	goto	L24
+lab L23
+	str	2
+lab L24
+	line	24
+	colm	9
+	invoke	2
+	unmark
+lab L22
+	mark	L25
+	var	0
+	str	10
+	mark	L26
+	var	1
+	pnull
+	str	11
+	line	25
+	colm	32
+	tabmat
+	line	25
+	colm	31
+	invoke	1
+	esusp
+	goto	L27
+lab L26
+	str	2
+lab L27
+	line	25
+	colm	9
+	invoke	2
+	unmark
+lab L25
+	mark	L28
+	var	0
+	str	5
+	mark	L29
+	var	1
+	pnull
+	line	26
+	colm	52
+	keywd	subject
+	var	2
+	line	26
+	colm	71
+	keywd	lcase
+	line	26
+	colm	70
+	invoke	1
+	line	26
+	colm	61
+	asgn
+	line	26
+	colm	51
+	invoke	1
+	esusp
+	goto	L30
+lab L29
+	str	2
+lab L30
+	line	26
+	colm	9
+	invoke	2
+	unmark
+lab L28
+	pnull
+	line	27
+	colm	1
+	pfail
+	end
+proc p3
+	local	0,000000,write
+	local	1,000000,image
+	local	2,000000,move
+	local	3,000000,string
+	local	4,000000,tab
+	local	5,000000,pos
+	local	6,000000,s
+	con	0,010000,27,167,150,151,154,145,040,167,162,151,164,145,050,155,157,166,145,050,061,051,051,040,055,055,055,055,076,040
+	con	1,002000,1,1
+	con	2,010000,4,156,157,156,145
+	con	3,010000,33,046,163,165,142,152,145,143,164,040,072,075,040,163,164,162,151,156,147,050,046,154,143,141,163,145,051,040,055,055,055,055,076,040
+	con	4,010000,32,145,166,145,162,171,040,167,162,151,164,145,050,164,141,142,050,061,040,164,157,040,061,060,051,051,040,055,055,055,055,076,040
+	con	5,002000,2,10
+	con	6,010000,13,160,157,163,050,060,051,040,055,055,055,055,076,040
+	con	7,002000,1,0
+	con	8,010000,14,160,157,163,050,061,065,051,040,055,055,055,055,076,040
+	con	9,002000,2,15
+	con	10,010000,13,160,157,163,050,061,051,040,055,055,055,055,076,040
+	con	11,010000,43,145,166,145,162,171,040,167,162,151,164,145,050,042,141,142,143,144,145,146,042,040,077,040,164,141,142,050,061,040,164,157,040,061,060,051,051,040,055,055,055,055,076,040
+	con	12,010000,6,141,142,143,144,145,146
+	con	13,010000,53,145,166,145,162,171,040,167,162,151,164,145,050,042,141,142,143,144,145,042,040,077,040,167,150,151,154,145,040,155,157,166,145,050,062,051,040,077,040,155,157,166,145,050,061,051,051,040,055,055,055,055,076,040
+	con	14,010000,5,141,142,143,144,145
+	con	15,002000,1,2
+	con	16,010000,20,163,040,072,075,040,042,141,142,143,144,145,146,042,040,055,055,055,055,076,040
+	con	17,010000,20,163,040,077,072,075,040,155,157,166,145,050,063,051,040,055,055,055,055,076,040
+	con	18,002000,1,3
+	declend
+	line	29
+	colm	11
+	mark	L1
+	var	0
+	str	0
+	mark	L2
+	var	1
+lab L4
+	mark0
+	var	0
+	var	2
+	int	1
+	line	30
+	colm	62
+	invoke	1
+	line	30
+	colm	57
+	invoke	1
+lab L5
+	unmark
+	goto	L4
+lab L6
+	line	30
+	colm	45
+	invoke	1
+	esusp
+	goto	L3
+lab L2
+	str	2
+lab L3
+	line	30
+	colm	9
+	invoke	2
+	unmark
+lab L1
+	mark	L7
+	var	0
+	str	3
+	mark	L8
+	var	1
+	pnull
+	line	31
+	colm	52
+	keywd	subject
+	var	3
+	line	31
+	colm	71
+	keywd	lcase
+	line	31
+	colm	70
+	invoke	1
+	line	31
+	colm	61
+	asgn
+	line	31
+	colm	51
+	invoke	1
+	esusp
+	goto	L9
+lab L8
+	str	2
+lab L9
+	line	31
+	colm	9
+	invoke	2
+	unmark
+lab L7
+	mark	L10
+	var	0
+	str	4
+	mark	L11
+	var	1
+	mark0
+	var	0
+	var	4
+	pnull
+	int	1
+	int	5
+	push1
+	line	32
+	colm	69
+	toby
+	line	32
+	colm	66
+	invoke	1
+	line	32
+	colm	62
+	invoke	1
+	pop
+lab L13
+	efail
+lab L14
+	line	32
+	colm	50
+	invoke	1
+	esusp
+	goto	L12
+lab L11
+	str	2
+lab L12
+	line	32
+	colm	9
+	invoke	2
+	unmark
+lab L10
+	mark	L15
+	var	0
+	str	6
+	mark	L16
+	var	1
+	var	5
+	int	7
+	line	33
+	colm	35
+	invoke	1
+	line	33
+	colm	31
+	invoke	1
+	esusp
+	goto	L17
+lab L16
+	str	2
+lab L17
+	line	33
+	colm	9
+	invoke	2
+	unmark
+lab L15
+	mark	L18
+	var	0
+	str	8
+	mark	L19
+	var	1
+	var	5
+	int	9
+	line	34
+	colm	36
+	invoke	1
+	line	34
+	colm	32
+	invoke	1
+	esusp
+	goto	L20
+lab L19
+	str	2
+lab L20
+	line	34
+	colm	9
+	invoke	2
+	unmark
+lab L18
+	mark	L21
+	var	0
+	str	3
+	mark	L22
+	var	1
+	pnull
+	line	35
+	colm	52
+	keywd	subject
+	var	3
+	line	35
+	colm	71
+	keywd	lcase
+	line	35
+	colm	70
+	invoke	1
+	line	35
+	colm	61
+	asgn
+	line	35
+	colm	51
+	invoke	1
+	esusp
+	goto	L23
+lab L22
+	str	2
+lab L23
+	line	35
+	colm	9
+	invoke	2
+	unmark
+lab L21
+	mark	L24
+	var	0
+	str	10
+	mark	L25
+	var	1
+	var	5
+	int	1
+	line	36
+	colm	35
+	invoke	1
+	line	36
+	colm	31
+	invoke	1
+	esusp
+	goto	L26
+lab L25
+	str	2
+lab L26
+	line	36
+	colm	9
+	invoke	2
+	unmark
+lab L24
+	mark	L27
+	var	0
+	str	11
+	mark	L28
+	var	1
+	mark0
+	var	0
+	str	12
+	line	37
+	colm	85
+	bscan
+	var	4
+	pnull
+	int	1
+	int	5
+	push1
+	line	37
+	colm	93
+	toby
+	line	37
+	colm	90
+	invoke	1
+	line	37
+	colm	85
+	escan
+	line	37
+	colm	75
+	invoke	1
+	pop
+lab L30
+	efail
+lab L31
+	line	37
+	colm	63
+	invoke	1
+	esusp
+	goto	L29
+lab L28
+	str	2
+lab L29
+	line	37
+	colm	9
+	invoke	2
+	unmark
+lab L27
+	mark	L32
+	var	0
+	str	13
+	mark	L33
+	var	1
+	mark0
+	var	0
+	str	14
+	line	38
+	colm	94
+	bscan
+lab L37
+	mark0
+	var	2
+	int	15
+	line	38
+	colm	106
+	invoke	1
+	line	38
+	colm	110
+	bscan
+	var	2
+	int	1
+	line	38
+	colm	116
+	invoke	1
+	line	38
+	colm	110
+	escan
+lab L38
+	unmark
+	goto	L37
+lab L39
+	line	38
+	colm	94
+	escan
+	line	38
+	colm	85
+	invoke	1
+	pop
+lab L35
+	efail
+lab L36
+	line	38
+	colm	73
+	invoke	1
+	esusp
+	goto	L34
+lab L33
+	str	2
+lab L34
+	line	38
+	colm	9
+	invoke	2
+	unmark
+lab L32
+	mark	L40
+	var	0
+	str	16
+	mark	L41
+	var	1
+	pnull
+	var	6
+	str	12
+	line	39
+	colm	43
+	asgn
+	line	39
+	colm	40
+	invoke	1
+	esusp
+	goto	L42
+lab L41
+	str	2
+lab L42
+	line	39
+	colm	9
+	invoke	2
+	unmark
+lab L40
+	mark	L43
+	var	0
+	str	17
+	mark	L44
+	var	1
+	pnull
+	var	6
+	sdup
+	line	40
+	colm	41
+	bscan
+	var	2
+	int	18
+	line	40
+	colm	49
+	invoke	1
+	line	40
+	colm	41
+	escan
+	asgn
+	line	40
+	colm	38
+	invoke	1
+	esusp
+	goto	L45
+lab L44
+	str	2
+lab L45
+	line	40
+	colm	9
+	invoke	2
+	unmark
+lab L43
+	pnull
+	line	41
+	colm	1
+	pfail
+	end
+proc p4
+	local	0,000000,write
+	local	1,000000,image
+	local	2,000000,s
+	local	3,000000,upto
+	local	4,000000,tab
+	local	5,000000,find
+	local	6,000000,move
+	con	0,010000,20,163,040,072,075,040,042,141,142,143,144,145,146,042,040,055,055,055,055,076,040
+	con	1,010000,6,141,142,143,144,145,146
+	con	2,010000,4,156,157,156,145
+	con	3,010000,38,145,166,145,162,171,040,167,162,151,164,145,050,163,040,077,072,075,040,165,160,164,157,050,046,154,143,141,163,145,051,051,040,055,055,055,055,076,040
+	con	4,010000,49,163,040,072,075,040,042,164,150,151,163,040,151,163,040,164,150,145,040,164,151,155,145,040,164,157,040,167,157,162,153,040,151,164,040,141,154,154,040,157,165,164,042,040,055,055,055,055,076,040
+	con	5,010000,35,164,150,151,163,040,151,163,040,164,150,145,040,164,151,155,145,040,164,157,040,167,157,162,153,040,151,164,040,141,154,154,040,157,165,164
+	con	6,010000,38,145,166,145,162,171,040,167,162,151,164,145,050,163,040,077,040,164,141,142,050,146,151,156,144,050,042,040,042,051,051,051,040,055,055,055,055,076,040
+	con	7,010000,1,040
+	con	8,010000,20,163,040,072,075,040,042,170,170,170,170,170,170,042,040,055,055,055,055,076,040
+	con	9,010000,6,170,170,170,170,170,170
+	con	10,010000,36,145,166,145,162,171,040,163,040,077,040,167,162,151,164,145,050,075,050,042,141,042,040,174,040,042,170,042,051,051,040,055,055,055,055,076,040
+	con	11,010000,1,141
+	con	12,010000,1,170
+	con	13,010000,52,042,141,142,143,144,145,146,042,040,077,040,050,164,141,142,050,060,051,040,046,040,050,167,150,151,154,145,040,167,162,151,164,145,050,155,157,166,145,050,055,061,051,051,051,051,040,055,055,055,055,076,040
+	con	14,002000,1,0
+	con	15,002000,1,1
+	declend
+	line	43
+	colm	11
+	mark	L1
+	var	0
+	str	0
+	mark	L2
+	var	1
+	pnull
+	var	2
+	str	1
+	line	44
+	colm	43
+	asgn
+	line	44
+	colm	40
+	invoke	1
+	esusp
+	goto	L3
+lab L2
+	str	2
+lab L3
+	line	44
+	colm	9
+	invoke	2
+	unmark
+lab L1
+	mark	L4
+	var	0
+	str	3
+	mark	L5
+	var	1
+	mark0
+	var	0
+	pnull
+	var	2
+	sdup
+	line	45
+	colm	71
+	bscan
+	var	3
+	line	45
+	colm	80
+	keywd	lcase
+	line	45
+	colm	79
+	invoke	1
+	line	45
+	colm	71
+	escan
+	asgn
+	line	45
+	colm	68
+	invoke	1
+	pop
+lab L7
+	efail
+lab L8
+	line	45
+	colm	56
+	invoke	1
+	esusp
+	goto	L6
+lab L5
+	str	2
+lab L6
+	line	45
+	colm	9
+	invoke	2
+	unmark
+lab L4
+	mark	L9
+	var	0
+	str	4
+	mark	L10
+	var	1
+	pnull
+	var	2
+	str	5
+	line	46
+	colm	72
+	asgn
+	line	46
+	colm	69
+	invoke	1
+	esusp
+	goto	L11
+lab L10
+	str	2
+lab L11
+	line	46
+	colm	9
+	invoke	2
+	unmark
+lab L9
+	mark	L12
+	var	0
+	str	6
+	mark	L13
+	var	1
+	mark0
+	var	0
+	var	2
+	line	47
+	colm	73
+	bscan
+	var	4
+	var	5
+	str	7
+	line	47
+	colm	83
+	invoke	1
+	line	47
+	colm	78
+	invoke	1
+	line	47
+	colm	73
+	escan
+	line	47
+	colm	70
+	invoke	1
+	pop
+lab L15
+	efail
+lab L16
+	line	47
+	colm	58
+	invoke	1
+	esusp
+	goto	L14
+lab L13
+	str	2
+lab L14
+	line	47
+	colm	9
+	invoke	2
+	unmark
+lab L12
+	mark	L17
+	var	0
+	str	8
+	mark	L18
+	var	1
+	pnull
+	var	2
+	str	9
+	line	48
+	colm	43
+	asgn
+	line	48
+	colm	40
+	invoke	1
+	esusp
+	goto	L19
+lab L18
+	str	2
+lab L19
+	line	48
+	colm	9
+	invoke	2
+	unmark
+lab L17
+	mark	L20
+	var	0
+	str	10
+	mark	L21
+	var	1
+	mark0
+	var	2
+	line	49
+	colm	67
+	bscan
+	var	0
+	pnull
+	mark	L25
+	str	11
+	esusp
+	goto	L26
+lab L25
+	str	12
+lab L26
+	line	49
+	colm	75
+	tabmat
+	line	49
+	colm	74
+	invoke	1
+	line	49
+	colm	67
+	escan
+	pop
+lab L23
+	efail
+lab L24
+	line	49
+	colm	58
+	invoke	1
+	esusp
+	goto	L22
+lab L21
+	str	2
+lab L22
+	line	49
+	colm	9
+	invoke	2
+	unmark
+lab L20
+	mark	L27
+	var	0
+	str	13
+	mark	L28
+	var	1
+	str	1
+	line	50
+	colm	82
+	bscan
+	var	4
+	int	14
+	line	50
+	colm	88
+	invoke	1
+	pop
+lab L30
+	mark0
+	var	0
+	var	6
+	pnull
+	int	15
+	line	50
+	colm	112
+	neg
+	line	50
+	colm	111
+	invoke	1
+	line	50
+	colm	106
+	invoke	1
+lab L31
+	unmark
+	goto	L30
+lab L32
+	line	50
+	colm	82
+	escan
+	line	50
+	colm	72
+	invoke	1
+	esusp
+	goto	L29
+lab L28
+	str	2
+lab L29
+	line	50
+	colm	9
+	invoke	2
+	unmark
+lab L27
+	pnull
+	line	51
+	colm	1
+	pfail
+	end
+proc main
+	local	0,000000,p1
+	local	1,000000,p2
+	local	2,000000,p3
+	local	3,000000,p4
+	declend
+	line	53
+	colm	11
+	mark	L1
+	var	0
+	line	54
+	colm	6
+	invoke	0
+	unmark
+lab L1
+	mark	L2
+	var	1
+	line	55
+	colm	6
+	invoke	0
+	unmark
+lab L2
+	mark	L3
+	var	2
+	line	56
+	colm	6
+	invoke	0
+	unmark
+lab L3
+	mark	L4
+	var	3
+	line	57
+	colm	6
+	invoke	0
+	unmark
+lab L4
+	pnull
+	line	58
+	colm	1
+	pfail
+	end

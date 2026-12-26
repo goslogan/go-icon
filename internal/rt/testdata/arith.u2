@@ -1,0 +1,11 @@
+version	U9.0.00
+impl	local
+global	8
+	0,000005,main,0
+	1,000005,numtest,2
+	2,000005,bitcombo,2
+	3,000005,wr5,1
+	4,000005,r1,1
+	5,000005,shifttest,0
+	6,000005,wr25,1
+	7,000005,pow,2

@@ -1,0 +1,15 @@
+version	U9.0.00
+record	pt,2
+	0,x
+	1,y
+impl	local
+invocable	0
+global	8
+	0,000011,pt,2
+	1,000001,G,0
+	2,000005,main,0
+	3,000005,inner,0
+	4,000005,f,-2
+	5,000005,st,0
+	6,000005,lim,1
+	7,000005,y,0

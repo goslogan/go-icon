@@ -1,0 +1,6 @@
+version	U9.0.00
+impl	local
+global	3
+	0,000005,tvtbl_test,0
+	1,000005,subs_test,0
+	2,000005,main,0

@@ -1,0 +1,190 @@
+proc main
+	filen	trim.icn
+	local	0,000000,write
+	local	1,000000,image
+	local	2,000000,trim
+	con	0,010000,5,141,142,143,040,040
+	con	1,020000,1,040
+	con	2,020000,1,170
+	con	3,020000,4,141,142,143,040
+	con	4,010000,5,141,040,143,040,040
+	con	5,010000,3,141,040,143
+	con	6,010000,3,040,040,040
+	con	7,010000,1,040
+	con	8,010000,0
+	declend
+	line	3
+	colm	11
+	mark	L1
+	var	0
+	var	1
+	var	2
+	str	0
+	line	4
+	colm	21
+	invoke	1
+	line	4
+	colm	16
+	invoke	1
+	line	4
+	colm	10
+	invoke	1
+	unmark
+lab L1
+	mark	L2
+	var	0
+	var	1
+	var	2
+	str	0
+	cset	1
+	line	5
+	colm	21
+	invoke	2
+	line	5
+	colm	16
+	invoke	1
+	line	5
+	colm	10
+	invoke	1
+	unmark
+lab L2
+	mark	L3
+	var	0
+	var	1
+	var	2
+	str	0
+	cset	2
+	line	6
+	colm	21
+	invoke	2
+	line	6
+	colm	16
+	invoke	1
+	line	6
+	colm	10
+	invoke	1
+	unmark
+lab L3
+	mark	L4
+	var	0
+	var	1
+	var	2
+	str	0
+	cset	3
+	line	7
+	colm	21
+	invoke	2
+	line	7
+	colm	16
+	invoke	1
+	line	7
+	colm	10
+	invoke	1
+	unmark
+lab L4
+	mark	L5
+	var	0
+	var	1
+	var	2
+	str	4
+	cset	1
+	line	8
+	colm	21
+	invoke	2
+	line	8
+	colm	16
+	invoke	1
+	line	8
+	colm	10
+	invoke	1
+	unmark
+lab L5
+	mark	L6
+	var	0
+	var	1
+	var	2
+	str	5
+	cset	1
+	line	9
+	colm	21
+	invoke	2
+	line	9
+	colm	16
+	invoke	1
+	line	9
+	colm	10
+	invoke	1
+	unmark
+lab L6
+	mark	L7
+	var	0
+	var	1
+	var	2
+	str	6
+	cset	1
+	line	10
+	colm	21
+	invoke	2
+	line	10
+	colm	16
+	invoke	1
+	line	10
+	colm	10
+	invoke	1
+	unmark
+lab L7
+	mark	L8
+	var	0
+	var	1
+	var	2
+	str	7
+	cset	1
+	line	11
+	colm	21
+	invoke	2
+	line	11
+	colm	16
+	invoke	1
+	line	11
+	colm	10
+	invoke	1
+	unmark
+lab L8
+	mark	L9
+	var	0
+	var	1
+	var	2
+	str	8
+	cset	1
+	line	12
+	colm	21
+	invoke	2
+	line	12
+	colm	16
+	invoke	1
+	line	12
+	colm	10
+	invoke	1
+	unmark
+lab L9
+	mark	L10
+	var	0
+	var	1
+	var	2
+	str	8
+	line	13
+	colm	21
+	invoke	1
+	line	13
+	colm	16
+	invoke	1
+	line	13
+	colm	10
+	invoke	1
+	unmark
+lab L10
+	pnull
+	line	14
+	colm	1
+	pfail
+	end

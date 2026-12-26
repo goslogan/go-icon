@@ -1,0 +1,11 @@
+version	U9.0.00
+record	simple,1
+	0,f
+record	rec,2
+	0,f1
+	1,f2
+impl	local
+global	3
+	0,000011,simple,1
+	1,000011,rec,2
+	2,000005,main,0

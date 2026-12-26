@@ -1,0 +1,539 @@
+proc tvtbl_test
+	filen	traps.icn
+	local	0,000020,T
+	local	1,000000,write
+	local	2,000000,table
+	local	3,000000,delete
+	local	4,000000,insert
+	con	0,010000,12,124,126,124,102,114,040,164,145,163,164,040,061
+	con	1,010000,9,104,145,146,141,165,154,164,145,144
+	con	2,010000,19,101,163,163,151,147,156,155,145,156,164,040,164,145,163,164,072,040,040,011
+	con	3,010000,1,011
+	con	4,010000,8,101,163,163,151,147,156,145,144
+	con	5,010000,19,122,145,141,163,163,151,147,156,155,145,156,164,040,164,145,163,164,072,011
+	con	6,010000,10,122,145,141,163,163,151,147,156,145,144
+	con	7,010000,19,104,145,154,145,164,151,157,156,040,164,145,163,164,072,040,040,040,040,011
+	con	8,010000,19,111,156,163,145,162,164,151,157,156,040,164,145,163,164,072,040,040,040,011
+	con	9,010000,13,012,124,126,124,102,114,040,164,145,163,164,040,062
+	declend
+	line	4
+	colm	11
+	mark	L1
+	var	1
+	str	0
+	line	15
+	colm	11
+	invoke	1
+	unmark
+lab L1
+	mark	L2
+	pnull
+	var	0
+	var	2
+	str	1
+	line	16
+	colm	16
+	invoke	1
+	line	16
+	colm	7
+	asgn
+	unmark
+lab L2
+	mark	L3
+	var	1
+	str	2
+	pnull
+	var	0
+	pnull
+	line	18
+	colm	39
+	subsc
+	str	3
+	pnull
+	pnull
+	var	0
+	pnull
+	line	18
+	colm	51
+	subsc
+	str	4
+	line	18
+	colm	54
+	asgn
+	line	18
+	colm	11
+	invoke	4
+	unmark
+lab L3
+	mark	L4
+	var	1
+	str	5
+	pnull
+	var	0
+	pnull
+	line	19
+	colm	39
+	subsc
+	str	3
+	pnull
+	pnull
+	var	0
+	pnull
+	line	19
+	colm	51
+	subsc
+	str	6
+	line	19
+	colm	54
+	asgn
+	line	19
+	colm	11
+	invoke	4
+	unmark
+lab L4
+	mark	L5
+	var	1
+	str	7
+	pnull
+	var	0
+	pnull
+	line	20
+	colm	39
+	subsc
+	str	3
+	var	3
+	var	0
+	line	20
+	colm	56
+	invoke	1
+	pop
+	pnull
+	var	0
+	pnull
+	line	20
+	colm	66
+	subsc
+	line	20
+	colm	11
+	invoke	4
+	unmark
+lab L5
+	mark	L6
+	var	1
+	str	8
+	pnull
+	var	0
+	pnull
+	line	21
+	colm	39
+	subsc
+	str	3
+	pnull
+	pnull
+	var	0
+	pnull
+	line	22
+	colm	12
+	subsc
+	var	4
+	var	0
+	pnull
+	str	4
+	line	22
+	colm	27
+	invoke	3
+	pop
+	str	6
+	line	22
+	colm	15
+	asgn
+	line	21
+	colm	11
+	invoke	4
+	unmark
+lab L6
+	mark	L7
+	var	1
+	str	9
+	line	31
+	colm	11
+	invoke	1
+	unmark
+lab L7
+	mark	L8
+	var	3
+	var	0
+	line	32
+	colm	12
+	invoke	1
+	unmark
+lab L8
+	mark	L9
+	pnull
+	pnull
+	var	0
+	pnull
+	line	33
+	colm	7
+	subsc
+	str	4
+	line	33
+	colm	10
+	asgn
+	unmark
+lab L9
+	mark	L10
+	var	1
+	str	2
+	pnull
+	var	0
+	pnull
+	line	33
+	colm	63
+	subsc
+	line	33
+	colm	33
+	invoke	2
+	unmark
+lab L10
+	mark	L11
+	pnull
+	pnull
+	var	0
+	pnull
+	line	34
+	colm	7
+	subsc
+	str	6
+	line	34
+	colm	10
+	asgn
+	unmark
+lab L11
+	mark	L12
+	var	1
+	str	5
+	pnull
+	var	0
+	pnull
+	line	34
+	colm	61
+	subsc
+	line	34
+	colm	33
+	invoke	2
+	unmark
+lab L12
+	mark	L13
+	pnull
+	pnull
+	var	0
+	pnull
+	line	35
+	colm	7
+	subsc
+	str	4
+	line	35
+	colm	10
+	asgn
+	unmark
+lab L13
+	mark	L14
+	pnull
+	pnull
+	var	0
+	pnull
+	line	36
+	colm	7
+	subsc
+	var	3
+	var	0
+	line	36
+	colm	22
+	invoke	1
+	pop
+	str	6
+	line	36
+	colm	10
+	asgn
+	unmark
+lab L14
+	mark	L15
+	var	1
+	str	7
+	pnull
+	var	0
+	pnull
+	line	37
+	colm	40
+	subsc
+	line	37
+	colm	11
+	invoke	2
+	unmark
+lab L15
+	mark	L16
+	var	3
+	var	0
+	line	38
+	colm	12
+	invoke	1
+	unmark
+lab L16
+	mark	L17
+	pnull
+	pnull
+	var	0
+	pnull
+	line	39
+	colm	7
+	subsc
+	var	4
+	var	0
+	pnull
+	str	4
+	line	39
+	colm	22
+	invoke	3
+	pop
+	str	6
+	line	39
+	colm	10
+	asgn
+	unmark
+lab L17
+	mark	L18
+	var	1
+	str	8
+	pnull
+	var	0
+	pnull
+	line	40
+	colm	39
+	subsc
+	line	40
+	colm	11
+	invoke	2
+	unmark
+lab L18
+	mark	L19
+	var	1
+	line	41
+	colm	11
+	invoke	0
+	unmark
+lab L19
+	pnull
+	line	43
+	colm	1
+	pfail
+	end
+proc subs_test
+	local	0,000020,T
+	local	1,000020,s
+	local	2,000000,write
+	local	3,000000,table
+	local	4,000000,insert
+	con	0,010000,11,124,126,123,125,102,123,040,164,145,163,164
+	con	1,010000,5,056,056,056,056,056
+	con	2,002000,1,7
+	con	3,002000,1,4
+	con	4,010000,1,130
+	con	5,010000,29,123,165,142,163,040,157,146,040,156,145,167,040,164,141,142,154,145,040,145,154,145,155,072,040,040,040,040,040,040
+	con	6,010000,29,123,165,142,163,040,157,146,040,145,170,151,163,164,151,156,147,040,164,141,142,154,145,040,145,154,145,155,072,040
+	con	7,010000,29,123,165,142,163,040,157,146,040,163,164,162,151,156,147,040,164,162,141,160,160,145,144,040,166,141,162,072,040,040
+	declend
+	line	46
+	colm	11
+	mark	L1
+	var	2
+	str	0
+	line	49
+	colm	11
+	invoke	1
+	unmark
+lab L1
+	mark	L2
+	pnull
+	var	0
+	var	3
+	str	1
+	line	50
+	colm	16
+	invoke	1
+	line	50
+	colm	7
+	asgn
+	unmark
+lab L2
+	mark	L3
+	pnull
+	pnull
+	pnull
+	var	0
+	int	2
+	line	51
+	colm	7
+	subsc
+	int	3
+	line	51
+	colm	13
+	subsc
+	str	4
+	line	51
+	colm	19
+	asgn
+	unmark
+lab L3
+	mark	L4
+	var	2
+	str	5
+	pnull
+	var	0
+	int	2
+	line	52
+	colm	48
+	subsc
+	line	52
+	colm	11
+	invoke	2
+	unmark
+lab L4
+	mark	L5
+	var	4
+	var	0
+	int	2
+	str	1
+	line	53
+	colm	12
+	invoke	3
+	unmark
+lab L5
+	mark	L6
+	pnull
+	pnull
+	pnull
+	var	0
+	int	2
+	line	54
+	colm	7
+	subsc
+	int	3
+	line	54
+	colm	13
+	subsc
+	str	4
+	line	54
+	colm	19
+	asgn
+	unmark
+lab L6
+	mark	L7
+	var	2
+	str	6
+	pnull
+	var	0
+	int	2
+	line	55
+	colm	48
+	subsc
+	line	55
+	colm	11
+	invoke	2
+	unmark
+lab L7
+	mark	L8
+	pnull
+	line	57
+	colm	5
+	keywd	progname
+	str	1
+	line	57
+	colm	15
+	asgn
+	unmark
+lab L8
+	mark	L9
+	pnull
+	pnull
+	line	58
+	colm	5
+	keywd	progname
+	int	3
+	line	58
+	colm	15
+	subsc
+	str	4
+	line	58
+	colm	21
+	asgn
+	unmark
+lab L9
+	mark	L10
+	var	2
+	str	7
+	line	59
+	colm	46
+	keywd	progname
+	line	59
+	colm	11
+	invoke	2
+	unmark
+lab L10
+	mark	L11
+	var	2
+	line	60
+	colm	11
+	invoke	0
+	unmark
+lab L11
+	mark	L12
+	mark	L13
+	pnull
+	line	64
+	colm	5
+	pret
+lab L13
+	pfail
+	unmark
+lab L12
+	pnull
+	line	65
+	colm	1
+	pfail
+	end
+proc main
+	local	0,000000,tvtbl_test
+	local	1,000000,subs_test
+	declend
+	line	68
+	colm	11
+	mark	L1
+	var	0
+	line	69
+	colm	16
+	invoke	0
+	unmark
+lab L1
+	mark	L2
+	var	1
+	line	70
+	colm	15
+	invoke	0
+	unmark
+lab L2
+	mark	L3
+	mark	L4
+	pnull
+	line	71
+	colm	5
+	pret
+lab L4
+	pfail
+	unmark
+lab L3
+	pnull
+	line	72
+	colm	1
+	pfail
+	end

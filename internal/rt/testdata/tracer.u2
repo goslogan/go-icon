@@ -1,0 +1,7 @@
+version	U9.0.00
+impl	local
+global	4
+	0,000001,s,0
+	1,000005,main,0
+	2,000005,tracer,1
+	3,000005,foo,1

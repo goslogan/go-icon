@@ -1,0 +1,10 @@
+version	U9.0.00
+impl	local
+invocable	ishift
+invocable	ixor
+invocable	ior
+invocable	iand
+global	3
+	0,000005,main,0
+	1,000005,optest,3
+	2,000005,foo,1

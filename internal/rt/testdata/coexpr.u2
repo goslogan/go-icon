@@ -1,0 +1,17 @@
+version	U9.0.00
+record	array,7
+	0,a
+	1,b
+	2,c
+	3,d
+	4,e
+	5,f
+	6,g
+impl	local
+invocable	image
+global	5
+	0,000011,array,7
+	1,000005,dummy,5
+	2,000005,f,3
+	3,000005,main,0
+	4,000005,writer,1
