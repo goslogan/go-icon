@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -24,6 +25,9 @@ func TestPrograms(t *testing.T) {
 	for _, std := range stds {
 		name := strings.TrimSuffix(filepath.Base(std), ".std")
 		t.Run(name, func(t *testing.T) {
+			if name == "shell" && runtime.GOOS == "windows" {
+				t.Skip("needs a Unix shell")
+			}
 			src, err := os.ReadFile(filepath.Join(dir, name+".icn"))
 			if err != nil {
 				t.Skip(err)

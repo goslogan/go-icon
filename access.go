@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/goslogan/go-icon/internal/rt"
 )
 
 // Access says what a program can reach outside of the interpreter, besides the
@@ -70,9 +72,9 @@ func EnvOnly(names ...string) func(string) (string, bool) {
 }
 
 // Shell is a function for [Access] that allows every command, and runs them with
-// /bin/sh.
+// /bin/sh, or on Windows with cmd.exe.
 func Shell(command string) (*exec.Cmd, error) {
-	return exec.Command("/bin/sh", "-c", command), nil
+	return rt.Shell(command), nil
 }
 
 var errDenied = errors.New("access denied")

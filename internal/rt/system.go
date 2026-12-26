@@ -49,5 +49,5 @@ func (osSystem) Chdir(name string) error { return os.Chdir(filepath.FromSlash(na
 func (osSystem) Getenv(name string) (string, bool) { return os.LookupEnv(name) }
 
 func (osSystem) Command(command string) (*exec.Cmd, error) {
-	return exec.Command("/bin/sh", "-c", command), nil
+	return Shell(command), nil
 }

@@ -724,14 +724,18 @@ procedure loop11(); local e; e := create |1; while @e; end
 procedure wait1(); delay(100000); end
 procedure wait2(); block(); end
 procedure wait3(); system("exec sleep 100"); end
+procedure wait4(); system("sleep 5; true"); end
+procedure wait5(); system("ping -n 6 127.0.0.1"); end
 procedure fine(); return 1; end
 `)
 	procs := []string{"wait1", "wait2"}
 	for i := 1; i <= 11; i++ {
 		procs = append(procs, fmt.Sprint("loop", i))
 	}
-	if runtime.GOOS != "windows" {
-		procs = append(procs, "wait3")
+	if runtime.GOOS == "windows" {
+		procs = append(procs, "wait5")
+	} else {
+		procs = append(procs, "wait3", "wait4")
 	}
 	for _, p := range procs {
 		ctx, cancel := context.WithTimeout(ctx, 20*time.Millisecond)
@@ -904,20 +908,27 @@ procedure ls(name); local f, s; f := open(name) | fail; s := ""; while s ||:= re
 }
 
 func TestShell(t *testing.T) {
+	system, pipe := "echo hello; pwd", "echo a; echo b"
 	if runtime.GOOS == "windows" {
-		t.Skip("no shell")
+		system, pipe = `echo "hello"&cd`, "echo a&echo b"
 	}
 	var out bytes.Buffer
 	dir, _ := filepath.EvalSymlinks(t.TempDir())
 	in := start(t, nil, icon.Config{Stdout: &out, Dir: dir, Access: icon.Access{Commands: icon.Shell, Env: icon.EnvOnly("HOME")}}, `
-procedure main()
-   system("echo hello; pwd")
-   every write("got ", !open("echo a; echo b", "p"))
+procedure main(a)
+   system(a[1])
+   every write("got ", !open(a[2], "p"))
 end`)
-	if err := in.Main(ctx); err != nil {
-		t.Error(err)
+	c, cancel := context.WithCancel(ctx) // commands run differently if it can be cancelled
+	defer cancel()
+	for _, c := range []context.Context{ctx, c} {
+		out.Reset()
+		if err := in.Main(c, system, pipe); err != nil {
+			t.Error(err)
+		}
+		got := strings.NewReplacer("\r", "", "\"", "").Replace(out.String())
+		check(t, "output", got, "hello\n"+dir+"\ngot a\ngot b\n")
 	}
-	check(t, "output", out.String(), "hello\n"+dir+"\ngot a\ngot b\n")
 }
 
 // TestConcurrent runs many instances of one program at once.

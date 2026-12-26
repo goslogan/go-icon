@@ -1,0 +1,8 @@
+# This needs a Unix shell.
+procedure main()
+   local f
+   f := open("echo hi; echo there; exit 3", "p"); every write(!f); write(close(f))
+   f := open("cat", "pw"); write(f, "to cat"); write(close(f))
+   write(system("echo sys; exit 2"))
+   write(system("echo err >&2; kill $$"))
+end

@@ -3,6 +3,7 @@ package trans
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -99,6 +100,12 @@ func TestPreprocess(t *testing.T) {
 	}
 	var out, msgs bytes.Buffer
 	errors := 0
+	open := func(name string) (io.ReadCloser, error) {
+		if name == "/dev/null" { // not everywhere
+			return io.NopCloser(strings.NewReader("")), nil
+		}
+		return os.Open(name)
+	}
 	for _, name := range []string{"tpp.icn", "tpp9.icn"} {
 		src, err := os.Open(name)
 		if err != nil {
@@ -106,7 +113,7 @@ func TestPreprocess(t *testing.T) {
 		}
 		defer src.Close()
 		fmt.Fprintf(&msgs, "%s:\n", name)
-		n, err := Preprocess(&out, name, src, &Options{Defines: DefaultDefines, Stderr: &msgs})
+		n, err := Preprocess(&out, name, src, &Options{Defines: DefaultDefines, Stderr: &msgs, Open: open})
 		if err != nil {
 			t.Fatal(err)
 		}

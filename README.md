@@ -99,7 +99,7 @@ and with `CompileFiles`, those that the source files are in.
 `go test ./...` runs the programs in `internal/rt/testdata` and compares their
 output with that of the C version. It also translates them and compares the
 result with the ucode files there, which C `icont` made. They are from Icon's
-`tests/general`, except for `edge1`, `edge2`, and `edge3`. To add one, put `prog.icn`
+`tests/general`, except for `edge1`, `edge2`, `edge3`, `optimize`, and `shell`. To add one, put `prog.icn`
 there, run C `icont -c prog.icn`, and save the output of the C version (standard
 output and standard error together) as `prog.std`. Input, if any, goes in
 `prog.dat`.

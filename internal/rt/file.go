@@ -3,7 +3,6 @@ package rt
 import (
 	"bufio"
 	"bytes"
-	"context"
 	"io"
 	"os"
 	"os/exec"
@@ -491,6 +490,73 @@ func fnStop(in *Interp, a []Value) (Value, signal) {
 	return fail()
 }
 
+// gate passes on what a command writes until it is closed.
+type gate struct {
+	mu     sync.Mutex
+	w      io.Writer
+	closed bool
+}
+
+func (g *gate) Write(b []byte) (int, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.closed {
+		return 0, os.ErrClosed
+	}
+	return g.w.Write(b)
+}
+
+func (g *gate) close() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.closed = true
+}
+
+// runCommand runs c. It returns false if c can't be started.
+//
+// If the program is interrupted, c is killed. But processes that c started can
+// live on, and Wait doesn't return while they have c's output open, unless that
+// is a file. So then there is no waiting for them, and the output is cut off.
+func (in *Interp) runCommand(c *exec.Cmd) bool {
+	done := in.Context().Done()
+	if done == nil {
+		if c.Start() != nil {
+			return false
+		}
+		c.Wait()
+		return true
+	}
+	var gates []*gate
+	guard := func(w io.Writer) io.Writer {
+		if _, isFile := w.(*os.File); isFile {
+			return w
+		}
+		g := &gate{w: w}
+		gates = append(gates, g)
+		return g
+	}
+	c.Stdout, c.Stderr = guard(c.Stdout), guard(c.Stderr)
+	if c.Start() != nil {
+		return false
+	}
+	finished := make(chan struct{})
+	go func() {
+		c.Wait()
+		close(finished)
+	}()
+	select {
+	case <-finished:
+	case <-done:
+		c.Process.Kill()
+		for _, g := range gates {
+			g.close()
+		}
+		in.stop.Store(true)
+		in.checkInterrupt()
+	}
+	return true
+}
+
 func fnSystem(in *Interp, a []Value) (Value, signal) {
 	s, ok := toStr(a[0])
 	if !ok {
@@ -500,13 +566,9 @@ func fnSystem(in *Interp, a []Value) (Value, signal) {
 	if c == nil {
 		return fail()
 	}
-	if err := c.Start(); err != nil {
+	if !in.runCommand(c) {
 		return ret(Int(-1))
 	}
-	stop := context.AfterFunc(in.Context(), func() { c.Process.Kill() })
-	c.Wait()
-	stop()
-	in.checkInterrupt()
 	// The result has the form of a Unix wait status, as in C.
 	code := c.ProcessState.ExitCode()
 	if code < 0 {

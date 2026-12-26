@@ -31,22 +31,21 @@ proc main
 	local	28,000000,where
 	local	29,000000,seek
 	local	30,000000,reads
-	local	31,000000,system
-	local	32,000000,remove
-	local	33,000000,deep
-	local	34,000000,repl
-	local	35,000000,list
-	local	36,000000,left
-	local	37,000000,map
-	local	38,000000,sqrt
-	local	39,000000,char
-	local	40,000000,ord
-	local	41,000000,get
-	local	42,000000,push
-	local	43,000000,member
-	local	44,000000,log
-	local	45,000000,runerr
-	local	46,000000,name
+	local	31,000000,remove
+	local	32,000000,deep
+	local	33,000000,repl
+	local	34,000000,list
+	local	35,000000,left
+	local	36,000000,map
+	local	37,000000,sqrt
+	local	38,000000,char
+	local	39,000000,ord
+	local	40,000000,get
+	local	41,000000,push
+	local	42,000000,member
+	local	43,000000,log
+	local	44,000000,runerr
+	local	45,000000,name
 	con	0,002000,2,50
 	con	1,002000,3,700
 	con	2,002000,4,5000
@@ -86,36 +85,30 @@ proc main
 	con	36,010000,3,141,160,160
 	con	37,010000,1,142
 	con	38,010000,2,130,130
-	con	39,010000,27,145,143,150,157,040,150,151,073,040,145,143,150,157,040,164,150,145,162,145,073,040,145,170,151,164,040,063
-	con	40,010000,1,160
-	con	41,010000,3,143,141,164
-	con	42,010000,2,160,167
-	con	43,010000,6,164,157,040,143,141,164
-	con	44,010000,16,145,143,150,157,040,163,171,163,073,040,145,170,151,164,040,062
-	con	45,010000,8,156,157,156,145,170,151,163,164
-	con	46,010000,6,156,157,157,160,145,156
-	con	47,010000,1,143
-	con	48,002000,3,200
-	con	49,010000,0
-	con	50,002000,5,20000
-	con	51,002000,2,10
-	con	52,002000,2,20
-	con	53,002000,1,9
-	con	54,010000,1,041
-	con	55,010000,1,170
-	con	56,010000,6,156,157,163,165,143,150
-	con	57,010000,2,143,143
-	con	58,004000,2.0
-	con	59,004000,1.0
-	con	60,004000,0.5
-	con	61,002000,3,300
-	con	62,010000,2,141,142
-	con	63,010000,2,172,172
-	con	64,002000,3,500
-	con	65,002000,2,44
-	con	66,010000,1,166
-	con	67,010000,1,161
-	con	68,010000,2,077,040
+	con	39,010000,8,156,157,156,145,170,151,163,164
+	con	40,010000,6,156,157,157,160,145,156
+	con	41,010000,1,143
+	con	42,002000,3,200
+	con	43,010000,0
+	con	44,002000,5,20000
+	con	45,002000,2,10
+	con	46,002000,2,20
+	con	47,002000,1,9
+	con	48,010000,1,041
+	con	49,010000,1,170
+	con	50,010000,6,156,157,163,165,143,150
+	con	51,010000,2,143,143
+	con	52,004000,2.0
+	con	53,004000,1.0
+	con	54,004000,0.5
+	con	55,002000,3,300
+	con	56,010000,2,141,142
+	con	57,010000,2,172,172
+	con	58,002000,3,500
+	con	59,002000,2,44
+	con	60,010000,1,166
+	con	61,010000,1,161
+	con	62,010000,2,077,040
 	declend
 	line	1
 	colm	11
@@ -1491,145 +1484,55 @@ lab L143
 	unmark
 lab L144
 	mark	L145
-	pnull
-	var	7
-	var	25
-	str	39
-	str	40
-	line	26
-	colm	30
-	invoke	2
-	line	26
-	colm	23
-	asgn
+	var	31
+	str	28
+	line	27
+	colm	10
+	invoke	1
 	unmark
 lab L145
 	mark	L146
-	mark0
 	var	12
-	pnull
-	var	7
-	line	26
-	colm	80
-	bang
-	line	26
-	colm	79
+	mark	L147
+	var	17
+	var	25
+	str	39
+	line	27
+	colm	39
 	invoke	1
-	pop
+	line	27
+	colm	34
+	invoke	1
+	esusp
+	goto	L148
 lab L147
-	efail
+	str	40
 lab L148
+	line	27
+	colm	28
+	invoke	1
 	unmark
 lab L146
 	mark	L149
 	var	12
-	var	26
-	var	7
-	line	26
-	colm	96
-	invoke	1
-	line	26
-	colm	90
-	invoke	1
-	unmark
-lab L149
-	mark	L150
-	pnull
-	var	7
-	var	25
-	str	41
-	str	42
-	line	26
-	colm	111
-	invoke	2
-	line	26
-	colm	104
-	asgn
-	unmark
-lab L150
-	mark	L151
-	var	12
-	var	7
-	str	43
-	line	26
-	colm	131
-	invoke	2
-	unmark
-lab L151
-	mark	L152
-	var	12
-	var	26
-	var	7
-	line	26
-	colm	157
-	invoke	1
-	line	26
-	colm	151
-	invoke	1
-	unmark
-lab L152
-	mark	L153
-	var	12
-	var	31
-	str	44
-	line	27
-	colm	16
-	invoke	1
-	line	27
-	colm	9
-	invoke	1
-	unmark
-lab L153
-	mark	L154
-	var	32
-	str	28
-	line	27
-	colm	45
-	invoke	1
-	unmark
-lab L154
-	mark	L155
-	var	12
-	mark	L156
-	var	17
-	var	25
-	str	45
-	line	27
-	colm	74
-	invoke	1
-	line	27
-	colm	69
-	invoke	1
-	esusp
-	goto	L157
-lab L156
-	str	46
-lab L157
-	line	27
-	colm	63
-	invoke	1
-	unmark
-lab L155
-	mark	L158
-	var	12
 	str	35
 	line	27
-	colm	110
+	colm	75
 	keywd	errout
 	str	37
 	line	27
-	colm	124
+	colm	89
 	keywd	output
-	str	47
+	str	41
 	line	27
-	colm	104
+	colm	69
 	invoke	5
 	unmark
-lab L158
-	mark	L159
+lab L149
+	mark	L150
 	var	12
-	var	33
-	int	48
+	var	32
+	int	42
 	line	28
 	colm	14
 	invoke	1
@@ -1637,24 +1540,24 @@ lab L158
 	colm	9
 	invoke	1
 	unmark
-lab L159
-	mark	L160
+lab L150
+	mark	L151
 	pnull
 	var	3
-	str	49
+	str	43
 	line	28
 	colm	24
 	asgn
 	unmark
-lab L160
-	mark	L161
+lab L151
+	mark	L152
 	mark0
 	pnull
 	var	3
 	dup
 	pnull
 	int	3
-	int	50
+	int	44
 	push1
 	line	28
 	colm	47
@@ -1664,12 +1567,12 @@ lab L160
 	cat
 	asgn
 	pop
-lab L162
+lab L153
 	efail
-lab L163
+lab L154
 	unmark
-lab L161
-	mark	L164
+lab L152
+	mark	L155
 	var	12
 	pnull
 	var	3
@@ -1680,8 +1583,8 @@ lab L161
 	colm	63
 	invoke	1
 	unmark
-lab L164
-	mark	L165
+lab L155
+	mark	L156
 	pnull
 	var	5
 	int	4
@@ -1689,8 +1592,8 @@ lab L164
 	colm	6
 	asgn
 	unmark
-lab L165
-	mark	L166
+lab L156
+	mark	L157
 	mark0
 	pnull
 	int	3
@@ -1713,15 +1616,15 @@ lab L165
 	line	29
 	colm	51
 	limit
-	mark	L169
+	mark	L160
 	var	12
 	var	5
 	line	29
 	colm	47
 	invoke	1
 	esusp
-	goto	L170
-lab L169
+	goto	L161
+lab L160
 	var	12
 	pnull
 	var	5
@@ -1731,15 +1634,15 @@ lab L169
 	line	29
 	colm	58
 	invoke	1
-lab L170
+lab L161
 	lsusp
 	pop
-lab L167
+lab L158
 	efail
-lab L168
+lab L159
 	unmark
-lab L166
-	mark	L171
+lab L157
+	mark	L162
 	mark0
 	var	12
 	pnull
@@ -1750,13 +1653,13 @@ lab L166
 	line	30
 	colm	19
 	toby
-	mark	L174
-	int	51
+	mark	L165
+	int	45
 	esusp
-	goto	L175
-lab L174
-	int	52
-lab L175
+	goto	L166
+lab L165
+	int	46
+lab L166
 	line	30
 	colm	25
 	plus
@@ -1764,29 +1667,29 @@ lab L175
 	colm	15
 	invoke	1
 	pop
-lab L172
+lab L163
 	efail
-lab L173
+lab L164
 	unmark
-lab L171
-	mark	L176
+lab L162
+	mark	L167
 	mark0
 	var	12
 	pnull
-	mark	L179
+	mark	L170
 	int	13
 	esusp
-	goto	L180
-lab L179
+	goto	L171
+lab L170
 	int	33
-lab L180
-	mark	L181
+lab L171
+	mark	L172
 	int	16
 	esusp
-	goto	L182
-lab L181
+	goto	L173
+lab L172
 	int	10
-lab L182
+lab L173
 	int	13
 	line	30
 	colm	59
@@ -1795,12 +1698,12 @@ lab L182
 	colm	50
 	invoke	1
 	pop
-lab L177
+lab L168
 	efail
-lab L178
+lab L169
 	unmark
-lab L176
-	mark	L183
+lab L167
+	mark	L174
 	mark0
 	pnull
 	pnull
@@ -1826,8 +1729,8 @@ lab L176
 	colm	35
 	invoke	1
 	unmark
-lab L183
-	mark	L184
+lab L174
+	mark	L175
 	var	12
 	pnull
 	pnull
@@ -1836,7 +1739,7 @@ lab L183
 	line	31
 	colm	49
 	numlt
-	int	53
+	int	47
 	line	31
 	colm	54
 	numlt
@@ -1844,8 +1747,8 @@ lab L183
 	colm	45
 	invoke	1
 	unmark
-lab L184
-	mark	L185
+lab L175
+	mark	L176
 	var	12
 	pnull
 	pnull
@@ -1854,7 +1757,7 @@ lab L184
 	line	31
 	colm	71
 	lexlt
-	str	54
+	str	48
 	line	31
 	colm	79
 	cat
@@ -1862,8 +1765,8 @@ lab L184
 	colm	65
 	invoke	1
 	unmark
-lab L185
-	mark	L186
+lab L176
+	mark	L177
 	pnull
 	line	32
 	colm	4
@@ -1877,12 +1780,12 @@ lab L185
 	colm	11
 	asgn
 	unmark
-lab L186
-	mark	L187
+lab L177
+	mark	L178
 	mark0
 	pnull
 	var	8
-	mark	L190
+	mark	L181
 	pnull
 	int	3
 	int	4
@@ -1890,9 +1793,9 @@ lab L186
 	colm	17
 	div
 	esusp
-	goto	L191
-lab L190
-	mark	L192
+	goto	L182
+lab L181
+	mark	L183
 	pnull
 	pnull
 	int	3
@@ -1906,9 +1809,9 @@ lab L190
 	colm	26
 	subsc
 	esusp
-	goto	L193
-lab L192
-	mark	L194
+	goto	L184
+lab L183
+	mark	L185
 	pnull
 	str	35
 	int	3
@@ -1916,9 +1819,9 @@ lab L192
 	colm	41
 	plus
 	esusp
-	goto	L195
-lab L194
-	mark	L196
+	goto	L186
+lab L185
+	mark	L187
 	pnull
 	line	33
 	colm	49
@@ -1927,9 +1830,9 @@ lab L194
 	colm	48
 	bang
 	esusp
-	goto	L197
-lab L196
-	mark	L198
+	goto	L188
+lab L187
+	mark	L189
 	pnull
 	pnull
 	int	3
@@ -1940,9 +1843,9 @@ lab L196
 	colm	57
 	random
 	esusp
-	goto	L199
-lab L198
-	mark	L200
+	goto	L190
+lab L189
+	mark	L191
 	pnull
 	line	33
 	colm	64
@@ -1951,9 +1854,9 @@ lab L198
 	colm	63
 	size
 	esusp
-	goto	L201
-lab L200
-	mark	L202
+	goto	L192
+lab L191
+	mark	L193
 	pnull
 	pnull
 	line	33
@@ -1964,11 +1867,11 @@ lab L200
 	colm	76
 	cat
 	esusp
-	goto	L203
-lab L202
-	mark	L204
+	goto	L194
+lab L193
+	mark	L195
 	pnull
-	str	55
+	str	49
 	pnull
 	line	33
 	colm	94
@@ -1977,18 +1880,18 @@ lab L202
 	colm	91
 	unions
 	esusp
-	goto	L205
-lab L204
-	mark	L206
+	goto	L196
+lab L195
+	mark	L197
 	pnull
 	var	20
 	line	33
 	colm	104
 	field	x
 	esusp
-	goto	L207
-lab L206
-	mark	L208
+	goto	L198
+lab L197
+	mark	L199
 	line	33
 	colm	110
 	keywd	null
@@ -1996,28 +1899,28 @@ lab L206
 	colm	116
 	invoke	0
 	esusp
-	goto	L209
-lab L208
-	mark	L210
-	str	56
+	goto	L200
+lab L199
+	mark	L201
+	str	50
 	int	3
 	line	33
 	colm	129
 	invoke	1
 	esusp
-	goto	L211
-lab L210
-	mark	L212
+	goto	L202
+lab L201
+	mark	L203
 	pnull
 	int	8
 	line	33
 	colm	135
 	coact
 	esusp
-	goto	L213
-lab L212
-	mark	L214
-	var	34
+	goto	L204
+lab L203
+	mark	L205
+	var	33
 	str	35
 	pnull
 	int	3
@@ -2028,9 +1931,9 @@ lab L212
 	colm	144
 	invoke	2
 	esusp
-	goto	L215
-lab L214
-	mark	L216
+	goto	L206
+lab L205
+	mark	L207
 	pnull
 	int	3
 	int	13
@@ -2039,10 +1942,10 @@ lab L214
 	colm	158
 	toby
 	esusp
-	goto	L217
-lab L216
-	mark	L218
-	var	35
+	goto	L208
+lab L207
+	mark	L209
+	var	34
 	pnull
 	int	3
 	line	33
@@ -2052,51 +1955,51 @@ lab L216
 	colm	175
 	invoke	1
 	esusp
-	goto	L219
-lab L218
-	mark	L220
+	goto	L210
+lab L209
+	mark	L211
 	var	19
 	int	8
 	line	33
 	colm	186
 	invoke	1
 	esusp
-	goto	L221
-lab L220
-	mark	L222
-	var	36
+	goto	L212
+lab L211
+	mark	L213
+	var	35
 	str	35
 	str	37
 	line	33
 	colm	196
 	invoke	2
 	esusp
-	goto	L223
-lab L222
-	mark	L224
+	goto	L214
+lab L213
+	mark	L215
 	pnull
 	line	33
 	colm	209
 	keywd	pos
-	str	55
+	str	49
 	line	33
 	colm	214
 	asgn
 	esusp
-	goto	L225
-lab L224
-	mark	L226
-	var	37
+	goto	L216
+lab L215
+	mark	L217
+	var	36
 	str	35
 	str	37
-	str	57
+	str	51
 	line	33
 	colm	227
 	invoke	3
 	esusp
-	goto	L227
-lab L226
-	mark	L228
+	goto	L218
+lab L217
+	mark	L219
 	int	16
 	int	3
 	int	13
@@ -2104,33 +2007,33 @@ lab L226
 	colm	245
 	invoke	2
 	esusp
-	goto	L229
-lab L228
-	mark	L230
+	goto	L220
+lab L219
+	mark	L221
 	pnull
-	real	58
+	real	52
 	int	2
 	line	33
 	colm	258
 	power
 	esusp
-	goto	L231
-lab L230
-	mark	L232
+	goto	L222
+lab L221
+	mark	L223
 	pnull
 	pnull
-	real	59
+	real	53
 	line	33
 	colm	269
 	neg
-	real	60
+	real	54
 	line	33
 	colm	274
 	power
 	esusp
-	goto	L233
-lab L232
-	mark	L234
+	goto	L224
+lab L223
+	mark	L225
 	var	23
 	pnull
 	line	33
@@ -2140,9 +2043,9 @@ lab L232
 	colm	284
 	invoke	1
 	esusp
-	goto	L235
-lab L234
-	mark	L236
+	goto	L226
+lab L225
+	mark	L227
 	pnull
 	int	3
 	int	4
@@ -2150,10 +2053,10 @@ lab L234
 	colm	294
 	mod
 	esusp
-	goto	L237
-lab L236
-	mark	L238
-	var	38
+	goto	L228
+lab L227
+	mark	L229
+	var	37
 	pnull
 	int	3
 	line	33
@@ -2163,45 +2066,45 @@ lab L236
 	colm	305
 	invoke	1
 	esusp
-	goto	L239
-lab L238
-	mark	L240
-	var	39
-	int	61
+	goto	L230
+lab L229
+	mark	L231
+	var	38
+	int	55
 	line	33
 	colm	316
 	invoke	1
 	esusp
-	goto	L241
-lab L240
-	mark	L242
-	var	40
-	str	62
+	goto	L232
+lab L231
+	mark	L233
+	var	39
+	str	56
 	line	33
 	colm	327
 	invoke	1
 	esusp
-	goto	L243
-lab L242
-	mark	L244
-	var	41
+	goto	L234
+lab L233
+	mark	L235
+	var	40
 	int	3
 	line	33
 	colm	339
 	invoke	1
 	esusp
-	goto	L245
-lab L244
-	mark	L246
-	var	42
+	goto	L236
+lab L235
+	mark	L237
+	var	41
 	int	3
 	line	33
 	colm	349
 	invoke	1
 	esusp
-	goto	L247
-lab L246
-	mark	L248
+	goto	L238
+lab L237
+	mark	L239
 	var	10
 	pnull
 	line	33
@@ -2211,83 +2114,83 @@ lab L246
 	colm	358
 	invoke	1
 	esusp
-	goto	L249
-lab L248
-	mark	L250
+	goto	L240
+lab L239
+	mark	L241
 	var	14
 	int	3
 	line	33
 	colm	371
 	invoke	1
 	esusp
-	goto	L251
-lab L250
-	mark	L252
-	var	43
+	goto	L242
+lab L241
+	mark	L243
+	var	42
 	int	3
 	line	33
 	colm	383
 	invoke	1
 	esusp
-	goto	L253
-lab L252
-	mark	L254
+	goto	L244
+lab L243
+	mark	L245
 	var	27
 	int	8
 	line	33
 	colm	393
 	invoke	1
 	esusp
-	goto	L255
-lab L254
-	mark	L256
+	goto	L246
+lab L245
+	mark	L247
 	var	13
 	int	8
 	line	33
 	colm	402
 	invoke	1
 	esusp
-	goto	L257
-lab L256
-	mark	L258
-	var	44
+	goto	L248
+lab L247
+	mark	L249
+	var	43
 	int	4
 	line	33
 	colm	411
 	invoke	1
 	esusp
-	goto	L259
-lab L258
-	mark	L260
+	goto	L250
+lab L249
+	mark	L251
 	var	25
 	int	3
-	str	63
+	str	57
 	line	33
 	colm	421
 	invoke	2
 	esusp
-	goto	L261
-lab L260
-	mark	L262
-	var	45
-	int	64
+	goto	L252
+lab L251
+	mark	L253
+	var	44
+	int	58
 	line	33
 	colm	439
 	invoke	1
 	esusp
-	goto	L263
-lab L262
-	mark	L264
-	var	45
-	int	65
-	str	66
+	goto	L254
+lab L253
+	mark	L255
+	var	44
+	int	59
+	str	60
 	line	33
 	colm	453
 	invoke	2
 	esusp
-	goto	L265
-lab L264
-	mark	L266
+	goto	L256
+lab L255
+	mark	L257
 	pnull
 	int	3
 	int	13
@@ -2295,9 +2198,9 @@ lab L264
 	colm	468
 	asgn
 	esusp
-	goto	L267
-lab L266
-	mark	L268
+	goto	L258
+lab L257
+	mark	L259
 	str	35
 	line	33
 	colm	481
@@ -2305,9 +2208,9 @@ lab L266
 	int	8
 	escan
 	esusp
-	goto	L269
-lab L268
-	mark	L270
+	goto	L260
+lab L259
+	mark	L261
 	pnull
 	line	33
 	colm	489
@@ -2318,9 +2221,9 @@ lab L268
 	int	8
 	escan
 	esusp
-	goto	L271
-lab L270
-	mark	L272
+	goto	L262
+lab L261
+	mark	L263
 	pnull
 	int	3
 	line	33
@@ -2332,39 +2235,39 @@ lab L270
 	int	3
 	lsusp
 	esusp
-	goto	L273
-lab L272
-	mark	L274
+	goto	L264
+lab L263
+	mark	L265
 	var	29
 	line	33
 	colm	515
 	keywd	input
-	str	67
+	str	61
 	line	33
 	colm	514
 	invoke	2
 	esusp
-	goto	L275
-lab L274
-	mark	L276
-	var	46
+	goto	L266
+lab L265
+	mark	L267
+	var	45
 	int	8
 	line	33
 	colm	534
 	invoke	1
 	esusp
-	goto	L277
-lab L276
-	mark	L278
+	goto	L268
+lab L267
+	mark	L269
 	var	18
 	int	8
 	line	33
 	colm	544
 	invoke	1
 	esusp
-	goto	L279
-lab L278
-	mark	L280
+	goto	L270
+lab L269
+	mark	L271
 	pnull
 	int	3
 	int	13
@@ -2374,8 +2277,8 @@ lab L278
 	int	8
 	invoke	-1
 	esusp
-	goto	L281
-lab L280
+	goto	L272
+lab L271
 	var	12
 	line	33
 	colm	568
@@ -2387,59 +2290,59 @@ lab L280
 	line	33
 	colm	567
 	invoke	2
-lab L281
-lab L279
-lab L277
-lab L275
-lab L273
-lab L271
-lab L269
-lab L267
-lab L265
-lab L263
-lab L261
-lab L259
-lab L257
-lab L255
-lab L253
-lab L251
-lab L249
-lab L247
-lab L245
-lab L243
-lab L241
-lab L239
-lab L237
-lab L235
-lab L233
-lab L231
-lab L229
-lab L227
-lab L225
-lab L223
-lab L221
-lab L219
-lab L217
-lab L215
-lab L213
-lab L211
-lab L209
-lab L207
-lab L205
-lab L203
-lab L201
-lab L199
-lab L197
-lab L195
-lab L193
-lab L191
+lab L272
+lab L270
+lab L268
+lab L266
+lab L264
+lab L262
+lab L260
+lab L258
+lab L256
+lab L254
+lab L252
+lab L250
+lab L248
+lab L246
+lab L244
+lab L242
+lab L240
+lab L238
+lab L236
+lab L234
+lab L232
+lab L230
+lab L228
+lab L226
+lab L224
+lab L222
+lab L220
+lab L218
+lab L216
+lab L214
+lab L212
+lab L210
+lab L208
+lab L206
+lab L204
+lab L202
+lab L200
+lab L198
+lab L196
+lab L194
+lab L192
+lab L190
+lab L188
+lab L186
+lab L184
+lab L182
 	line	33
 	colm	12
 	asgn
 	pop
 	mark0
 	var	12
-	str	68
+	str	62
 	var	17
 	var	8
 	line	33
@@ -2449,16 +2352,16 @@ lab L191
 	colm	587
 	invoke	2
 	unmark
-lab L188
+lab L179
 	efail
-lab L189
+lab L180
 	unmark
-lab L187
-	mark	L282
+lab L178
+	mark	L273
 	mark0
 	pnull
 	var	5
-	mark	L285
+	mark	L276
 	pnull
 	int	3
 	int	4
@@ -2466,15 +2369,15 @@ lab L187
 	colm	16
 	div
 	esusp
-	goto	L286
-lab L285
+	goto	L277
+lab L276
 	pnull
 	str	35
 	int	3
 	line	34
 	colm	24
 	plus
-lab L286
+lab L277
 	line	34
 	colm	12
 	asgn
@@ -2484,12 +2387,12 @@ lab L286
 	colm	30
 	keywd	null
 	unmark
-lab L283
+lab L274
 	efail
-lab L284
+lab L275
 	unmark
-lab L282
-	mark	L287
+lab L273
+	mark	L278
 	var	12
 	line	35
 	colm	10
@@ -2502,7 +2405,7 @@ lab L282
 	colm	9
 	invoke	3
 	unmark
-lab L287
+lab L278
 	pnull
 	line	36
 	colm	1

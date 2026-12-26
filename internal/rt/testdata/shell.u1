@@ -1,0 +1,124 @@
+proc main
+	filen	shell.icn
+	local	0,000020,f
+	local	1,000000,open
+	local	2,000000,write
+	local	3,000000,close
+	local	4,000000,system
+	con	0,010000,27,145,143,150,157,040,150,151,073,040,145,143,150,157,040,164,150,145,162,145,073,040,145,170,151,164,040,063
+	con	1,010000,1,160
+	con	2,010000,3,143,141,164
+	con	3,010000,2,160,167
+	con	4,010000,6,164,157,040,143,141,164
+	con	5,010000,16,145,143,150,157,040,163,171,163,073,040,145,170,151,164,040,062
+	con	6,010000,21,145,143,150,157,040,145,162,162,040,076,046,062,073,040,153,151,154,154,040,044,044
+	declend
+	line	2
+	colm	11
+	mark	L1
+	pnull
+	var	0
+	var	1
+	str	0
+	str	1
+	line	4
+	colm	13
+	invoke	2
+	line	4
+	colm	6
+	asgn
+	unmark
+lab L1
+	mark	L2
+	mark0
+	var	2
+	pnull
+	var	0
+	line	4
+	colm	63
+	bang
+	line	4
+	colm	62
+	invoke	1
+	pop
+lab L3
+	efail
+lab L4
+	unmark
+lab L2
+	mark	L5
+	var	2
+	var	3
+	var	0
+	line	4
+	colm	79
+	invoke	1
+	line	4
+	colm	73
+	invoke	1
+	unmark
+lab L5
+	mark	L6
+	pnull
+	var	0
+	var	1
+	str	2
+	str	3
+	line	5
+	colm	13
+	invoke	2
+	line	5
+	colm	6
+	asgn
+	unmark
+lab L6
+	mark	L7
+	var	2
+	var	0
+	str	4
+	line	5
+	colm	33
+	invoke	2
+	unmark
+lab L7
+	mark	L8
+	var	2
+	var	3
+	var	0
+	line	5
+	colm	59
+	invoke	1
+	line	5
+	colm	53
+	invoke	1
+	unmark
+lab L8
+	mark	L9
+	var	2
+	var	4
+	str	5
+	line	6
+	colm	16
+	invoke	1
+	line	6
+	colm	9
+	invoke	1
+	unmark
+lab L9
+	mark	L10
+	var	2
+	var	4
+	str	6
+	line	7
+	colm	16
+	invoke	1
+	line	7
+	colm	9
+	invoke	1
+	unmark
+lab L10
+	pnull
+	line	8
+	colm	1
+	pfail
+	end
