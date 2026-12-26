@@ -109,6 +109,17 @@ C `icont` gives for them. `tpp.icn` is Icon's own test of the preprocessor.
 
 ## Licence
 
-This is in the public domain, like the
-[C implementation of Icon](https://github.com/gtownsend/icon) that it is derived
-from. See [LICENSE](LICENSE).
+This is in the public domain, under the [Unlicense](LICENSE).
+
+It is a port of the [C implementation of Icon](https://github.com/gtownsend/icon),
+by Ralph E. Griswold and others at the University of Arizona, which is also in the
+public domain. That comes with this statement:
+
+> This material is in the public domain.  You may use and copy this material
+> freely.  This privilege extends to modifications, although any modified
+> version of this system given to a third party should clearly identify your
+> modifications as well as the original source.
+>
+> The responsibility for the use of this material resides entirely with you.
+> We make no warranty of any kind concerning this material, nor do we make
+> any claim as to the suitability of Icon for any application.
