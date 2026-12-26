@@ -7,8 +7,8 @@ import (
 )
 
 var (
-	csAll     = &Cset{bits: [8]uint32{0: ^uint32(0), 1: ^uint32(0), 2: ^uint32(0), 3: ^uint32(0), 4: ^uint32(0), 5: ^uint32(0), 6: ^uint32(0), 7: ^uint32(0)}, size: 256}
-	csASCII   = &Cset{bits: [8]uint32{0: ^uint32(0), 1: ^uint32(0), 2: ^uint32(0), 3: ^uint32(0)}, size: 128}
+	csAll     = &Cset{bits: [8]uint32{0: ^uint32(0), 1: ^uint32(0), 2: ^uint32(0), 3: ^uint32(0), 4: ^uint32(0), 5: ^uint32(0), 6: ^uint32(0), 7: ^uint32(0)}}
+	csASCII   = &Cset{bits: [8]uint32{0: ^uint32(0), 1: ^uint32(0), 2: ^uint32(0), 3: ^uint32(0)}}
 	csDigits  = newCset("0123456789")
 	csLcase   = newCset("abcdefghijklmnopqrstuvwxyz")
 	csUcase   = newCset("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -27,6 +27,9 @@ var features = []string{
 var keywords = map[string]*Proc{}
 
 func init() {
+	for _, c := range []*Cset{csAll, csASCII, csDigits, csLcase, csUcase, csLetters} {
+		c.count() // so that they don't change once programs share them
+	}
 	def := func(name string, fn func(in *Interp) (Value, signal)) {
 		keywords[name] = &Proc{name: name, fn: func(in *Interp, _ []Value) (Value, signal) { return fn(in) }}
 	}

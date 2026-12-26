@@ -288,7 +288,7 @@ func fnOrd(in *Interp, a []Value) (Value, signal) {
 		return in.err(103, a[0])
 	}
 	if len(s) != 1 {
-		return in.err(205, a[0])
+		return in.err(205, Str(s))
 	}
 	return ret(Int(int64(s[0])))
 }

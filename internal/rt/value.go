@@ -89,6 +89,17 @@ func (v Value) isStr() bool { _, ok := v.ref.(strPtr); return ok }
 
 func (v Value) real() float64 { return math.Float64frombits(uint64(v.n)) }
 
+// simpleReal returns the value of a real, or of an integer that isn't big.
+func (v *Value) simpleReal() (float64, bool) {
+	switch v.ref.(type) {
+	case realTag:
+		return math.Float64frombits(uint64(v.n)), true
+	case intTag:
+		return float64(v.n), true
+	}
+	return 0, false
+}
+
 // str returns the contents of a string value.
 func (v Value) str() string { return unsafe.String((*byte)(v.ref.(strPtr)), int(v.n)) }
 
@@ -184,7 +195,8 @@ type Proc struct {
 	fn       func(in *Interp, a []Value) (Value, signal)
 
 	// Icon procedures only.
-	code    []instr
+	code    []instr // optimized
+	plain   []instr // the same without fused instructions
 	consts  []Value
 	src     *procSource
 	nargs   int // number of formal parameters
@@ -220,12 +232,12 @@ func (p *Proc) newRecord() *Record {
 
 // Cset is an immutable set of byte values.
 type Cset struct {
-	bits [8]uint32
-	size int // -1 until it has been counted
+	bits  [8]uint32
+	chars string // the members in order, once they have been asked for
 }
 
 func newCset(s string) *Cset {
-	c := &Cset{size: -1}
+	c := &Cset{}
 	for i := 0; i < len(s); i++ {
 		c.bits[s[i]>>5] |= 1 << (s[i] & 31)
 	}
@@ -235,13 +247,13 @@ func newCset(s string) *Cset {
 func (c *Cset) has(b byte) bool { return c.bits[b>>5]>>(b&31)&1 != 0 }
 
 func (c *Cset) count() int {
-	if c.size < 0 {
-		c.size = len(c.str())
-	}
-	return c.size
+	return len(c.str())
 }
 
 func (c *Cset) str() string {
+	if c.chars != "" {
+		return c.chars
+	}
 	var buf [256]byte
 	n := 0
 	for i := range 256 {
@@ -250,11 +262,12 @@ func (c *Cset) str() string {
 			n++
 		}
 	}
-	return string(buf[:n])
+	c.chars = string(buf[:n])
+	return c.chars
 }
 
 func combine(a, b *Cset, f func(x, y uint32) uint32) Value {
-	c := &Cset{size: -1}
+	c := &Cset{}
 	for i := range c.bits {
 		c.bits[i] = f(a.bits[i], b.bits[i])
 	}

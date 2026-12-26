@@ -48,16 +48,12 @@ func (c *Coexpr) popActivator() *Coexpr {
 	return a
 }
 
-func (c *Coexpr) saved(stk []Value, sp int, marks []mark, efp, gfp int32, fr *frame, pc int) {
-	if stk != nil {
-		c.stk = stk
-	}
-	c.sp, c.marks, c.efp, c.gfp, c.fr, c.pc = sp, marks, efp, gfp, fr, pc
-}
+func (c *Coexpr) saved(sp int, fr *frame, pc int) { c.sp, c.fr, c.pc = sp, fr, pc }
 
 // grow makes room for need more values, returning nil if the stack would be
 // too big.
-func (c *Coexpr) grow(stk []Value, sp, need int) []Value {
+func (c *Coexpr) grow(sp, need int) []Value {
+	stk := c.stk
 	n := sp + need + 1
 	if n <= len(stk) {
 		return stk
@@ -72,10 +68,10 @@ func (c *Coexpr) grow(stk []Value, sp, need int) []Value {
 }
 
 // unwind restores the scanning environment for every scan suspended at or
-// above marks[bottom], which are about to be discarded.
-func (c *Coexpr) unwind(in *Interp, marks []mark, bottom int, fr *frame) {
-	for i := len(marks) - 1; i >= bottom; i-- {
-		if m := &marks[i]; m.kind == markScan {
+// above c.marks[bottom], which are about to be discarded.
+func (c *Coexpr) unwind(in *Interp, bottom int, fr *frame) {
+	for i := len(c.marks) - 1; i >= bottom; i-- {
+		if m := &c.marks[i]; m.kind == markScan {
 			m.gen.(*scanGen).unwind(in, fr)
 			m.gen = nil
 			c.nscan--

@@ -7,14 +7,18 @@ import "strings"
 func (in *Interp) advance(p int64) (Value, signal) {
 	old := in.pos
 	in.pos = p
-	return in.suspend(Str(in.subject.str()[min(old, p)-1:max(old, p)-1]),
-		genFunc(func(in *Interp) (Value, signal) {
-			if old > in.subject.n+1 {
-				return in.err(205, Int(in.pos))
-			}
-			in.pos = old
-			return fail()
-		}))
+	return in.suspend(Str(in.subject.str()[min(old, p)-1:max(old, p)-1]), posGen(old))
+}
+
+// posGen restores &pos.
+type posGen int64
+
+func (old posGen) resume(in *Interp) (Value, signal) {
+	if int64(old) > in.subject.n+1 {
+		return in.err(205, Int(in.pos))
+	}
+	in.pos = int64(old)
+	return fail()
 }
 
 func opTabmat(in *Interp, a []Value) (Value, signal) {
@@ -148,18 +152,26 @@ func fnFind(in *Interp, a []Value) (Value, signal) {
 	if !ok {
 		return in.err(103, a[0])
 	}
-	return in.generate(genFunc(func(*Interp) (Value, signal) {
-		if i > j {
-			return fail()
-		}
-		k := strings.Index(s[i-1:j-1], x)
-		if k < 0 {
-			i = j + 1
-			return fail()
-		}
-		i += int64(k) + 1
-		return ret(Int(i - 1))
-	}))
+	return in.generate(&findGen{x, s, i, j})
+}
+
+// findGen generates the positions of x in s[i:j].
+type findGen struct {
+	x, s string
+	i, j int64
+}
+
+func (g *findGen) resume(*Interp) (Value, signal) {
+	if g.i > g.j {
+		return fail()
+	}
+	k := strings.Index(g.s[g.i-1:g.j-1], g.x)
+	if k < 0 {
+		g.i = g.j + 1
+		return fail()
+	}
+	g.i += int64(k) + 1
+	return ret(Int(g.i - 1))
 }
 
 func fnUpto(in *Interp, a []Value) (Value, signal) {
@@ -171,14 +183,23 @@ func fnUpto(in *Interp, a []Value) (Value, signal) {
 	if !ok {
 		return in.err(104, a[0])
 	}
-	return in.generate(genFunc(func(*Interp) (Value, signal) {
-		for i < j {
-			if i++; c.has(s[i-2]) {
-				return ret(Int(i - 1))
-			}
+	return in.generate(&uptoGen{c, s, i, j})
+}
+
+// uptoGen generates the positions of members of c in s[i:j].
+type uptoGen struct {
+	c    *Cset
+	s    string
+	i, j int64
+}
+
+func (g *uptoGen) resume(*Interp) (Value, signal) {
+	for g.i < g.j {
+		if g.i++; g.c.has(g.s[g.i-2]) {
+			return ret(Int(g.i - 1))
 		}
-		return fail()
-	}))
+	}
+	return fail()
 }
 
 func fnBal(in *Interp, a []Value) (Value, signal) {

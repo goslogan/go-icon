@@ -92,6 +92,7 @@ const (
 	OpStatic // push reference to static A
 	OpGlobal // push reference to global A
 	OpLine   // count a visit to line A of ProfileLines
+	NumOps   // one past the last instruction
 )
 
 // operand describes what follows an opcode in a .u1 file.

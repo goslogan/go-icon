@@ -96,8 +96,8 @@ func (in *Interp) fatal(num int, val ...Value) {
 		in.errn(num)
 	}
 	op, base := ucode.OpInvoke, 0
-	if c := in.cur; c.fr != nil && c.pc > 0 && c.pc <= len(c.fr.proc.code) {
-		i := c.fr.proc.code[c.pc-1]
+	if c := in.cur; c.fr != nil && c.pc > 0 && c.pc <= len(c.fr.proc.plain) {
+		i := c.fr.proc.plain[c.pc-1]
 		op = i.op
 		n := 0
 		switch {
@@ -173,7 +173,7 @@ func (in *Interp) showOperation(op ucode.Op, base int) string {
 		return "{create ..}"
 	case ucode.OpField:
 		name := "field"
-		if id := c.fr.proc.code[c.pc-1].a; id >= 0 {
+		if id := c.fr.proc.plain[c.pc-1].a; id >= 0 {
 			name = in.fieldNames[id]
 		}
 		return "{" + arg(1) + " . " + name + "}"

@@ -1,0 +1,132 @@
+9 10 3
+2 10 3
+9
+3 3
+4 4
+77
+101
+failed 101
+now 50
+100
+100
+64
+-59
+6 4
+3 9 3 
+20 9 3 
+xxyzc
+3
+21
+77
+10
+10
+12
+2 2 2 
+cc
+20
+none
+15
+ok
+ok
+ok
+ok
+9
+9
+3
+3
+5
+3
+next
+not null3
+f failed12
+10
+11
+9.5 9.5 11 16 10.0 0.0
+1180591620717411303431 -1180591620717411303417 1393796574908163946345982392040522594123776 168655945816773043346 2
+no 7 7.0 7 1180591620717411303424
+9223372036854775808 9223372036854775808
+9223372036854775808
+9223372036854775808 -9223372036854775809
+-3 -1 -3 1 1.5
+real real integer
+5
+24
+1.25
+0.3125
+203010eoh0o6
+nonenonenone
+2e
+10
+11 7 33 
+09none
+Jelly
+11J11e
+1Melly
+5
+0
+5
+1 2 3 4 6 9 
+11 21 12 22 13 23 
+2 2 2 
+
+3
+6
+4 2 3 
+found 2
+5
+1
+two
+2
+1
+20
+21
+2
+3
+bz
+a b c 
+6
+6
+one
+two
+st
+other
+three
+case failed
+other
+7
+5
+12
+3
+loop failed
+2 0 
+static 2:98
+static 4:94
+static 8:86
+-65none
+6 7 8 done
+failed0
+2 3 4 
+error 102 "a"
+error 102 "a"
+error 201
+error 107
+error 101
+error 102a
+error 102
+still here a
+error 111
+error 101
+26539941673739685872786764581 582
+132692406423922628758341056181 157
+338763391939571927667206462974 466
+1057147349818449603192260610818 4
+687869288737823576008 1
+
+Run-time error 102
+File optimize.icn; Line 224
+numeric expected
+offending value: list_10 = [1,2]
+Traceback:
+main()
+errors() from line 17 in optimize.icn
+{2 + list_10 = [1,2]} from line 224 in optimize.icn

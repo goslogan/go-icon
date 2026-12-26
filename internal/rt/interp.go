@@ -72,12 +72,6 @@ type Interp struct {
 	profLines []ucode.SourceLine
 }
 
-// instr is a loaded instruction.
-type instr struct {
-	op ucode.Op
-	a  int32
-}
-
 // procSource maps code positions to source positions.
 type procSource struct {
 	names []string // arguments, locals, then statics
@@ -149,6 +143,8 @@ func New(p *ucode.Program, cfg Config) (*Interp, error) {
 		c.fn = makeRecord(c)
 		records[i] = c
 	}
+	in.statics = make([]Value, p.NStatics)
+	in.globals = make([]Value, len(p.Globals))
 	procs := make([]*Proc, len(p.Procs))
 	for i, up := range p.Procs {
 		pr, err := in.loadProc(up)
@@ -158,8 +154,6 @@ func New(p *ucode.Program, cfg Config) (*Interp, error) {
 		procs[i] = pr
 	}
 	in.fieldNames = p.Fields
-	in.statics = make([]Value, p.NStatics)
-	in.globals = make([]Value, len(p.Globals))
 	in.globalNames = make([]string, len(p.Globals))
 	for i, g := range p.Globals {
 		in.globalNames[i] = g.Name
@@ -189,13 +183,9 @@ func (in *Interp) loadProc(up *ucode.Proc) (*Proc, error) {
 			files: up.Files,
 		},
 	}
-	p.code = make([]instr, len(up.Code))
-	for i, c := range up.Code {
-		p.code[i] = instr{c.Op, c.A}
-	}
 	// No instruction pushes more than two values, and loops always cut the
 	// stack back, so this is as much stack as one activation can use.
-	p.room = 2*len(p.code) + 16
+	p.room = 2*len(up.Code) + 16
 	p.consts = make([]Value, len(up.Consts))
 	for i, c := range up.Consts {
 		switch c.Kind {
@@ -215,6 +205,19 @@ func (in *Interp) loadProc(up *ucode.Proc) (*Proc, error) {
 			p.consts[i] = Value{k, 0}
 		}
 	}
+	code := make([]instr, len(up.Code))
+	for i, c := range up.Code {
+		code[i] = instr{op: c.Op, a: c.A}
+		switch c.Op {
+		case ucode.OpConst, ucode.OpKeywd:
+			code[i].p = &p.consts[c.A]
+		case ucode.OpGlobal:
+			code[i].p = &in.globals[c.A]
+		case ucode.OpStatic:
+			code[i].p = &in.statics[c.A]
+		}
+	}
+	p.optimize(code)
 	return p, nil
 }
 

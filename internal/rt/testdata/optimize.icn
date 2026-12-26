@@ -1,0 +1,225 @@
+# Programs that the interpreter's optimizer has to be careful with.
+
+record point(x, y)
+global g
+
+procedure main()
+   assign()
+   order()
+   failure()
+   types()
+   subscripts()
+   generators()
+   cases()
+   loops()
+   every write("static ", counter() | counter() | counter())
+   coexpr()
+   errors()
+end
+
+procedure two(x)
+   return x / 2
+end
+
+procedure assign()
+   local a, b, c, r, l
+   static s
+   a := 10; b := 3
+   c := a - two(b); write(c, " ", a, " ", b)
+   c := two(a) - b; write(c, " ", a, " ", b)
+   a -:= two(b); write(a)
+   a := b; write(a, " ", b)
+   a := b := a + 1; write(a, " ", b)
+   (a +:= 1) := 77; write(a)
+   (a <:= 100) +:= 1; write(a)
+   write((a <:= 5) | "failed", " ", a)
+   if a >:= 50 then write("now ", a)
+   a := b < 100; write(a)
+   a := (b > 100); write(a)
+   g := 4; g +:= g; g := g * g; write(g)
+   s := 5; s -:= g; write(s)
+   r := point(1, 2)
+   r.x +:= 5; r.y := r.x - r.y; r.x := r.x; write(r.x, " ", r.y)
+   l := [1, 2, 3]
+   l[1] +:= l[2]; l[2] := l[1] * l[3]; l[3] := l[-1]; every writes(!l, " "); write()
+   l[1] <:= 20; l[2] := l[1] < 5; every writes(!l, " "); write()
+   a := "abc"; a[2] := "xyz"; a[1] := a[2]; write(a)
+   &pos := 1; &subject := "hello"; &pos := &pos + 2; write(&pos)
+   a := b := c := 7; write(a + b + c)
+   a :=: b; b := a; write(a, b)
+end
+
+# Operands that are variables are dereferenced late.
+procedure order()
+   local x, l
+   x := 1; write(x + (x := 5))
+   x := 1; write((x := 5) + x)
+   x := 1; write(x + (x +:= 5))
+   x := 1; l := [x, x := 2, x]; every writes(!l, " "); write()
+   x := "ab"; write(x || (x := "c"))
+   x := [1, 2]; write(x[1] + (x[1] := 10))
+   x := 2; write(x < (x := 3) | "none")
+   x := 1; write(-x + (x := 4) * x)
+end
+
+procedure failure()
+   local x, y, n
+   x := 3
+   if x < 2 then write("wrong") else write("ok")
+   if x > 2 & x < 4 then write("ok") else write("wrong")
+   if not (x < 2) then write("ok")
+   if (if x < 2 then x else x > 5) then write("wrong") else write("ok")
+   y := (if x = 3 then 1 < 0 else 5) | 9; write(y)
+   y := 1 + (x < 2) + 5
+   write(y)
+   y := [1, x > 1, (x < 1) | "alt"]; write(*y)
+   n := 0
+   while (n +:= 1) < 5 do if n = 3 then break else next
+   write(n)
+   write(n + { if n > 100 then 1 else 2 })
+   write({ n > 100; n })
+   { x < 0; write("next") }
+   write(/x | "not null", \x)
+   write(f(1) | "f failed", f(5) | "f failed")
+   n := 0
+   until (n +:= 1) >= 10
+   write(n)
+   write(if n = 10 then { if n = 9 then 1 else { n < 5; n + 1 } })
+end
+
+procedure f(x)
+   if x < 3 then return x < 0
+   return { x := x + 1; x } * 2
+end
+
+procedure types()
+   local i, r, s, b
+   i := 7; r := 2.5; s := "4"; b := 2 ^ 70
+   write(i + r, " ", r + i, " ", i + s, " ", s * s, " ", r * s, " ", r - r)
+   write(b + i, " ", i - b, " ", b * b, " ", b / i, " ", b % i)
+   write(i < s | "no", " ", s < i, " ", r < i, " ", b > i, " ", i < b)
+   write(9223372036854775807 + 1, " ", 4611686018427387904 * 2)
+   i := 9223372036854775807; i +:= 1; write(i)
+   i := -9223372036854775807 - 1; write(i / -1, " ", i - 1)
+   write(-7 / 2, " ", -7 % 2, " ", 7 / -2, " ", 7 % -2, " ", 7.5 % 2)
+   write(type(i := 5 < 6.0), " ", type(5.0 < 6), " ", type(5 < "6"))
+   s +:= 1; write(image(s))
+   write('32' + 1)
+   r /:= 2; write(r); r := r / 4; write(r)
+end
+
+procedure subscripts()
+   local l, s, t, i, r
+   l := [10, 20, 30]; s := "hello"; t := table(0); i := 2
+   write(l[i], l[-1], l[1], s[i], s[-1], s[1], t["x"], "world"[i], [5, 6, 7][i])
+   write(l[4] | "none", s[6] | "none", l[0] | "none")
+   t["x"] +:= 1; t["x"] +:= t["x"]; t[i] := s[i]; write(t["x"], t[i])
+   l["2"] := 5; write(l["2"] + l[2.0])
+   every i := 1 to 3 do l[i] := l[i] + i
+   every writes(!l, " "); write()
+   push(l, 0); put(l, 9); write(l[1], l[5], l[2] < l[3] | "none")
+   s[1] := "J"; s[-1] := "y"; write(s)
+   r := point(l, s); write(r.x[2], r.y[1], r[1][2], r["y"][2])
+   r.x[2] := 1; r.y[1] := "M"; write(r.x[2], r.y)
+   s := 12345; write(s[2] + s[3])
+   t := table([]); write(*t[1]); t[l] := l; write(*t[l])
+end
+
+procedure generators()
+   local i, j, l
+   every i := 1 to 3 do every j := i to 3 do writes(i * j, " ")
+   write()
+   every writes((1 to 3) + (10 | 20), " "); write()
+   every writes((1 to 5) > 2, " "); write()
+   every writes(3 < (1 to 5) \ 1, " "); write()
+   l := [3, 1, 2]
+   i := 0; every i <:= !l; write(i)
+   i := 0; every i +:= !l; write(i)
+   every !l +:= 1; every writes(!l, " "); write()
+   if (i := !l) = 2 then write("found ", i)
+   write((i := !l) > 3 & i + 1)
+   every i := (1 | 2) do { if i = 2 then write("two"); write(gen(i)) }
+   every write(gen(1 to 2))
+   write("abc" ? { tab(2); move(1) } || "z")
+   "a,b,c" ? while writes(tab(upto(',') | 0), " ") do if not move(1) then break
+   write()
+   i := 5
+   (i := 6) & i = 5; write(i)
+   (i <- 7) & i = 5; write(i)
+end
+
+procedure gen(x)
+   local y
+   y := x + 1
+   suspend x | (y > 2 & y)
+   if y = 2 then suspend y * 10 to y * 10 + 1
+   y < 0
+   return x < 0
+end
+
+procedure cases()
+   local x
+   every x := 1 | 2.0 | "s" | &null | 3 | 4 | 5 do
+      write(case x of {
+         1: "one"
+         2.0: "two"
+         "s": { x := x || "t"; x }
+         3 | 4: if x = 3 then "three" else x < 0
+         default: "other"
+         } | "case failed")
+   write(1 + case 5 of { 5: 6 })
+   write(1 + (case 5 of { 5 < 4: 0; 5: case 1 of { 2: 3; default: 4 } }))
+end
+
+procedure loops()
+   local i, s
+   i := 0
+   s := repeat { i := i + 1; if i > 5 then break i * 2 }
+   write(s)
+   s := 1 + (while i > 0 do { i -:= 1; if i = 2 then break i })
+   write(s)
+   write((while i > 0 do i -:= 1) | "loop failed")
+   i := 3
+   until i = 0 do { i := i - 1; if i = 1 then next; writes(i, " ") }
+   write()
+end
+
+procedure counter()
+   static n, k
+   initial { n := 1; k := if n > 5 then 1 else 100 }
+   n := n * 2
+   k -:= n
+   return n || ":" || k
+end
+
+procedure coexpr()
+   local e, x
+   x := 5
+   e := create { x := x + 1; if x > 6 then x else -x }
+   write(@e | "none", x, @e | "none")
+   e := create |(x +:= 1) \ 3
+   every 1 to 3 do writes(@e, " "); write(@e | "done")
+   e := create x < 0; write(@e | "failed", *e)
+   e := create 1 to 3; while writes(@e + 1, " "); write()
+end
+
+procedure errors()
+   local x, l
+   &error := -1
+   x := "a"; l := [1]
+   write((x + 1) | "error ", &errornumber, " ", image(&errorvalue))
+   write((1 - x) | "error ", &errornumber, " ", image(&errorvalue))
+   write((1 / 0) | "error ", &errornumber)
+   write((l.x) | "error ", &errornumber)
+   write((l["b"]) | "error ", &errornumber)
+   write((x := x * 2) | "error ", &errornumber, x)
+   if x < 1 then write("wrong") else write("error ", &errornumber)
+   x +:= 1; write("still here ", x)
+   write((1 := 2) | "error ", &errornumber)
+   write("abcd"[9:"x"] | "error ", &errornumber)
+   &error := 0
+   &random := 5; every 1 to 4 do write(?(2 ^ 100), " ", ?1000)
+   write(?(-(2 ^ 70)), " ", ?"1e30")
+   l := [1, 2]
+   x := l[2] + l
+end

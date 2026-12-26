@@ -620,6 +620,20 @@ func (in *Interp) rand() float64 {
 // randTo returns a random integer from 1 to n.
 func (in *Interp) randTo(n int64) int64 { return int64(in.rand()*float64(n)) + 1 }
 
+// randToBig is like randTo for big integers. It uses the magnitude of n. Each
+// 32 bits come from a new random number, so that, as elsewhere, a program gets
+// the same sequence as with the C implementation.
+func (in *Interp) randToBig(n *big.Int) Value {
+	r, d := new(big.Int), new(big.Int)
+	digits := uint(n.BitLen()+31) / 32
+	for i := uint(0); i <= digits; i++ {
+		d.SetInt64(int64(in.rand() * (1 << 32)))
+		r.Or(r, d.Lsh(d, 32*i))
+	}
+	r.Mod(r, d.Abs(n))
+	return bigInt(r.Add(r, big.NewInt(1)))
+}
+
 func opRandom(in *Interp, a []Value) (Value, signal) {
 	v := a[0]
 	x := in.deref(v)
@@ -675,6 +689,9 @@ func opRandom(in *Interp, a []Value) (Value, signal) {
 	n, ok := toInt(x)
 	switch {
 	case !ok:
+		if v, isInt := toInteger(x); isInt {
+			return ret(in.randToBig(v.ref.(*big.Int)))
+		}
 		return in.err(113, x)
 	case n < 0:
 		return in.err(205, Int(n))
@@ -772,7 +789,11 @@ func opSect(in *Interp, a []Value) (Value, signal) {
 		if !ok {
 			return in.badIndex(y)
 		}
-		if p[k], ok = cvPos(i, size); !ok {
+		p[k] = i
+	}
+	for k := range p {
+		var ok bool
+		if p[k], ok = cvPos(p[k], size); !ok {
 			return fail()
 		}
 	}
