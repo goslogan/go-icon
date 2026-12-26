@@ -96,6 +96,9 @@ and with `CompileFiles`, those that the source files are in.
 
 ## Tests
 
+GitHub runs the tests on Linux, macOS, and Windows for each push to `main` and each
+pull request.
+
 `go test ./...` runs the programs in `internal/rt/testdata` and compares their
 output with that of the C version. It also translates them and compares the
 result with the ucode files there, which C `icont` made. They are from Icon's
