@@ -202,7 +202,8 @@ type Proc struct {
 	nargs   int // number of formal parameters
 	nlocals int // arguments and dynamic locals
 	fstatic int
-	room    int // stack space to have ready
+	room    int  // stack space to have ready
+	stub    bool // for a call from Go; hidden from the program
 
 	// Record constructors only.
 	fields  []string

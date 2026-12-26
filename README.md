@@ -43,7 +43,41 @@ Differences from the C version:
 - `&features` lists only what is supported.
 - Recursion can go much deeper before error 301, stack overflow.
 
+## Using Icon from Go
+
+The package `github.com/goslogan/go-icon` lets Go programs run Icon code:
+
+```go
+prog, err := icon.Compile("words.icn", `
+procedure words(s)
+   local w
+   s ? while tab(upto(&letters)) do {
+      w := tab(many(&letters))
+      suspend w
+      }
+end`)
+// ...
+in, err := prog.New(icon.Config{Stdout: os.Stdout})
+// ...
+defer in.Close()
+for w, err := range in.Generate(ctx, "words", "to be or not") {
+	// ...
+}
+```
+
+`Main` runs a whole program, `Call` gets the first result of a procedure, and
+`Generate` gets all of them. Icon code can call Go functions that are listed in a
+`Compiler`. Contexts can interrupt a program, but not a single long operation,
+such as reading from a slow `Stdin` or multiplying huge integers.
+
+Unless `Config.Access` says otherwise, programs can't use files, commands, or
+environment variables. That is not enough to make hostile code safe to run,
+because nothing limits the memory that it uses. `$include` and `link` can read any
+file when a program is compiled.
+
 ## Layout
+
+- The top directory: the library. `access.go` decides what programs can reach.
 
 - `internal/trans`: the translator, from the preprocessor to the code generator.
   `tables.go` has the parse tables that yacc made for the C version, so that
@@ -51,8 +85,9 @@ Differences from the C version:
 - `internal/ucode`: links ucode, producing a `Program`, and reads and writes
   executable files
 - `internal/rt`: the runtime. `vm.go` is the interpreter; its opening comment
-  explains how generators and backtracking work. All state is in an `Interp`,
-  so that it can become an embeddable library.
+  explains how generators and backtracking work. `optimize.go` improves code
+  when it is loaded, and `host.go` has calls between Go and Icon. All state is in
+  an `Interp`.
 - `internal/command`: what the commands have in common
 - `cmd/icont`, `cmd/iconx`: the commands
 

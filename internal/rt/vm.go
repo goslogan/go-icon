@@ -1,7 +1,7 @@
 package rt
 
 import (
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 // Goal-directed evaluation works as in the C interpreter, with one change of
@@ -93,9 +93,17 @@ const maxStack = 8 << 20
 // maxLevel bounds procedure depth for the same reason.
 const maxLevel = 2 << 20
 
-// run executes from the invocation of main until the program ends. The main
-// procedure and its nargs arguments are already on the stack.
-func (in *Interp) run(nargs int) {
+type runMode uint8
+
+const (
+	runMain   runMode = iota // invoke main, which is on the stack with nargs arguments
+	runStart                 // begin a call from Go
+	runResume                // get another result from one
+)
+
+// run executes the current co-expression, and any that it activates, until the
+// program ends or a call from Go has a result.
+func (in *Interp) run(mode runMode, nargs int) {
 	// These are the registers of the current co-expression. They are written
 	// back to c before anything that might look at them there. The rest of its
 	// state, which is used less often, stays in c: the more variables are live
@@ -116,7 +124,14 @@ func (in *Interp) run(nargs int) {
 	var dst *Value  // the variable that it assigns to
 
 	op := ucode.OpInvoke
-	goto invoke
+	if mode == runMain {
+		goto invoke
+	}
+	fr, pc = c.fr, c.pc
+	code = fr.proc.code
+	if mode == runResume {
+		goto efail
+	}
 
 	// dispatch executes the instruction at pc.
 dispatch:
@@ -557,7 +572,12 @@ exec:
 			in.err(118, x)
 			goto fault
 		}
+		if !in.canSwitch(next) {
+			in.err(218, x)
+			goto fault
+		}
 		next.pushActivator(c)
+		c.host = in.host
 		// The outcome will take the place of the transmitted value.
 		c.saved(sp-1, fr, pc)
 		c.wantsValue = true
@@ -568,6 +588,9 @@ exec:
 		next := c.popActivator()
 		c.saved(sp, fr, pc)
 		c.wantsValue = false
+		if !in.canSwitch(next) {
+			in.fatal(218, Value{next, 0})
+		}
 		if op == ucode.OpCoret {
 			c.size++
 			in.transmit(c, next, stk[sp-1], "returned")
@@ -575,6 +598,21 @@ exec:
 			in.transmit(c, next, Null, "failed")
 		}
 		goto switched
+
+	// These are for calls from Go; see host.go.
+
+	case opYield:
+		in.result, in.yielded = stk[sp-1], true
+		c.saved(sp-1, fr, pc)
+		return
+	case opDone:
+		in.yielded = false
+		return
+	case opLoop:
+		if in.stop.Load() {
+			in.checkInterrupt()
+		}
+		pc = int(i.a)
 
 	// What follows was put there by the optimizer; see optimize.go.
 
@@ -944,6 +982,9 @@ efail:
 	// resume resumes the newest generator in the current expression frame. If
 	// there is none, the expression fails.
 resume:
+	if in.stop.Load() {
+		in.checkInterrupt()
+	}
 	for {
 		if c.gfp < 0 {
 			m := &c.marks[c.efp]
@@ -1089,8 +1130,11 @@ invoke:
 		fr, code, pc = f, p.code, 0
 		c.efp, c.gfp = -1, -1
 		in.level++
-		if sp+p.room >= len(stk) || in.level > maxLevel {
-			if stk = c.grow(sp, p.room); stk == nil || in.level > maxLevel {
+		if in.stop.Load() {
+			in.checkInterrupt()
+		}
+		if sp+p.room >= len(stk) || in.level > in.maxLevel {
+			if stk = c.grow(sp, p.room); stk == nil || in.level > in.maxLevel {
 				c.saved(sp, fr, pc)
 				in.fatal(301)
 			}

@@ -3,7 +3,7 @@ package rt
 import (
 	"slices"
 
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 // When a procedure is loaded, its code is optimized in two steps.
@@ -351,6 +351,31 @@ func elideMarks(code []instr) []instr {
 	return out
 }
 
+// checkLoops replaces every way of going backwards, other than by resuming a
+// generator, with opLoop.
+func checkLoops(code []instr) []instr {
+	checks := map[int32]int32{} // for failure, by destination
+	n := len(code)
+	for pc := range n {
+		i := &code[pc]
+		if i.op == ucode.OpGoto && int(i.a) <= pc {
+			i.op = opLoop
+		}
+		if to := i.fail; to >= 0 && int(to) <= pc {
+			at, ok := checks[to]
+			if !ok {
+				at = int32(len(code))
+				checks[to] = at
+			}
+			i.fail = at
+			if !ok {
+				code = append(code, instr{op: opLoop, a: to, fail: -1, next: at + 1})
+			}
+		}
+	}
+	return code
+}
+
 // thread makes each instruction skip those after it that do nothing but pass
 // control on.
 func thread(code []instr) {
@@ -461,12 +486,16 @@ func needsOnlyValue(code []instr, pc int) bool {
 }
 
 // optimize sets p.plain and p.code, given the code as it was linked.
-func (p *Proc) optimize(code []instr) {
+// If the program can be interrupted, there is a check in each loop.
+func (p *Proc) optimize(code []instr, interruptible bool) {
 	for pc := range code {
 		code[pc].next = int32(pc) + 1
 		code[pc].fail = -1
 	}
 	code = elideMarks(code)
+	if interruptible {
+		code = checkLoops(code)
+	}
 	thread(code)
 	for pc := range code {
 		switch i := &code[pc]; i.op {

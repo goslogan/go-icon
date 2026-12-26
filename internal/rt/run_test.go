@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"go-icon/internal/rt"
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/rt"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 // TestPrograms runs each program in testdata and compares its output with

@@ -3,10 +3,10 @@ package rt
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"sync"
 )
 
@@ -194,27 +194,22 @@ func fnOpen(in *Interp, a []Value) (Value, signal) {
 		if !in.openPipe(f) {
 			return fail()
 		}
-	} else if !f.open() {
+	} else if !f.open(in.sys) {
 		return fail()
 	}
 	in.files[f] = true
 	return ret(Value{f, 0})
 }
 
-func (f *File) open() bool {
-	if f.mode&modeWrite == 0 {
-		if st, err := os.Stat(f.name); err == nil && st.IsDir() {
-			ents, err := os.ReadDir(f.name)
-			if err != nil {
-				return false
-			}
-			f.mode |= modeDir
-			f.dir = []string{".", ".."}
-			for _, e := range ents {
-				f.dir = append(f.dir, e.Name())
-			}
-			return true
+func (f *File) open(sys System) bool {
+	if f.mode&modeWrite == 0 && sys.IsDir(f.name) {
+		names, err := sys.ReadDir(f.name)
+		if err != nil {
+			return false
 		}
+		f.mode |= modeDir
+		f.dir = append([]string{".", ".."}, names...)
+		return true
 	}
 	flags := os.O_RDONLY
 	both := f.mode&modeRead != 0
@@ -234,7 +229,7 @@ func (f *File) open() bool {
 	case f.mode&modeWrite != 0:
 		flags |= os.O_WRONLY
 	}
-	file, err := os.OpenFile(f.name, flags, 0o666)
+	file, err := sys.OpenFile(f.name, flags)
 	if err != nil {
 		return false
 	}
@@ -248,20 +243,32 @@ func (f *File) open() bool {
 	return true
 }
 
-// command prepares a shell command that shares the program's standard files.
+// command prepares a command that shares the program's standard files. It
+// returns nil if that isn't allowed.
 func (in *Interp) command(s string) *exec.Cmd {
 	in.output.w.Flush()
 	in.errout.w.Flush()
-	c := exec.Command("/bin/sh", "-c", s)
-	if in.input.f != nil {
+	c, err := in.sys.Command(s)
+	if err != nil || c == nil {
+		return nil
+	}
+	if c.Stdin == nil && in.input.f != nil {
 		c.Stdin = in.input.f
 	}
-	c.Stdout, c.Stderr = in.output.host, in.errout.host
+	if c.Stdout == nil {
+		c.Stdout = in.output.host
+	}
+	if c.Stderr == nil {
+		c.Stderr = in.errout.host
+	}
 	return c
 }
 
 func (in *Interp) openPipe(f *File) bool {
 	c := in.command(f.name)
+	if c == nil {
+		return false
+	}
 	f.cmd = c
 	r, w, err := os.Pipe()
 	if err != nil {
@@ -490,9 +497,16 @@ func fnSystem(in *Interp, a []Value) (Value, signal) {
 		return in.err(103, a[0])
 	}
 	c := in.command(s)
-	if err := c.Run(); err != nil && c.ProcessState == nil {
+	if c == nil {
+		return fail()
+	}
+	if err := c.Start(); err != nil {
 		return ret(Int(-1))
 	}
+	stop := context.AfterFunc(in.Context(), func() { c.Process.Kill() })
+	c.Wait()
+	stop()
+	in.checkInterrupt()
 	// The result has the form of a Unix wait status, as in C.
 	code := c.ProcessState.ExitCode()
 	if code < 0 {
@@ -502,7 +516,7 @@ func fnSystem(in *Interp, a []Value) (Value, signal) {
 }
 
 // pathOp makes a function of file names that produces null if op succeeds.
-func pathOp(n int, op func(a ...string) error) builtinFn {
+func pathOp(n int, op func(sys System, a ...string) error) builtinFn {
 	return func(in *Interp, a []Value) (Value, signal) {
 		s := make([]string, n)
 		for i := range s {
@@ -511,12 +525,12 @@ func pathOp(n int, op func(a ...string) error) builtinFn {
 				return in.err(103, a[i])
 			}
 		}
-		return holds(op(s...) == nil, Null)
+		return holds(op(in.sys, s...) == nil, Null)
 	}
 }
 
 var (
-	fnRemove = pathOp(1, func(a ...string) error { return os.Remove(a[0]) })
-	fnRename = pathOp(2, func(a ...string) error { return os.Rename(a[0], a[1]) })
-	fnChdir  = pathOp(1, func(a ...string) error { return os.Chdir(filepath.FromSlash(a[0])) })
+	fnRemove = pathOp(1, func(sys System, a ...string) error { return sys.Remove(a[0]) })
+	fnRename = pathOp(2, func(sys System, a ...string) error { return sys.Rename(a[0], a[1]) })
+	fnChdir  = pathOp(1, func(sys System, a ...string) error { return sys.Chdir(a[0]) })
 )

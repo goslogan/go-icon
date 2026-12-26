@@ -1,13 +1,17 @@
 package rt
 
 import (
+	"context"
 	"fmt"
 	"io"
+	"maps"
 	"math/big"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 // Config supplies an interpreter's surroundings.
@@ -21,6 +25,16 @@ type Config struct {
 	// Profile receives a profile when the program ends, if the program was
 	// linked for profiling.
 	Profile io.Writer
+
+	// These are for programs that are part of another one.
+
+	// Hosted makes run-time errors end the call from Go with a *RunError,
+	// instead of printing a message, and lets calls be interrupted.
+	Hosted   bool
+	Funcs    map[string]Function
+	GenFuncs map[string]GenFunction
+	System   System // nil for full access
+	MaxDepth int    // limit on the nesting of procedures, or 0
 }
 
 // Interp is one running Icon program.
@@ -57,6 +71,8 @@ type Interp struct {
 		num  int
 		val  Value
 		have bool
+
+		cause error // from a Go function
 	}
 	gen      generator // set when an operation returns sigSuspend
 	applyArg Value     // the list being applied, for error reports
@@ -66,6 +82,19 @@ type Interp struct {
 	input, output, errout *File
 	files                 map[*File]bool // open files, closed at exit
 	strs                  stringSpace
+	sys                   System
+	maxLevel              int64
+
+	// These are used by calls from Go; see host.go.
+	hosted  bool
+	stubs   map[int]*Proc
+	nested  int             // how many calls are in progress
+	host    *Coexpr         // that the innermost call began with
+	ctx     context.Context // of the innermost call
+	stop    atomic.Bool     // set when ctx may be done
+	result  Value
+	yielded bool             // there is a result
+	capture *strings.Builder // where diag writes, if not nil
 
 	prof      *profile // nil if not profiling
 	profOut   io.Writer
@@ -116,7 +145,29 @@ func New(p *ucode.Program, cfg Config) (*Interp, error) {
 		progname: Str(cfg.Name),
 		builtins: builtins,
 		files:    map[*File]bool{},
+		sys:      cfg.System,
+		hosted:   cfg.Hosted,
+		maxLevel: maxLevel,
 	}
+	if in.sys == nil {
+		in.sys = osSystem{}
+	}
+	if cfg.MaxDepth > 0 {
+		in.maxLevel = min(int64(cfg.MaxDepth), maxLevel)
+	}
+	if len(cfg.Funcs)+len(cfg.GenFuncs) > 0 {
+		in.builtins = maps.Clone(builtins)
+		for name, f := range cfg.Funcs {
+			in.builtins[name] = f.proc(name)
+		}
+		for name, f := range cfg.GenFuncs {
+			in.builtins[name] = f.proc(name)
+		}
+	}
+	// Until something is called, there is nothing in &main to activate.
+	in.coexprSer = 1
+	in.main = &Coexpr{id: 1, size: 1, busy: true}
+	in.cur = in.main
 	if p.Trace && in.trace == 0 {
 		in.trace = -1
 	}
@@ -217,14 +268,17 @@ func (in *Interp) loadProc(up *ucode.Proc) (*Proc, error) {
 			code[i].p = &in.statics[c.A]
 		}
 	}
-	p.optimize(code)
+	p.optimize(code, in.hosted)
 	return p, nil
 }
 
 // exitPanic unwinds the Go stack when the program stops.
-type exitPanic struct{ code int }
+type exitPanic struct {
+	code int
+	err  error // if it isn't just an exit
+}
 
-func (in *Interp) exit(code int) { panic(exitPanic{code}) }
+func (in *Interp) exit(code int) { panic(exitPanic{code: code}) }
 
 // Run executes the program and returns its exit status.
 func (in *Interp) Run(args []string) (status int) {
@@ -249,8 +303,7 @@ func (in *Interp) Run(args []string) (status int) {
 		in.prof = newProfile(in.profLines)
 	}
 
-	in.coexprSer = 1
-	c := &Coexpr{id: 1, size: 1, isMain: true}
+	c := &Coexpr{id: 1, size: 1}
 	c.stk = make([]Value, 1024)
 	c.pushActivator(c)
 	in.cur, in.main = c, c
@@ -273,7 +326,7 @@ func (in *Interp) Run(args []string) (status int) {
 	}
 	c.marks = append(c.marks, mark{kind: markExpr, pc: pcQuit, efp: -1, gfp: -1})
 	c.gfp = -1
-	in.run(nargs)
+	in.run(runMain, nargs)
 	return 0
 }
 
@@ -404,13 +457,13 @@ func (in *Interp) suspend(v Value, g generator) (Value, signal) {
 
 // err reports a run-time error with an offending value.
 func (in *Interp) err(num int, v Value) (Value, signal) {
-	in.pend.num, in.pend.val, in.pend.have = num, v, true
+	in.pend.num, in.pend.val, in.pend.have, in.pend.cause = num, v, true, nil
 	return Null, sigError
 }
 
 // errn reports a run-time error with no offending value.
 func (in *Interp) errn(num int) (Value, signal) {
-	in.pend.num, in.pend.val, in.pend.have = num, Null, false
+	in.pend.num, in.pend.val, in.pend.have, in.pend.cause = num, Null, false, nil
 	return Null, sigError
 }
 
@@ -430,6 +483,10 @@ func (in *Interp) bigResult(b *big.Int) (Value, signal) {
 
 // diag writes diagnostics, keeping them in order with standard output.
 func (in *Interp) diag(format string, args ...any) {
+	if in.capture != nil {
+		fmt.Fprintf(in.capture, format, args...)
+		return
+	}
 	fmt.Fprintf(in.errout.w, format, args...)
 	in.errout.w.Flush()
 }

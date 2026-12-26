@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 // profile counts how often each source line is reached, and samples which one

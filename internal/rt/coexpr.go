@@ -3,9 +3,10 @@ package rt
 // Coexpr is a co-expression: a separate thread of evaluation with its own
 // stacks. The fields from stk on hold its registers while it is not running.
 type Coexpr struct {
-	id     int64
-	size   int64 // number of results produced
-	isMain bool
+	id   int64
+	size int64   // number of results produced
+	busy bool    // it can't be activated, because of a call from or to Go
+	host *Coexpr // Interp.host at the time of the activation it is waiting for
 
 	// The environment in which it was created, for making fresh copies.
 	origin *frame

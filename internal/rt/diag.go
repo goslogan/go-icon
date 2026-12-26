@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"strings"
 
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 var errorText = map[int]string{
@@ -52,6 +52,8 @@ var errorText = map[int]string{
 	214: "input/output error",
 	215: "attempt to refresh &main",
 	216: "external function not found",
+	217: "error in Go function",
+	218: "co-expression is waiting for a Go function",
 	301: "evaluation stack overflow",
 	307: "inadequate space in block region",
 	500: "program malfunction",
@@ -65,6 +67,9 @@ func (in *Interp) runtimeError(op ucode.Op, base int) {
 	e := in.pend
 	in.errNum, in.errValue, in.haveErrVal = e.num, e.val, e.have
 	in.errText = errorText[e.num]
+	if e.cause != nil {
+		in.errText = e.cause.Error()
+	}
 	c := in.cur
 
 	if c.fr == nil {
@@ -72,6 +77,14 @@ func (in *Interp) runtimeError(op ucode.Op, base int) {
 	} else if in.errorKw != 0 {
 		in.errorKw--
 		return
+	} else if in.hosted {
+		r := &RunError{Num: e.num, Text: in.errText, Val: e.val, HasVal: e.have, Cause: e.cause}
+		r.File, r.Line = c.fr.proc.src.find(c.pc)
+		in.capture = new(strings.Builder)
+		in.traceback(op, base)
+		r.Traceback = in.capture.String()
+		in.capture = nil
+		panic(exitPanic{1, r})
 	} else {
 		file, line := c.fr.proc.src.find(c.pc)
 		in.diag("\nRun-time error %d\nFile %s; Line %d\n", e.num, file, line)
@@ -115,7 +128,9 @@ func (in *Interp) traceback(op ucode.Op, base int) {
 	c := in.cur
 	var chain []*frame
 	for f := c.fr; f != nil; f = f.caller {
-		chain = append(chain, f)
+		if !f.proc.stub {
+			chain = append(chain, f)
+		}
 	}
 	for i := len(chain) - 1; i >= 0; i-- {
 		f := chain[i]
@@ -126,6 +141,10 @@ func (in *Interp) traceback(op ucode.Op, base int) {
 		in.diag("\n")
 	}
 	in.diag("%s", in.showOperation(op, base))
+	if c.fr.proc.stub {
+		in.diag("\n")
+		return
+	}
 	file, line := c.fr.proc.src.find(c.pc)
 	in.diag(" from line %d in %s\n", line, file)
 }

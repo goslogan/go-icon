@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 // DefaultDefines lists the preprocessor symbols that describe this
@@ -24,11 +24,15 @@ type Options struct {
 	Trace      bool      // turn on procedure tracing
 	Silent     bool      // don't list the procedures
 	Stderr     io.Writer // for messages
+
+	// Report, if not nil, receives the errors instead of Stderr.
+	Report func(file string, line int, msg string)
 }
 
 // report counts and prints the errors in a file.
 type report struct {
 	w      io.Writer
+	report func(file string, line int, msg string)
 	errors int
 	noCode bool // there was an error in the current declaration
 }
@@ -40,7 +44,11 @@ func (r *report) errorAt(file string, line int, what, msg string) {
 	if what != "" {
 		what = fmt.Sprintf("\"%s\": ", what)
 	}
-	r.printf("File %s; Line %d # %s%s\n", file, line, what, msg)
+	if r.report != nil {
+		r.report(file, line, what+msg)
+	} else {
+		r.printf("File %s; Line %d # %s%s\n", file, line, what, msg)
+	}
 	r.errors++
 	r.noCode = true
 }
@@ -54,7 +62,7 @@ type Ucode struct {
 // Translate translates the source code in r. It prints any errors in it, and
 // returns how many there were. The result is valid only if there were none.
 func Translate(name string, r io.Reader, opt *Options) (Ucode, int) {
-	rep := &report{w: opt.Stderr}
+	rep := &report{w: opt.Stderr, report: opt.Report}
 	g := &generator{report: rep, opt: opt}
 	fmt.Fprintf(&g.u2, "version\t%s\n", ucode.Version)
 	p := &parser{lexer: newLexer(rep, newPreprocessor(rep, name, r, opt), name), gen: g}
@@ -65,7 +73,7 @@ func Translate(name string, r io.Reader, opt *Options) (Ucode, int) {
 // Preprocess writes the preprocessed source code to w, and returns the number
 // of errors.
 func Preprocess(w io.Writer, name string, r io.Reader, opt *Options) (int, error) {
-	rep := &report{w: opt.Stderr}
+	rep := &report{w: opt.Stderr, report: opt.Report}
 	pp := newPreprocessor(rep, name, r, opt)
 	b := bufio.NewWriter(w)
 	for c := pp.next(); c != eof; c = pp.next() {

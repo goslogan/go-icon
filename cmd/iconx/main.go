@@ -11,9 +11,9 @@ import (
 	"runtime/pprof"
 	"strings"
 
-	"go-icon/internal/command"
-	"go-icon/internal/rt"
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/command"
+	"github.com/goslogan/go-icon/internal/rt"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 func main() { os.Exit(run()) }

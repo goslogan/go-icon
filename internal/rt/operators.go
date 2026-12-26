@@ -6,7 +6,7 @@ import (
 	"math/bits"
 	"strings"
 
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 type builtinFn = func(in *Interp, a []Value) (Value, signal)

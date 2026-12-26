@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"strings"
 
-	"go-icon/internal/command"
-	"go-icon/internal/rt"
-	"go-icon/internal/trans"
-	"go-icon/internal/ucode"
+	"github.com/goslogan/go-icon/internal/command"
+	"github.com/goslogan/go-icon/internal/rt"
+	"github.com/goslogan/go-icon/internal/trans"
+	"github.com/goslogan/go-icon/internal/ucode"
 )
 
 const usageText = `usage: icon  sourcefile   [args]

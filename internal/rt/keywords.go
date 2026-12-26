@@ -158,6 +158,9 @@ func (in *Interp) display(f *File, n int64) {
 	fmt.Fprintf(w, "co-expression_%d(%d)\n\n", c.id, c.size)
 	for fr := c.fr; fr != nil && n > 0; fr, n = fr.caller, n-1 {
 		p := fr.proc
+		if p.stub {
+			continue
+		}
 		fmt.Fprintf(w, "%s local identifiers:\n", p.name)
 		for i, name := range p.src.names {
 			var v Value

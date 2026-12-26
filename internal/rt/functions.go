@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"os"
 	"slices"
 	"strings"
 	"time"
@@ -1002,7 +1001,14 @@ func fnDelay(in *Interp, a []Value) (Value, signal) {
 	if !ok {
 		return in.err(101, a[0])
 	}
-	time.Sleep(time.Duration(n) * time.Millisecond)
+	t := time.NewTimer(time.Duration(n) * time.Millisecond)
+	defer t.Stop()
+	select {
+	case <-t.C:
+	case <-in.Context().Done():
+		in.stop.Store(true)
+		in.checkInterrupt()
+	}
 	return ret(Null)
 }
 
@@ -1020,7 +1026,7 @@ func fnGetenv(in *Interp, a []Value) (Value, signal) {
 	if !ok {
 		return in.err(103, a[0])
 	}
-	v, ok := os.LookupEnv(s)
+	v, ok := in.sys.Getenv(s)
 	return holds(ok, Str(v))
 }
 
