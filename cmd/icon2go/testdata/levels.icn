@@ -1,0 +1,13 @@
+# This tests &level, and an initial clause, in procedures that suspend.
+
+global c, d
+procedure main()
+   c := create p(&level)
+   write(@c, " ", &level); write(@c, " ", &level); write(@c | "f", " ", &level)
+   d := create { q(); q(); &level }
+   write(@d, " ", &level); write(@d, " ", &level); write(@d, &level)
+   every write(p(0), " ", &level, " ", static_gen(), " ", static_gen())
+end
+procedure p(x); suspend &level; suspend x + &level; end
+procedure q(); &level @ &source; return; end
+procedure static_gen(); static n; initial { n := 10; write("once") }; suspend n +:= 1 | 2; end

@@ -111,6 +111,9 @@ func (in *Interp) fatal(num int, val ...Value) {
 	} else {
 		in.errn(num)
 	}
+	if in.compiled {
+		in.compiledError(ucode.OpNone, nil, -1)
+	}
 	op, base := ucode.OpInvoke, 0
 	if c := in.cur; c.fr != nil && c.pc > 0 && c.pc <= len(c.fr.proc.plain) {
 		i := c.fr.proc.plain[c.pc-1]
@@ -143,6 +146,9 @@ func (in *Interp) traceback(op ucode.Op, base int) {
 		}
 		in.diag("\n")
 	}
+	if in.errNum == 301 {
+		return // there isn't an operation to describe
+	}
 	in.diag("%s", in.showOperation(op, base))
 	if c.fr.proc.stub {
 		in.diag("\n")
@@ -164,21 +170,42 @@ func (in *Interp) showList(v []Value) string {
 // stack index base.
 func (in *Interp) showOperation(op ucode.Op, base int) string {
 	c := in.cur
-	arg := func(i int) string {
-		if base+i < 0 || base+i >= len(c.stk) {
-			return "?"
-		}
-		return in.show(c.stk[base+i], 0)
-	}
+	field := -1
 	switch op {
 	case ucode.OpKeywd:
 		return "bad keyword reference"
+	case ucode.OpField:
+		field = int(c.fr.proc.plain[c.pc-1].a)
+	}
+	if base < 0 || base >= len(c.stk) {
+		return in.describe(op, nil, field)
+	}
+	vals := c.stk[base:]
+	if op == ucode.OpInvoke {
+		vals = c.stk[base:max(c.sp, base+1)]
+	}
+	return in.describe(op, vals, field)
+}
+
+// describe describes an operation. Its operands follow vals[0], or for an
+// invocation, a limitation, or scanning begin there.
+func (in *Interp) describe(op ucode.Op, vals []Value, field int) string {
+	arg := func(i int) string {
+		if i >= len(vals) {
+			return "?"
+		}
+		return in.show(vals[i], 0)
+	}
+	switch op {
 	case ucode.OpInvoke:
+		if len(vals) == 0 {
+			return "?"
+		}
 		name := arg(0)
-		if p, ok := c.stk[base].ref.(*Proc); ok {
+		if p, ok := vals[0].ref.(*Proc); ok {
 			name = p.name
 		}
-		return name + "(" + in.showList(c.stk[base+1:max(c.sp, base+1)]) + ")"
+		return name + "(" + in.showList(vals[1:]) + ")"
 	case ucode.OpToby:
 		return "{" + arg(1) + " to " + arg(2) + " by " + arg(3) + "}"
 	case ucode.OpSubsc:
@@ -195,8 +222,8 @@ func (in *Interp) showOperation(op ucode.Op, base int) string {
 		return "{create ..}"
 	case ucode.OpField:
 		name := "field"
-		if id := c.fr.proc.plain[c.pc-1].a; id >= 0 {
-			name = in.fieldNames[id]
+		if field >= 0 {
+			name = in.fieldNames[field]
 		}
 		return "{" + arg(1) + " . " + name + "}"
 	case ucode.OpLimit:
@@ -215,7 +242,10 @@ func (in *Interp) showOperation(op ucode.Op, base int) string {
 }
 
 func (in *Interp) tracePrefix(src *procSource, pc int) {
-	file, line := src.find(pc)
+	in.traceAt(src.find(pc))
+}
+
+func (in *Interp) traceAt(file string, line int) {
 	if len(file) > 13 {
 		file = file[len(file)-13:]
 	}
@@ -247,7 +277,11 @@ func (in *Interp) traceResult(p, at *Proc, pc int, what string, v *Value) {
 
 func (in *Interp) traceSwitch(from, to *Coexpr, v Value, how string) {
 	in.tracePrefix(from.fr.proc.src, from.pc-1)
-	in.diag("%s; co-expression_%d ", from.fr.proc.name, from.id)
+	in.showSwitch(from.fr.proc.name, from, to, v, how)
+}
+
+func (in *Interp) showSwitch(proc string, from, to *Coexpr, v Value, how string) {
+	in.diag("%s; co-expression_%d ", proc, from.id)
 	switch how {
 	case "@":
 		in.diag(": %s @ ", in.show(v, 0))

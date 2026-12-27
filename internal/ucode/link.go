@@ -771,7 +771,7 @@ func (pr *procReader) constant(arg string) error {
 		if len(p) < 4 {
 			return pr.r.errorf("ill-formed integer constant")
 		}
-		c = intConst(p[3])
+		c = IntConst(p[3])
 	case flag&fRealLit != 0:
 		f, err := strconv.ParseFloat(p[2], 64)
 		if err != nil && !errors.Is(err, strconv.ErrRange) {
@@ -805,8 +805,9 @@ func (pr *procReader) constant(arg string) error {
 	return nil
 }
 
-// intConst converts an integer literal, which may have a radix prefix.
-func intConst(s string) Const {
+// IntConst converts an integer literal, which may have a radix prefix. One that
+// is too big is a string, which operators convert.
+func IntConst(s string) Const {
 	digits, base := s, 10
 	if i := strings.IndexAny(s, "rR"); i >= 0 {
 		if b, err := strconv.Atoi(s[:i]); err == nil && b >= 2 && b <= 36 {

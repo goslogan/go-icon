@@ -23,6 +23,8 @@ type Coexpr struct {
 	fr       *frame
 	pc       int
 	nscan    int // number of marks of kind markScan
+
+	compiled goCoexpr // instead of all from origin on, in a compiled program
 }
 
 // activator counts consecutive activations by the same co-expression, so that

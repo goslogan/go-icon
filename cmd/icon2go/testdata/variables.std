@@ -1,0 +1,52 @@
+5agL[2]&poshelper
+15 12 none
+3 4
+ysx101 15
+co-expression_1(1)
+
+helper local identifiers:
+   x = 1
+   y = 2
+   s = 101
+main local identifiers:
+   a = 15
+   L = list_1 = [1,2]
+
+global identifiers:
+   display = function display
+   g = 12
+   helper = procedure helper
+   image = function image
+   main = procedure main
+   name = function name
+   result = procedure result
+   result2 = procedure result2
+   result3 = procedure result3
+   variable = function variable
+   write = function write
+ysx102 15
+co-expression_1(1)
+
+helper local identifiers:
+   x = 2
+   y = 4
+   s = 102
+main local identifiers:
+   a = 15
+   L = list_1 = [1,2]
+
+global identifiers:
+   display = function display
+   g = 12
+   helper = procedure helper
+   image = function image
+   main = procedure main
+   name = function name
+   result = procedure result
+   result2 = procedure result2
+   result3 = procedure result3
+   variable = function variable
+   write = function write
+7 15
+"g"
+reassigned

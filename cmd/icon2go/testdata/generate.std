@@ -1,0 +1,103 @@
+suspension
+1 2 3 -1 -2 
+1 2 3 2 4 6 
+4 none
+3 2
+1 2 3 again 4 
+1 3 4 
+1 2 3 4 5 
+4
+10 20 30 6
+6 6 7 8 
+1 -1 2 -20 3 -3 100 4 5 6 end 
+1 2 
+1 2 3 1 2 3 4 
+1 2 3 2
+bottom
+1 2 2 3 
+scanning
+one 4
+two 8
+three 15
+outer1
+a-b
+abca-b
+valuekeyvalue
+xyxyz2bc
+outer 3 1
+3
+one!
+6cde
+4new
+a|1
+a1b|22
+a1b2|2
+the outer
+the quick  brown fox4
+quick outer
+the quick  brown fox10
+brown outer
+the quick  brown fox17
+fox outer
+the quick  brown fox21
+inout4
+in here3
+hereout4
+in here8
+ab
+24
+i in outer 
+x--z1
+outerouter
+leaving
+8nnedfailednested1outerouter
+loop2 outer
+outer1
+outer
+outer1
+outer1
+more1
+s
+s!
+t
+aouter
+outer
+outer
+outer
+1outer
+outer
+coexpressions
+1 2 3 10 10 55 finished
+11
+122
+0lastend2
+21212
+souter1scanouter
+4
+changedlocal
+co-expressionco-expression
+1a2b3.
+111
+inner
+123done
+6
+skipped
+4
+transfers
+1 a&null 2 a&null 3 
+a5 4 
+c got "first"
+b sends x gets "first"?
+c got "y"
+b sends y gets "y"?
+c got "z"
+b sends z gets "z"?
+b ends
+3
+&null"resumed"
+a:co
+b:co
+a again
+b again
+failed
+outer1 1

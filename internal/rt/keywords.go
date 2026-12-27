@@ -156,6 +156,12 @@ func (in *Interp) display(f *File, n int64) {
 	w := f.w
 	c := in.cur
 	fmt.Fprintf(w, "co-expression_%d(%d)\n\n", c.id, c.size)
+	for fr := in.frame; fr != nil && n > 0; fr, n = fr.caller, n-1 {
+		fmt.Fprintf(w, "%s local identifiers:\n", fr.proc)
+		for i, name := range fr.names {
+			fmt.Fprintf(w, "   %s = %s\n", name, in.show(*fr.vars[i], 0))
+		}
+	}
 	for fr := c.fr; fr != nil && n > 0; fr, n = fr.caller, n-1 {
 		p := fr.proc
 		if p.stub {
@@ -174,7 +180,7 @@ func (in *Interp) display(f *File, n int64) {
 	}
 	fmt.Fprintf(w, "\nglobal identifiers:\n")
 	for _, i := range sortedIndexes(in.globalNames) {
-		fmt.Fprintf(w, "   %s = %s\n", in.globalNames[i], in.show(in.globals[i], 0))
+		fmt.Fprintf(w, "   %s = %s\n", in.globalNames[i], in.show(*in.global(i), 0))
 	}
 	w.Flush()
 }

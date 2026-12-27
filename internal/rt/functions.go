@@ -150,6 +150,10 @@ func init() {
 func (in *Interp) lookupProc(name string, arity int) *Proc {
 	for i, n := range in.globalNames {
 		if n == name {
+			if in.compiled {
+				p, _ := in.globalVars[i].ref.(*Proc)
+				return p
+			}
 			p, _ := in.globals[i].ref.(*Proc)
 			return p
 		}
@@ -1107,9 +1111,14 @@ func fnRunerr(in *Interp, a []Value) (Value, signal) {
 	return in.errn(int(n))
 }
 
+func (in *Interp) global(i int) *Value {
+	if in.compiled {
+		return in.globalVars[i]
+	}
+	return &in.globals[i]
+}
+
 func (in *Interp) varName(v Value) string {
-	fr := in.cur.fr
-	p := fr.proc
 	switch r := v.ref.(type) {
 	case *subsRef:
 		return fmt.Sprintf("%s[%d:%d]", in.varName(r.v), r.pos, r.pos+r.len)
@@ -1130,6 +1139,19 @@ func (in *Interp) varName(v Value) string {
 	case fieldRef:
 		return r.con.name + "." + r.con.fields[v.n]
 	case *Value:
+		if in.compiled {
+			if in.frame != nil {
+				if i := slices.Index(in.frame.vars, r); i >= 0 {
+					return in.frame.names[i]
+				}
+			}
+			if i := slices.Index(in.globalVars, r); i >= 0 {
+				return in.globalNames[i]
+			}
+			return "(unknown)"
+		}
+		fr := in.cur.fr
+		p := fr.proc
 		if i := indexOf(r, fr.vars); i >= 0 {
 			return p.src.names[i]
 		}
@@ -1162,19 +1184,24 @@ func fnVariable(in *Interp, a []Value) (Value, signal) {
 		}
 		return fail()
 	}
-	fr := in.cur.fr
-	p := fr.proc
-	for i, n := range p.src.names {
-		if n == s {
-			if i < p.nlocals {
-				return ret(Value{&fr.vars[i], 0})
+	if in.frame != nil {
+		if i := slices.Index(in.frame.names, s); i >= 0 {
+			return ret(Value{in.frame.vars[i], 0})
+		}
+	} else if fr := in.cur.fr; fr != nil {
+		p := fr.proc
+		for i, n := range p.src.names {
+			if n == s {
+				if i < p.nlocals {
+					return ret(Value{&fr.vars[i], 0})
+				}
+				return ret(Value{&in.statics[p.fstatic+i-p.nlocals], 0})
 			}
-			return ret(Value{&in.statics[p.fstatic+i-p.nlocals], 0})
 		}
 	}
 	for i, n := range in.globalNames {
 		if n == s {
-			return ret(Value{&in.globals[i], 0})
+			return ret(Value{in.global(i), 0})
 		}
 	}
 	return fail()
