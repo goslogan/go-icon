@@ -368,7 +368,9 @@ exec:
 		pc = int(i.a)
 	case ucode.OpInit:
 		// Run what follows this once; from now on, jump past it.
-		code[pc-1].op = ucode.OpGoto
+		if code[pc-1].op != opTrap {
+			code[pc-1].op = ucode.OpGoto
+		}
 		fr.proc.plain[pc-1].op = ucode.OpGoto
 
 	// Suspension.
@@ -758,7 +760,12 @@ exec:
 		goto field
 
 	default:
-		panic("rt: unimplemented opcode")
+		// As opTrap is rare, it doesn't get a case, which would slow the others.
+		if op != opTrap {
+			panic("rt: unimplemented opcode")
+		}
+		in.debug.trap(fr, i)
+		goto unfused
 	}
 	goto dispatch
 
@@ -939,7 +946,7 @@ subsc:
 		}
 		v = Str(x.str()[y.n-1 : y.n])
 	case *Table:
-		if !i.value {
+		if !i.value || y.isVar() { // such as an element of a list, from !L
 			goto unfused
 		}
 		if e, _ := r.find(*y, hash(*y)); e != nil {

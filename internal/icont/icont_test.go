@@ -1,4 +1,4 @@
-package main
+package icont
 
 import (
 	"bytes"
@@ -11,10 +11,11 @@ import (
 	"testing"
 )
 
-// The tests run this test binary as if it were icont.
+// The tests run this test binary as if it were icont, or icon if it is called
+// cmd/icon.
 func TestMain(m *testing.M) {
 	if os.Getenv("ICONT_TEST_MAIN") != "" {
-		main()
+		os.Exit(Main(os.Args, os.Args[0] == "cmd/icon"))
 	}
 	os.Exit(m.Run())
 }
@@ -39,7 +40,8 @@ func icont(t *testing.T) (dir string, run func(stdin, name string, args ...strin
 	return dir, func(stdin, name string, args ...string) string {
 		t.Helper()
 		cmd := &exec.Cmd{Path: exe, Args: append([]string{name}, args...), Dir: dir}
-		cmd.Env = append(os.Environ(), "ICONT_TEST_MAIN=1")
+		// The race detector would make each command wait for a second at its end.
+		cmd.Env = append(os.Environ(), "ICONT_TEST_MAIN=1", "GORACE=atexit_sleep_ms=0")
 		return output(t, cmd, stdin)
 	}
 }
@@ -107,6 +109,24 @@ func TestSeparateCompilation(t *testing.T) {
 	files(t, dir, "hello2.icn", "hello2.u1", "hello2.u2", "main", "main.icn", "main.u1", "main.u2")
 }
 
+// TestLinkSuffix checks that ucode can name a file to link with any suffix. The
+// itweak debugger, for one, makes ucode that has the name of a source file.
+func TestLinkSuffix(t *testing.T) {
+	dir, run := icont(t)
+	write(t, filepath.Join(dir, "a.b.icn"), "link f\nprocedure main(); f(); end\n")
+	write(t, filepath.Join(dir, "f.icn"), "procedure f(); write(\"f\"); end\n")
+	expect(t, run("", "icont", "-s", "-c", "a.b.icn", "f"), "")
+	u2, err := os.ReadFile(filepath.Join(dir, "a.b.u2"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"f.u1", "f.icn", "f"} {
+		write(t, filepath.Join(dir, "a.b.u2"), strings.Replace(string(u2), "f.u1", name, 1))
+		expect(t, run("", "icont", "-s", "a.b.u", "-x"), "f\n")
+	}
+	expect(t, run("", "icon", "a.b.icn"), "f\n")
+}
+
 func TestTrace(t *testing.T) {
 	_, run := icont(t)
 	expect(t, run("", "icont", "-st", "hello", "-x", "you"),
@@ -119,6 +139,56 @@ func TestScripts(t *testing.T) {
 	expect(t, run("", "icon", "hello.icn", "b"), "Hello, b.\n")
 	expect(t, run("#!/usr/bin/env icon\n"+hello, "icon", "-", "c"), "Hello, c.\n")
 	expect(t, run("", "icon", "-P", "procedure main(a); write(&progname, *a); end", "x", "y"), "[inline]2\n")
+	files(t, dir)
+}
+
+// TestOptions checks the ways to write options, and where they end.
+func TestOptions(t *testing.T) {
+	dir, run := icont(t)
+	const list = "procedure main(a); every writes(!a, \";\"); end"
+	for _, args := range [][]string{
+		{"-P", list}, {"-P" + list}, {"-sP", list}, {"-s", "-uP" + list},
+		{"-o", "-P", "-P", list}, {"--silent", "--program", list}, {"--program=" + list},
+	} {
+		args = append(args, "-s", "--", "-X", "--nosuch", "-P", "x")
+		expect(t, run("", "icont", args...), "-s;--;-X;--nosuch;-P;x;")
+	}
+	write(t, filepath.Join(dir, "list.icn"), list)
+	expect(t, run("", "icont", "-X", "list.icn", "-h", "-P"), "-h;-P;")
+	expect(t, run("", "icon", "list.icn", "-h", "-P"), "-h;-P;")
+	expect(t, run("", "icon", "--", "list.icn", "--", "-V"), "--;-V;")
+	expect(t, run(list, "icont", "-X", "-", "-V"), "-V;")
+	expect(t, run("", "icont", "-s", "list", "-x", "-s", "-x", "--help"), "-s;-x;--help;")
+	files(t, dir, "list", "list.icn")
+	expect(t, run("", "icont", "-v1", "-soolleh", "hello"), "")
+	expect(t, run("", "icont", "--output=yy", "-v", "0", "hello"), "")
+	expect(t, run("", "icont", "-sv1", "-c", "hello"), "Translating:\nhello.icn:\n  main\nNo errors\n")
+	files(t, dir, "hello.u1", "hello.u2", "list", "list.icn", "olleh", "yy")
+
+	const usage = usageText + "[exit status 1]"
+	expect(t, run("", "icont", "-q", "hello"), "icont: unknown shorthand flag: 'q' in -q\n"+usage)
+	expect(t, run("", "icont", "-o"), "icont: flag needs an argument: 'o' in -o\n"+usage)
+	expect(t, run("", "icont", "-v", "x", "hello"),
+		"icont: invalid argument \"x\" for \"-v, --verbosity\" flag: not an integer\n"+usage)
+	if out := run("", "icont", "--help"); strings.Count(out, "usage:") != 1 || !strings.Contains(out, "-o, --output file") {
+		t.Errorf("--help wrote:\n%s", out)
+	}
+	if out := run("", "icont", "-V"); strings.Count(out, "\n") != 1 || strings.Contains(out, "exit") {
+		t.Errorf("-V wrote:\n%s", out)
+	}
+}
+
+// TestIcon checks that the icon command doesn't depend on its name.
+func TestIcon(t *testing.T) {
+	dir, run := icont(t)
+	for _, name := range []string{"cmd/icon", "icon", "bin/icon.exe"} {
+		expect(t, run("", name, "hello.icn", "-V"), "Hello, -V.\n")
+		expect(t, run(hello, name, "-", "d"), "Hello, d.\n")
+		expect(t, run("", name, "-P", hello, "e"), "Hello, e.\n")
+		expect(t, run("", name, "nosuch.icn"), "icon: cannot open: nosuch.icn\n[exit status 1]")
+		expect(t, run("", name, "-q"), "icon: unknown shorthand flag: 'q' in -q\n"+usageText+"[exit status 1]")
+		expect(t, run("", name), usageText+"[exit status 1]")
+	}
 	files(t, dir)
 }
 
@@ -151,7 +221,7 @@ func TestExecutable(t *testing.T) {
 	}
 	dir, run := icont(t)
 	iconx := filepath.Join(dir, "iconx")
-	if out, err := exec.Command("go", "build", "-o", iconx, "../iconx").CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "build", "-o", iconx, "../../cmd/iconx").CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	expect(t, run("", "icont", "-s", "hello"), "")

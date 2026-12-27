@@ -57,6 +57,11 @@ func Iconx() string {
 // Run runs a program and returns its exit status. name is the initial value of
 // &progname.
 func Run(prog *ucode.Program, name string, args []string) (int, error) {
+	return Debug(prog, name, args, nil)
+}
+
+// Debug is like Run, but a debugger controls the program if d is not nil.
+func Debug(prog *ucode.Program, name string, args []string, d *rt.Debugger) (int, error) {
 	trace, _ := strconv.ParseInt(os.Getenv("TRACE"), 10, 64)
 	var profile io.Writer
 	if file := os.Getenv("ICONPROFILE"); file != "" && len(prog.ProfileLines) > 0 {
@@ -75,6 +80,7 @@ func Run(prog *ucode.Program, name string, args []string) (int, error) {
 		Name:    name,
 		Trace:   trace,
 		Profile: profile,
+		Debug:   d,
 	})
 	if err != nil {
 		return 0, err

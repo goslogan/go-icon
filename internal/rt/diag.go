@@ -96,6 +96,9 @@ func (in *Interp) runtimeError(op ucode.Op, base int) {
 	if c.fr != nil {
 		in.diag("Traceback:\n")
 		in.traceback(op, base)
+		if in.debug != nil {
+			in.debug.failed()
+		}
 	}
 	in.exit(1)
 }

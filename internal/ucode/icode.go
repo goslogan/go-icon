@@ -21,6 +21,9 @@ const icodeMagic = "go-icon icode 1\n"
 // scriptEnd is what follows the script, except for some padding in C Icon.
 const scriptEnd = "\n[executable Icon binary follows]\n"
 
+// padding comes between the script and the icode.
+const padding = "\f\n\x00"
+
 const script = `#!/bin/sh
 IXBIN=%s
 IXLCL=` + "`echo $0 | sed 's=[^/]*$=iconx='`" + `
@@ -31,6 +34,30 @@ IXLCL=` + "`echo $0 | sed 's=[^/]*$=iconx='`" + `
 exec iconx $0 ${1+"$@"}
 `
 
+// WriteIcode writes a program in the form that ReadIcode reads.
+func (p *Program) WriteIcode(w io.Writer) error {
+	if _, err := io.WriteString(w, icodeMagic); err != nil {
+		return err
+	}
+	return gob.NewEncoder(w).Encode(p)
+}
+
+// ErrVersion says that a program was linked by an incompatible version.
+var ErrVersion = errors.New("the program was linked by another version of go-icon")
+
+// ReadIcode reads a program written by WriteIcode.
+func ReadIcode(b []byte) (*Program, error) {
+	code, ok := bytes.CutPrefix(b, []byte(icodeMagic))
+	if !ok {
+		return nil, ErrVersion
+	}
+	p := new(Program)
+	if err := gob.NewDecoder(bytes.NewReader(code)).Decode(p); err != nil {
+		return nil, fmt.Errorf("bad icode file: %v", err)
+	}
+	return p, nil
+}
+
 // WriteExecutable writes a program in the form that iconx runs. iconx is the
 // usual location of that command, or empty.
 func (p *Program) WriteExecutable(w io.Writer, iconx string) error {
@@ -38,8 +65,8 @@ func (p *Program) WriteExecutable(w io.Writer, iconx string) error {
 		iconx = "'" + strings.ReplaceAll(iconx, "'", `'\''`) + "'"
 	}
 	var b bytes.Buffer
-	fmt.Fprintf(&b, script+scriptEnd+"\f\n\x00"+icodeMagic, iconx)
-	if err := gob.NewEncoder(&b).Encode(p); err != nil {
+	fmt.Fprintf(&b, script+scriptEnd+padding, iconx)
+	if err := p.WriteIcode(&b); err != nil {
 		return err
 	}
 	_, err := w.Write(b.Bytes())
@@ -59,13 +86,9 @@ func ReadExecutable(name string) (*Program, error) {
 	if i < 0 {
 		return nil, ErrNotExecutable
 	}
-	code, ok := bytes.CutPrefix(b[i+len(scriptEnd):], []byte("\f\n\x00"+icodeMagic))
+	code, ok := bytes.CutPrefix(b[i+len(scriptEnd):], []byte(padding))
 	if !ok {
-		return nil, errors.New("the program was linked by another version of icont")
+		return nil, ErrVersion
 	}
-	p := new(Program)
-	if err := gob.NewDecoder(bytes.NewReader(code)).Decode(p); err != nil {
-		return nil, fmt.Errorf("bad icode file: %v", err)
-	}
-	return p, nil
+	return ReadIcode(code)
 }

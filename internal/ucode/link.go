@@ -138,16 +138,13 @@ func (l *linker) fatalf(base, format string, args ...any) {
 	l.errs = append(l.errs, errors.New(filepath.Base(base)+".icn: "+fmt.Sprintf(format, args...)))
 }
 
-func trimSuffix(name string) string {
-	switch filepath.Ext(name) {
-	case ".u1", ".u2", ".u":
-		return strings.TrimSuffix(name, filepath.Ext(name))
-	}
-	return name
-}
-
 func (l *linker) addFile(name string) error {
-	base := trimSuffix(name)
+	// As in C Icon, .u1 replaces any suffix, even .icn. Files in memory are
+	// named exactly, with or without it.
+	base := name
+	if _, ok := l.opt.Files[name+".u1"]; !ok {
+		base = strings.TrimSuffix(name, filepath.Ext(name))
+	}
 	names := []string{base}
 	for _, d := range l.opt.Path {
 		// As in C Icon, this replaces any directory that the name has.

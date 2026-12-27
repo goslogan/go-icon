@@ -39,15 +39,34 @@ func TestPrograms(t *testing.T) {
 			if err != nil && !os.IsNotExist(err) {
 				t.Fatal(err)
 			}
-			got := runProgram(t, filepath.Join(dir, name), stdin)
+			got := runProgram(t, filepath.Join(dir, name), stdin, nil)
 			if !bytes.Equal(got, want) {
 				t.Errorf("output differs%s", firstDifference(got, want))
+			}
+
+			// Debugging mustn't change anything, even stopping at every line.
+			d, stops := new(rt.Debugger), 0
+			d.Stopped = func(rt.Reason) {
+				stops++
+				if stops < 1000 {
+					for _, f := range d.Frames() {
+						d.Variables(f)
+					}
+				}
+				d.Step()
+			}
+			got = runProgram(t, filepath.Join(dir, name), stdin, d)
+			if !bytes.Equal(got, want) {
+				t.Errorf("output differs when debugging%s", firstDifference(got, want))
+			}
+			if stops == 0 {
+				t.Error("the debugger didn't stop")
 			}
 		})
 	}
 }
 
-func runProgram(t *testing.T, file string, stdin []byte) []byte {
+func runProgram(t *testing.T, file string, stdin []byte, d *rt.Debugger) []byte {
 	t.Helper()
 	prog, err := ucode.Link([]string{file}, ucode.Options{IsBuiltin: rt.IsBuiltin})
 	if err != nil {
@@ -59,6 +78,7 @@ func runProgram(t *testing.T, file string, stdin []byte) []byte {
 		Stdout: &out,
 		Stderr: &out,
 		Name:   filepath.Base(file),
+		Debug:  d,
 	})
 	if err != nil {
 		t.Fatal(err)

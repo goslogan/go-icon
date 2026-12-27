@@ -2,26 +2,61 @@
 
 ## Status
 
-`icont` and `iconx` replace the C programs of the same name:
+`icont`, `iconx`, and `icon` replace the C programs of the same name:
 
     go build -o bin/ ./cmd/...
     bin/icont prog.icn              # makes prog
     ./prog [args...]
 
 `icont` takes the options of the C version, including `-c` to make ucode
-(`.u1` and `.u2`) files, which are the same as those that C `icont` makes. If
-the command is called `icon`, for example through a symbolic link, it runs a
-source file directly:
+(`.u1` and `.u2`) files, which are the same as those that C `icont` makes.
+Each option also has a long form; `icont --help` lists them.
 
-    ln -s icont bin/icon
+`icon` runs a source file directly:
+
     bin/icon prog.icn [args...]
     bin/icon -P 'procedure main(); write("hello"); end'
+
+It doesn't need the other two. `icont` does the same if it is called `icon`, for
+example through a symbolic link.
+
+`icongo` turns an Icon program into the source of a Go program, in the current
+directory or the one that `-o` names:
+
+    bin/icongo -o hello hello.icn
+    cd hello
+    go mod tidy
+    go build                        # makes hello
+
+The result is a single executable file that needs neither Icon nor any other file.
+It has the interpreter in it, with the compiled program and everything that it
+links. As usual with Go, setting `GOOS` and `GOARCH` builds it for another system.
+If the directory is already part of a Go module, `icongo` leaves `go.mod` alone,
+and says how to add what is needed. After changing the Icon program, run `icongo`
+again.
 
 `IPATH` and `LPATH` say where to look for linked ucode files and for `$include`
 files, after the current directory. The `lib` directory next to `bin` is searched
 last. This repository doesn't include the Icon program library; to use an existing
 one, set `IPATH` to its directory of ucode files. Setting `TRACE=-1` turns on
 tracing.
+
+### Debugging
+
+`iconx -d` runs a program in a debugger. It needs no special compilation, only the
+source files if you want to see them:
+
+    icont prog.icn
+    iconx -d prog [args...]
+
+It stops at the start of `main`. `help` lists the commands: the main ones are
+`step`, `next`, `break`, `continue`, `print`, and `variables`, and one letter is
+enough for most. `print` takes any Icon expression, which can use and change the
+variables of the program and call its procedures; so does the condition in
+`break 12 if x > 3`. Interrupting the program with Control-C stops it in the
+debugger, and so does a run-time error, after which you can still look around.
+
+Commands come from the terminal, or from the file that `--commands` names.
 
 Not done yet:
 
@@ -92,7 +127,11 @@ and with `CompileFiles`, those that the source files are in.
   when it is loaded, and `host.go` has calls between Go and Icon. All state is in
   an `Interp`.
 - `internal/command`: what the commands have in common
-- `cmd/icont`, `cmd/iconx`: the commands
+- `internal/icont`: the `icont` and `icon` commands
+- `internal/debug`: the debugger's commands. `internal/rt/debug.go` has what they
+  need from the interpreter.
+- `runner`: runs the programs that `icongo` embeds
+- `cmd`: the commands
 
 ## Tests
 

@@ -14,6 +14,7 @@ procedure main()
    loops()
    every write("static ", counter() | counter() | counter())
    coexpr()
+   keys()
    errors()
 end
 
@@ -201,6 +202,25 @@ procedure coexpr()
    every 1 to 3 do writes(@e, " "); write(@e | "done")
    e := create x < 0; write(@e | "failed", *e)
    e := create 1 to 3; while writes(@e + 1, " "); write()
+end
+
+# Subscripts that are variables without a name.
+procedure keys()
+   local t, l, n, r, s, q, x
+   t := table("default"); l := ["p", "q", "z"]; r := point("q", "p"); s := "pq"
+   t["p"] := point(1, 2); t["q"] := point(3, 4); t["z"] := point(5, 6)
+   every write("a", t[!l].y)
+   every write("b", (t[!l]).x + 1)
+   every write("c", t[!r].x, t[!s].y, t[?["p"]].y)
+   write("d", t[l[2]].x, t[r.x].y, t[s[1]].x, t[s[2:3]].y, t[\l[1]].x)
+   write("e", t[l[1] := "q"].x, t[(x := "p")].y, t[l[1] :=: l[2]].x)
+   every write("f", *t[!l], " ", *t["p" | l[2]])
+   q := table(); q["k"] := "p"; write("g", t[q["k"]].y, " ", t[!q].y, " ", image(t[q["j"]]))
+   every t[!l].y := 7
+   every write("h", t[!l].y)
+   n := [2, 9, 1]
+   every write("i", l[!n])
+   every write("j", "abc"[!n])
 end
 
 procedure errors()

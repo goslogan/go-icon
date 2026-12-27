@@ -24,6 +24,7 @@ const (
 	opYield = opFieldS + 1 + iota // stop with a result; when resumed, fail
 	opDone                        // stop without a result
 	opLoop                        // go to a, unless the program is to be interrupted
+	opTrap                        // tell the debugger, then do what is in Proc.plain
 )
 
 // maxNested limits how deeply calls from Go to Icon and back can be nested,
