@@ -939,7 +939,7 @@ subsc:
 		}
 		v = Str(x.str()[y.n-1 : y.n])
 	case *Table:
-		if !i.value {
+		if !i.value || y.isVar() { // such as an element of a list, from !L
 			goto unfused
 		}
 		if e, _ := r.find(*y, hash(*y)); e != nil {

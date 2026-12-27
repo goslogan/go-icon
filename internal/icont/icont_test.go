@@ -109,6 +109,24 @@ func TestSeparateCompilation(t *testing.T) {
 	files(t, dir, "hello2.icn", "hello2.u1", "hello2.u2", "main", "main.icn", "main.u1", "main.u2")
 }
 
+// TestLinkSuffix checks that ucode can name a file to link with any suffix. The
+// itweak debugger, for one, makes ucode that has the name of a source file.
+func TestLinkSuffix(t *testing.T) {
+	dir, run := icont(t)
+	write(t, filepath.Join(dir, "a.b.icn"), "link f\nprocedure main(); f(); end\n")
+	write(t, filepath.Join(dir, "f.icn"), "procedure f(); write(\"f\"); end\n")
+	expect(t, run("", "icont", "-s", "-c", "a.b.icn", "f"), "")
+	u2, err := os.ReadFile(filepath.Join(dir, "a.b.u2"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"f.u1", "f.icn", "f"} {
+		write(t, filepath.Join(dir, "a.b.u2"), strings.Replace(string(u2), "f.u1", name, 1))
+		expect(t, run("", "icont", "-s", "a.b.u", "-x"), "f\n")
+	}
+	expect(t, run("", "icon", "a.b.icn"), "f\n")
+}
+
 func TestTrace(t *testing.T) {
 	_, run := icont(t)
 	expect(t, run("", "icont", "-st", "hello", "-x", "you"),

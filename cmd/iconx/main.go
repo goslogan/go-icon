@@ -89,6 +89,7 @@ func load(name string, path []string) (*ucode.Program, error) {
 			}
 			return nil, err
 		}
+		name += ".u1"
 	}
 	return ucode.Link([]string{name}, ucode.Options{
 		Path:      append(path, command.SearchPath("IPATH")...),

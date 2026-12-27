@@ -3,7 +3,7 @@ record	point,2
 	0,x
 	1,y
 impl	local
-global	17
+global	18
 	0,000011,point,2
 	1,000001,g,0
 	2,000005,main,0
@@ -20,4 +20,5 @@ global	17
 	13,000005,loops,0
 	14,000005,counter,0
 	15,000005,coexpr,0
-	16,000005,errors,0
+	16,000005,keys,0
+	17,000005,errors,0

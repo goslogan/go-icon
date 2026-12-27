@@ -11,7 +11,8 @@ proc main
 	local	8,000000,write
 	local	9,000000,counter
 	local	10,000000,coexpr
-	local	11,000000,errors
+	local	11,000000,keys
+	local	12,000000,errors
 	con	0,010000,7,163,164,141,164,151,143,040
 	declend
 	line	6
@@ -117,12 +118,19 @@ lab L16
 	mark	L17
 	var	11
 	line	17
-	colm	10
+	colm	8
 	invoke	0
 	unmark
 lab L17
-	pnull
+	mark	L18
+	var	12
 	line	18
+	colm	10
+	invoke	0
+	unmark
+lab L18
+	pnull
+	line	19
 	colm	1
 	pfail
 	end
@@ -130,17 +138,17 @@ proc two
 	local	0,001000,x
 	con	0,002000,1,2
 	declend
-	line	20
+	line	21
 	colm	11
 	mark	L1
 	mark	L2
 	pnull
 	var	0
 	int	0
-	line	21
+	line	22
 	colm	13
 	div
-	line	21
+	line	22
 	colm	4
 	pret
 lab L2
@@ -148,7 +156,7 @@ lab L2
 	unmark
 lab L1
 	pnull
-	line	22
+	line	23
 	colm	1
 	pfail
 	end
@@ -182,13 +190,13 @@ proc assign
 	con	15,010000,5,150,145,154,154,157
 	con	16,002000,1,7
 	declend
-	line	24
+	line	25
 	colm	11
 	mark	L1
 	pnull
 	var	0
 	int	0
-	line	27
+	line	28
 	colm	6
 	asgn
 	unmark
@@ -197,7 +205,7 @@ lab L1
 	pnull
 	var	1
 	int	1
-	line	27
+	line	28
 	colm	15
 	asgn
 	unmark
@@ -209,13 +217,13 @@ lab L2
 	var	0
 	var	6
 	var	1
-	line	28
+	line	29
 	colm	16
 	invoke	1
-	line	28
+	line	29
 	colm	11
 	minus
-	line	28
+	line	29
 	colm	6
 	asgn
 	unmark
@@ -227,7 +235,7 @@ lab L3
 	var	0
 	str	2
 	var	1
-	line	28
+	line	29
 	colm	26
 	invoke	5
 	unmark
@@ -238,14 +246,14 @@ lab L4
 	pnull
 	var	6
 	var	0
-	line	29
+	line	30
 	colm	12
 	invoke	1
 	var	1
-	line	29
+	line	30
 	colm	16
 	minus
-	line	29
+	line	30
 	colm	6
 	asgn
 	unmark
@@ -257,7 +265,7 @@ lab L5
 	var	0
 	str	2
 	var	1
-	line	29
+	line	30
 	colm	26
 	invoke	5
 	unmark
@@ -268,10 +276,10 @@ lab L6
 	dup
 	var	6
 	var	1
-	line	30
+	line	31
 	colm	13
 	invoke	1
-	line	30
+	line	31
 	colm	6
 	minus
 	asgn
@@ -280,7 +288,7 @@ lab L7
 	mark	L8
 	var	7
 	var	0
-	line	30
+	line	31
 	colm	23
 	invoke	1
 	unmark
@@ -289,7 +297,7 @@ lab L8
 	pnull
 	var	0
 	var	1
-	line	31
+	line	32
 	colm	6
 	asgn
 	unmark
@@ -299,7 +307,7 @@ lab L9
 	var	0
 	str	2
 	var	1
-	line	31
+	line	32
 	colm	17
 	invoke	3
 	unmark
@@ -312,13 +320,13 @@ lab L10
 	pnull
 	var	0
 	int	3
-	line	32
+	line	33
 	colm	16
 	plus
-	line	32
+	line	33
 	colm	11
 	asgn
-	line	32
+	line	33
 	colm	6
 	asgn
 	unmark
@@ -328,7 +336,7 @@ lab L11
 	var	0
 	str	2
 	var	1
-	line	32
+	line	33
 	colm	26
 	invoke	3
 	unmark
@@ -339,12 +347,12 @@ lab L12
 	var	0
 	dup
 	int	3
-	line	33
+	line	34
 	colm	7
 	plus
 	asgn
 	int	4
-	line	33
+	line	34
 	colm	14
 	asgn
 	unmark
@@ -352,7 +360,7 @@ lab L13
 	mark	L14
 	var	7
 	var	0
-	line	33
+	line	34
 	colm	26
 	invoke	1
 	unmark
@@ -363,13 +371,13 @@ lab L14
 	var	0
 	dup
 	int	5
-	line	34
+	line	35
 	colm	7
 	numlt
 	asgn
 	dup
 	int	3
-	line	34
+	line	35
 	colm	16
 	plus
 	asgn
@@ -378,7 +386,7 @@ lab L15
 	mark	L16
 	var	7
 	var	0
-	line	34
+	line	35
 	colm	28
 	invoke	1
 	unmark
@@ -390,7 +398,7 @@ lab L16
 	var	0
 	dup
 	int	6
-	line	35
+	line	36
 	colm	13
 	numlt
 	asgn
@@ -401,7 +409,7 @@ lab L18
 lab L19
 	str	2
 	var	0
-	line	35
+	line	36
 	colm	9
 	invoke	3
 	unmark
@@ -412,7 +420,7 @@ lab L17
 	var	0
 	dup
 	int	8
-	line	36
+	line	37
 	colm	9
 	numgt
 	asgn
@@ -420,7 +428,7 @@ lab L17
 	var	7
 	str	9
 	var	0
-	line	36
+	line	37
 	colm	26
 	invoke	2
 	unmark
@@ -431,10 +439,10 @@ lab L20
 	pnull
 	var	1
 	int	5
-	line	37
+	line	38
 	colm	11
 	numlt
-	line	37
+	line	38
 	colm	6
 	asgn
 	unmark
@@ -442,7 +450,7 @@ lab L21
 	mark	L22
 	var	7
 	var	0
-	line	37
+	line	38
 	colm	23
 	invoke	1
 	unmark
@@ -453,10 +461,10 @@ lab L22
 	pnull
 	var	1
 	int	5
-	line	38
+	line	39
 	colm	12
 	numgt
-	line	38
+	line	39
 	colm	6
 	asgn
 	unmark
@@ -464,7 +472,7 @@ lab L23
 	mark	L24
 	var	7
 	var	0
-	line	38
+	line	39
 	colm	25
 	invoke	1
 	unmark
@@ -473,7 +481,7 @@ lab L24
 	pnull
 	var	8
 	int	10
-	line	39
+	line	40
 	colm	6
 	asgn
 	unmark
@@ -483,7 +491,7 @@ lab L25
 	var	8
 	dup
 	var	8
-	line	39
+	line	40
 	colm	14
 	plus
 	asgn
@@ -495,10 +503,10 @@ lab L26
 	pnull
 	var	8
 	var	8
-	line	39
+	line	40
 	colm	28
 	mult
-	line	39
+	line	40
 	colm	23
 	asgn
 	unmark
@@ -506,7 +514,7 @@ lab L27
 	mark	L28
 	var	7
 	var	8
-	line	39
+	line	40
 	colm	38
 	invoke	1
 	unmark
@@ -515,7 +523,7 @@ lab L28
 	pnull
 	var	5
 	int	6
-	line	40
+	line	41
 	colm	6
 	asgn
 	unmark
@@ -525,7 +533,7 @@ lab L29
 	var	5
 	dup
 	var	8
-	line	40
+	line	41
 	colm	14
 	minus
 	asgn
@@ -534,7 +542,7 @@ lab L30
 	mark	L31
 	var	7
 	var	5
-	line	40
+	line	41
 	colm	26
 	invoke	1
 	unmark
@@ -545,10 +553,10 @@ lab L31
 	var	9
 	int	3
 	int	11
-	line	41
+	line	42
 	colm	14
 	invoke	2
-	line	41
+	line	42
 	colm	6
 	asgn
 	unmark
@@ -557,12 +565,12 @@ lab L32
 	pnull
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	5
 	field	x
 	dup
 	int	6
-	line	42
+	line	43
 	colm	8
 	plus
 	asgn
@@ -572,24 +580,24 @@ lab L33
 	pnull
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	16
 	field	y
 	pnull
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	23
 	field	x
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	29
 	field	y
-	line	42
+	line	43
 	colm	26
 	minus
-	line	42
+	line	43
 	colm	19
 	asgn
 	unmark
@@ -598,15 +606,15 @@ lab L34
 	pnull
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	34
 	field	x
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	41
 	field	x
-	line	42
+	line	43
 	colm	37
 	asgn
 	unmark
@@ -615,16 +623,16 @@ lab L35
 	var	7
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	52
 	field	x
 	str	2
 	pnull
 	var	3
-	line	42
+	line	43
 	colm	62
 	field	y
-	line	42
+	line	43
 	colm	50
 	invoke	3
 	unmark
@@ -636,10 +644,10 @@ lab L36
 	int	3
 	int	11
 	int	1
-	line	43
+	line	44
 	colm	9
 	llist	3
-	line	43
+	line	44
 	colm	6
 	asgn
 	unmark
@@ -649,17 +657,17 @@ lab L37
 	pnull
 	var	4
 	int	3
-	line	44
+	line	45
 	colm	5
 	subsc
 	dup
 	pnull
 	var	4
 	int	11
-	line	44
+	line	45
 	colm	14
 	subsc
-	line	44
+	line	45
 	colm	9
 	plus
 	asgn
@@ -670,26 +678,26 @@ lab L38
 	pnull
 	var	4
 	int	11
-	line	44
+	line	45
 	colm	20
 	subsc
 	pnull
 	pnull
 	var	4
 	int	3
-	line	44
+	line	45
 	colm	28
 	subsc
 	pnull
 	var	4
 	int	1
-	line	44
+	line	45
 	colm	35
 	subsc
-	line	44
+	line	45
 	colm	32
 	mult
-	line	44
+	line	45
 	colm	24
 	asgn
 	unmark
@@ -699,20 +707,20 @@ lab L39
 	pnull
 	var	4
 	int	1
-	line	44
+	line	45
 	colm	41
 	subsc
 	pnull
 	var	4
 	pnull
 	int	3
-	line	44
+	line	45
 	colm	50
 	neg
-	line	44
+	line	45
 	colm	49
 	subsc
-	line	44
+	line	45
 	colm	45
 	asgn
 	unmark
@@ -722,11 +730,11 @@ lab L40
 	var	10
 	pnull
 	var	4
-	line	44
+	line	45
 	colm	68
 	bang
 	str	2
-	line	44
+	line	45
 	colm	67
 	invoke	2
 	pop
@@ -737,7 +745,7 @@ lab L43
 lab L41
 	mark	L44
 	var	7
-	line	44
+	line	45
 	colm	83
 	invoke	0
 	unmark
@@ -747,12 +755,12 @@ lab L44
 	pnull
 	var	4
 	int	3
-	line	45
+	line	46
 	colm	5
 	subsc
 	dup
 	int	12
-	line	45
+	line	46
 	colm	9
 	numlt
 	asgn
@@ -763,21 +771,21 @@ lab L45
 	pnull
 	var	4
 	int	11
-	line	45
+	line	46
 	colm	18
 	subsc
 	pnull
 	pnull
 	var	4
 	int	3
-	line	45
+	line	46
 	colm	26
 	subsc
 	int	6
-	line	45
+	line	46
 	colm	30
 	numlt
-	line	45
+	line	46
 	colm	22
 	asgn
 	unmark
@@ -787,11 +795,11 @@ lab L46
 	var	10
 	pnull
 	var	4
-	line	45
+	line	46
 	colm	48
 	bang
 	str	2
-	line	45
+	line	46
 	colm	47
 	invoke	2
 	pop
@@ -802,7 +810,7 @@ lab L49
 lab L47
 	mark	L50
 	var	7
-	line	45
+	line	46
 	colm	63
 	invoke	0
 	unmark
@@ -811,7 +819,7 @@ lab L50
 	pnull
 	var	0
 	str	13
-	line	46
+	line	47
 	colm	6
 	asgn
 	unmark
@@ -821,11 +829,11 @@ lab L51
 	pnull
 	var	0
 	int	11
-	line	46
+	line	47
 	colm	17
 	subsc
 	str	14
-	line	46
+	line	47
 	colm	21
 	asgn
 	unmark
@@ -835,16 +843,16 @@ lab L52
 	pnull
 	var	0
 	int	3
-	line	46
+	line	47
 	colm	32
 	subsc
 	pnull
 	var	0
 	int	11
-	line	46
+	line	47
 	colm	40
 	subsc
-	line	46
+	line	47
 	colm	36
 	asgn
 	unmark
@@ -852,57 +860,57 @@ lab L53
 	mark	L54
 	var	7
 	var	0
-	line	46
+	line	47
 	colm	50
 	invoke	1
 	unmark
 lab L54
 	mark	L55
 	pnull
-	line	47
+	line	48
 	colm	4
 	keywd	pos
 	int	3
-	line	47
+	line	48
 	colm	9
 	asgn
 	unmark
 lab L55
 	mark	L56
 	pnull
-	line	47
+	line	48
 	colm	15
 	keywd	subject
 	str	15
-	line	47
+	line	48
 	colm	24
 	asgn
 	unmark
 lab L56
 	mark	L57
 	pnull
-	line	47
+	line	48
 	colm	36
 	keywd	pos
 	pnull
-	line	47
+	line	48
 	colm	44
 	keywd	pos
 	int	11
-	line	47
+	line	48
 	colm	49
 	plus
-	line	47
+	line	48
 	colm	41
 	asgn
 	unmark
 lab L57
 	mark	L58
 	var	7
-	line	47
+	line	48
 	colm	60
 	keywd	pos
-	line	47
+	line	48
 	colm	59
 	invoke	1
 	unmark
@@ -915,13 +923,13 @@ lab L58
 	pnull
 	var	2
 	int	16
-	line	48
+	line	49
 	colm	16
 	asgn
-	line	48
+	line	49
 	colm	11
 	asgn
-	line	48
+	line	49
 	colm	6
 	asgn
 	unmark
@@ -932,14 +940,14 @@ lab L59
 	pnull
 	var	0
 	var	1
-	line	48
+	line	49
 	colm	30
 	plus
 	var	2
-	line	48
+	line	49
 	colm	34
 	plus
-	line	48
+	line	49
 	colm	27
 	invoke	1
 	unmark
@@ -948,7 +956,7 @@ lab L60
 	pnull
 	var	0
 	var	1
-	line	49
+	line	50
 	colm	6
 	swap
 	unmark
@@ -957,7 +965,7 @@ lab L61
 	pnull
 	var	1
 	var	0
-	line	49
+	line	50
 	colm	15
 	asgn
 	unmark
@@ -966,13 +974,13 @@ lab L62
 	var	7
 	var	0
 	var	1
-	line	49
+	line	50
 	colm	26
 	invoke	2
 	unmark
 lab L63
 	pnull
-	line	50
+	line	51
 	colm	1
 	pfail
 	end
@@ -992,13 +1000,13 @@ proc order
 	con	8,010000,4,156,157,156,145
 	con	9,002000,1,4
 	declend
-	line	53
+	line	54
 	colm	11
 	mark	L1
 	pnull
 	var	0
 	int	0
-	line	55
+	line	56
 	colm	6
 	asgn
 	unmark
@@ -1010,13 +1018,13 @@ lab L1
 	pnull
 	var	0
 	int	1
-	line	55
+	line	56
 	colm	25
 	asgn
-	line	55
+	line	56
 	colm	20
 	plus
-	line	55
+	line	56
 	colm	17
 	invoke	1
 	unmark
@@ -1025,7 +1033,7 @@ lab L2
 	pnull
 	var	0
 	int	0
-	line	56
+	line	57
 	colm	6
 	asgn
 	unmark
@@ -1036,14 +1044,14 @@ lab L3
 	pnull
 	var	0
 	int	1
-	line	56
+	line	57
 	colm	21
 	asgn
 	var	0
-	line	56
+	line	57
 	colm	27
 	plus
-	line	56
+	line	57
 	colm	17
 	invoke	1
 	unmark
@@ -1052,7 +1060,7 @@ lab L4
 	pnull
 	var	0
 	int	0
-	line	57
+	line	58
 	colm	6
 	asgn
 	unmark
@@ -1065,14 +1073,14 @@ lab L5
 	var	0
 	dup
 	int	1
-	line	57
+	line	58
 	colm	25
 	plus
 	asgn
-	line	57
+	line	58
 	colm	20
 	plus
-	line	57
+	line	58
 	colm	17
 	invoke	1
 	unmark
@@ -1081,7 +1089,7 @@ lab L6
 	pnull
 	var	0
 	int	0
-	line	58
+	line	59
 	colm	6
 	asgn
 	unmark
@@ -1094,14 +1102,14 @@ lab L7
 	pnull
 	var	0
 	int	2
-	line	58
+	line	59
 	colm	23
 	asgn
 	var	0
-	line	58
+	line	59
 	colm	17
 	llist	3
-	line	58
+	line	59
 	colm	14
 	asgn
 	unmark
@@ -1111,11 +1119,11 @@ lab L8
 	var	3
 	pnull
 	var	1
-	line	58
+	line	59
 	colm	46
 	bang
 	str	3
-	line	58
+	line	59
 	colm	45
 	invoke	2
 	pop
@@ -1126,7 +1134,7 @@ lab L11
 lab L9
 	mark	L12
 	var	2
-	line	58
+	line	59
 	colm	61
 	invoke	0
 	unmark
@@ -1135,7 +1143,7 @@ lab L12
 	pnull
 	var	0
 	str	4
-	line	59
+	line	60
 	colm	6
 	asgn
 	unmark
@@ -1147,13 +1155,13 @@ lab L13
 	pnull
 	var	0
 	str	5
-	line	59
+	line	60
 	colm	29
 	asgn
-	line	59
+	line	60
 	colm	23
 	cat
-	line	59
+	line	60
 	colm	20
 	invoke	1
 	unmark
@@ -1164,10 +1172,10 @@ lab L14
 	pnull
 	int	0
 	int	2
-	line	60
+	line	61
 	colm	9
 	llist	2
-	line	60
+	line	61
 	colm	6
 	asgn
 	unmark
@@ -1178,24 +1186,24 @@ lab L15
 	pnull
 	var	0
 	int	0
-	line	60
+	line	61
 	colm	24
 	subsc
 	pnull
 	pnull
 	var	0
 	int	0
-	line	60
+	line	61
 	colm	32
 	subsc
 	int	6
-	line	60
+	line	61
 	colm	36
 	asgn
-	line	60
+	line	61
 	colm	28
 	plus
-	line	60
+	line	61
 	colm	22
 	invoke	1
 	unmark
@@ -1204,7 +1212,7 @@ lab L16
 	pnull
 	var	0
 	int	2
-	line	61
+	line	62
 	colm	6
 	asgn
 	unmark
@@ -1217,10 +1225,10 @@ lab L17
 	pnull
 	var	0
 	int	7
-	line	61
+	line	62
 	colm	25
 	asgn
-	line	61
+	line	62
 	colm	20
 	numlt
 	esusp
@@ -1228,7 +1236,7 @@ lab L17
 lab L19
 	str	8
 lab L20
-	line	61
+	line	62
 	colm	17
 	invoke	1
 	unmark
@@ -1237,7 +1245,7 @@ lab L18
 	pnull
 	var	0
 	int	0
-	line	62
+	line	63
 	colm	6
 	asgn
 	unmark
@@ -1247,30 +1255,30 @@ lab L21
 	pnull
 	pnull
 	var	0
-	line	62
+	line	63
 	colm	18
 	neg
 	pnull
 	pnull
 	var	0
 	int	9
-	line	62
+	line	63
 	colm	26
 	asgn
 	var	0
-	line	62
+	line	63
 	colm	32
 	mult
-	line	62
+	line	63
 	colm	21
 	plus
-	line	62
+	line	63
 	colm	17
 	invoke	1
 	unmark
 lab L22
 	pnull
-	line	63
+	line	64
 	colm	1
 	pfail
 	end
@@ -1296,13 +1304,13 @@ proc failure
 	con	13,010000,8,146,040,146,141,151,154,145,144
 	con	14,002000,2,10
 	declend
-	line	65
+	line	66
 	colm	11
 	mark	L1
 	pnull
 	var	0
 	int	0
-	line	67
+	line	68
 	colm	6
 	asgn
 	unmark
@@ -1312,20 +1320,20 @@ lab L1
 	pnull
 	var	0
 	int	1
-	line	68
+	line	69
 	colm	9
 	numlt
 	unmark
 	var	3
 	str	2
-	line	68
+	line	69
 	colm	23
 	invoke	1
 	goto	L4
 lab L3
 	var	3
 	str	3
-	line	68
+	line	69
 	colm	43
 	invoke	1
 lab L4
@@ -1336,27 +1344,27 @@ lab L2
 	pnull
 	var	0
 	int	1
-	line	69
+	line	70
 	colm	9
 	numgt
 	pop
 	pnull
 	var	0
 	int	4
-	line	69
+	line	70
 	colm	17
 	numlt
 	unmark
 	var	3
 	str	3
-	line	69
+	line	70
 	colm	31
 	invoke	1
 	goto	L7
 lab L6
 	var	3
 	str	2
-	line	69
+	line	70
 	colm	48
 	invoke	1
 lab L7
@@ -1368,7 +1376,7 @@ lab L5
 	pnull
 	var	0
 	int	1
-	line	70
+	line	71
 	colm	14
 	numlt
 	unmark
@@ -1378,7 +1386,7 @@ lab L9
 	unmark
 	var	3
 	str	3
-	line	70
+	line	71
 	colm	29
 	invoke	1
 	unmark
@@ -1389,7 +1397,7 @@ lab L8
 	pnull
 	var	0
 	int	1
-	line	71
+	line	72
 	colm	13
 	numlt
 	unmark
@@ -1399,21 +1407,21 @@ lab L13
 	pnull
 	var	0
 	int	5
-	line	71
+	line	72
 	colm	31
 	numgt
 lab L14
 	unmark
 	var	3
 	str	2
-	line	71
+	line	72
 	colm	46
 	invoke	1
 	goto	L12
 lab L11
 	var	3
 	str	3
-	line	71
+	line	72
 	colm	66
 	invoke	1
 lab L12
@@ -1427,14 +1435,14 @@ lab L10
 	pnull
 	var	0
 	int	0
-	line	72
+	line	73
 	colm	15
 	numeq
 	unmark
 	pnull
 	int	6
 	int	7
-	line	72
+	line	73
 	colm	26
 	numlt
 	goto	L19
@@ -1446,7 +1454,7 @@ lab L19
 lab L16
 	int	8
 lab L17
-	line	72
+	line	73
 	colm	6
 	asgn
 	unmark
@@ -1454,7 +1462,7 @@ lab L15
 	mark	L20
 	var	3
 	var	1
-	line	72
+	line	73
 	colm	48
 	invoke	1
 	unmark
@@ -1468,17 +1476,17 @@ lab L20
 	pnull
 	var	0
 	int	1
-	line	73
+	line	74
 	colm	16
 	numlt
-	line	73
+	line	74
 	colm	11
 	plus
 	int	5
-	line	73
+	line	74
 	colm	21
 	plus
-	line	73
+	line	74
 	colm	6
 	asgn
 	unmark
@@ -1486,7 +1494,7 @@ lab L21
 	mark	L22
 	var	3
 	var	1
-	line	74
+	line	75
 	colm	9
 	invoke	1
 	unmark
@@ -1499,14 +1507,14 @@ lab L22
 	pnull
 	var	0
 	int	6
-	line	75
+	line	76
 	colm	15
 	numgt
 	mark	L24
 	pnull
 	var	0
 	int	6
-	line	75
+	line	76
 	colm	23
 	numlt
 	esusp
@@ -1514,10 +1522,10 @@ lab L22
 lab L24
 	str	9
 lab L25
-	line	75
+	line	76
 	colm	9
 	llist	3
-	line	75
+	line	76
 	colm	6
 	asgn
 	unmark
@@ -1526,10 +1534,10 @@ lab L23
 	var	3
 	pnull
 	var	1
-	line	75
+	line	76
 	colm	44
 	size
-	line	75
+	line	76
 	colm	43
 	invoke	1
 	unmark
@@ -1538,7 +1546,7 @@ lab L26
 	pnull
 	var	2
 	int	7
-	line	76
+	line	77
 	colm	6
 	asgn
 	unmark
@@ -1551,12 +1559,12 @@ lab L29
 	var	2
 	dup
 	int	6
-	line	77
+	line	78
 	colm	13
 	plus
 	asgn
 	int	5
-	line	77
+	line	78
 	colm	20
 	numlt
 	unmark
@@ -1565,7 +1573,7 @@ lab L29
 	pnull
 	var	2
 	int	0
-	line	77
+	line	78
 	colm	32
 	numeq
 	unmark
@@ -1585,7 +1593,7 @@ lab L28
 	mark	L34
 	var	3
 	var	2
-	line	78
+	line	79
 	colm	9
 	invoke	1
 	unmark
@@ -1598,7 +1606,7 @@ lab L34
 	pnull
 	var	2
 	int	10
-	line	79
+	line	80
 	colm	21
 	numgt
 	unmark
@@ -1607,10 +1615,10 @@ lab L34
 lab L36
 	int	1
 lab L37
-	line	79
+	line	80
 	colm	12
 	plus
-	line	79
+	line	80
 	colm	9
 	invoke	1
 	unmark
@@ -1621,13 +1629,13 @@ lab L35
 	pnull
 	var	2
 	int	10
-	line	80
+	line	81
 	colm	14
 	numgt
 	unmark
 lab L39
 	var	2
-	line	80
+	line	81
 	colm	9
 	invoke	1
 	unmark
@@ -1637,14 +1645,14 @@ lab L38
 	pnull
 	var	0
 	int	7
-	line	81
+	line	82
 	colm	8
 	numlt
 	unmark
 lab L41
 	var	3
 	str	11
-	line	81
+	line	82
 	colm	18
 	invoke	1
 	unmark
@@ -1654,7 +1662,7 @@ lab L40
 	mark	L43
 	pnull
 	var	0
-	line	82
+	line	83
 	colm	10
 	null
 	esusp
@@ -1664,10 +1672,10 @@ lab L43
 lab L44
 	pnull
 	var	0
-	line	82
+	line	83
 	colm	27
 	nonnull
-	line	82
+	line	83
 	colm	9
 	invoke	2
 	unmark
@@ -1677,7 +1685,7 @@ lab L42
 	mark	L46
 	var	4
 	int	6
-	line	83
+	line	84
 	colm	11
 	invoke	1
 	esusp
@@ -1688,7 +1696,7 @@ lab L47
 	mark	L48
 	var	4
 	int	5
-	line	83
+	line	84
 	colm	30
 	invoke	1
 	esusp
@@ -1696,7 +1704,7 @@ lab L47
 lab L48
 	str	13
 lab L49
-	line	83
+	line	84
 	colm	9
 	invoke	2
 	unmark
@@ -1705,7 +1713,7 @@ lab L45
 	pnull
 	var	2
 	int	7
-	line	84
+	line	85
 	colm	6
 	asgn
 	unmark
@@ -1718,12 +1726,12 @@ lab L52
 	var	2
 	dup
 	int	6
-	line	85
+	line	86
 	colm	13
 	plus
 	asgn
 	int	14
-	line	85
+	line	86
 	colm	20
 	numge
 	unmark
@@ -1740,7 +1748,7 @@ lab L51
 	mark	L56
 	var	3
 	var	2
-	line	86
+	line	87
 	colm	9
 	invoke	1
 	unmark
@@ -1751,7 +1759,7 @@ lab L56
 	pnull
 	var	2
 	int	14
-	line	87
+	line	88
 	colm	15
 	numeq
 	unmark
@@ -1759,7 +1767,7 @@ lab L56
 	pnull
 	var	2
 	int	8
-	line	87
+	line	88
 	colm	32
 	numeq
 	unmark
@@ -1770,7 +1778,7 @@ lab L58
 	pnull
 	var	2
 	int	5
-	line	87
+	line	88
 	colm	52
 	numlt
 	unmark
@@ -1778,17 +1786,17 @@ lab L60
 	pnull
 	var	2
 	int	6
-	line	87
+	line	88
 	colm	59
 	plus
 lab L59
-	line	87
+	line	88
 	colm	9
 	invoke	1
 	unmark
 lab L57
 	pnull
-	line	88
+	line	89
 	colm	1
 	pfail
 	end
@@ -1799,14 +1807,14 @@ proc f
 	con	2,002000,1,1
 	con	3,002000,1,2
 	declend
-	line	90
+	line	91
 	colm	11
 	mark	L1
 	mark0
 	pnull
 	var	0
 	int	0
-	line	91
+	line	92
 	colm	9
 	numlt
 	unmark
@@ -1814,10 +1822,10 @@ proc f
 	pnull
 	var	0
 	int	1
-	line	91
+	line	92
 	colm	27
 	numlt
-	line	91
+	line	92
 	colm	18
 	pret
 lab L2
@@ -1833,20 +1841,20 @@ lab L1
 	pnull
 	var	0
 	int	2
-	line	92
+	line	93
 	colm	20
 	plus
-	line	92
+	line	93
 	colm	15
 	asgn
 	unmark
 lab L5
 	var	0
 	int	3
-	line	92
+	line	93
 	colm	29
 	mult
-	line	92
+	line	93
 	colm	4
 	pret
 lab L4
@@ -1854,7 +1862,7 @@ lab L4
 	unmark
 lab L3
 	pnull
-	line	93
+	line	94
 	colm	1
 	pfail
 	end
@@ -1885,13 +1893,13 @@ proc types
 	con	16,020000,2,063,062
 	con	17,002000,1,4
 	declend
-	line	95
+	line	96
 	colm	11
 	mark	L1
 	pnull
 	var	0
 	int	0
-	line	97
+	line	98
 	colm	6
 	asgn
 	unmark
@@ -1900,7 +1908,7 @@ lab L1
 	pnull
 	var	1
 	real	1
-	line	97
+	line	98
 	colm	14
 	asgn
 	unmark
@@ -1909,7 +1917,7 @@ lab L2
 	pnull
 	var	2
 	str	2
-	line	97
+	line	98
 	colm	24
 	asgn
 	unmark
@@ -1920,10 +1928,10 @@ lab L3
 	pnull
 	int	3
 	int	4
-	line	97
+	line	98
 	colm	39
 	power
-	line	97
+	line	98
 	colm	34
 	asgn
 	unmark
@@ -1933,45 +1941,45 @@ lab L4
 	pnull
 	var	0
 	var	1
-	line	98
+	line	99
 	colm	12
 	plus
 	str	5
 	pnull
 	var	1
 	var	0
-	line	98
+	line	99
 	colm	24
 	plus
 	str	5
 	pnull
 	var	0
 	var	2
-	line	98
+	line	99
 	colm	36
 	plus
 	str	5
 	pnull
 	var	2
 	var	2
-	line	98
+	line	99
 	colm	48
 	mult
 	str	5
 	pnull
 	var	1
 	var	2
-	line	98
+	line	99
 	colm	60
 	mult
 	str	5
 	pnull
 	var	1
 	var	1
-	line	98
+	line	99
 	colm	72
 	minus
-	line	98
+	line	99
 	colm	9
 	invoke	11
 	unmark
@@ -1981,38 +1989,38 @@ lab L5
 	pnull
 	var	3
 	var	0
-	line	99
+	line	100
 	colm	12
 	plus
 	str	5
 	pnull
 	var	0
 	var	3
-	line	99
+	line	100
 	colm	24
 	minus
 	str	5
 	pnull
 	var	3
 	var	3
-	line	99
+	line	100
 	colm	36
 	mult
 	str	5
 	pnull
 	var	3
 	var	0
-	line	99
+	line	100
 	colm	48
 	div
 	str	5
 	pnull
 	var	3
 	var	0
-	line	99
+	line	100
 	colm	60
 	mod
-	line	99
+	line	100
 	colm	9
 	invoke	9
 	unmark
@@ -2023,7 +2031,7 @@ lab L6
 	pnull
 	var	0
 	var	2
-	line	100
+	line	101
 	colm	12
 	numlt
 	esusp
@@ -2035,31 +2043,31 @@ lab L9
 	pnull
 	var	2
 	var	0
-	line	100
+	line	101
 	colm	31
 	numlt
 	str	5
 	pnull
 	var	1
 	var	0
-	line	100
+	line	101
 	colm	43
 	numlt
 	str	5
 	pnull
 	var	3
 	var	0
-	line	100
+	line	101
 	colm	55
 	numgt
 	str	5
 	pnull
 	var	0
 	var	3
-	line	100
+	line	101
 	colm	67
 	numlt
-	line	100
+	line	101
 	colm	9
 	invoke	9
 	unmark
@@ -2069,17 +2077,17 @@ lab L7
 	pnull
 	int	7
 	int	8
-	line	101
+	line	102
 	colm	30
 	plus
 	str	5
 	pnull
 	int	9
 	int	3
-	line	101
+	line	102
 	colm	60
 	mult
-	line	101
+	line	102
 	colm	9
 	invoke	3
 	unmark
@@ -2088,7 +2096,7 @@ lab L10
 	pnull
 	var	0
 	int	7
-	line	102
+	line	103
 	colm	6
 	asgn
 	unmark
@@ -2098,7 +2106,7 @@ lab L11
 	var	0
 	dup
 	int	8
-	line	102
+	line	103
 	colm	32
 	plus
 	asgn
@@ -2107,7 +2115,7 @@ lab L12
 	mark	L13
 	var	4
 	var	0
-	line	102
+	line	103
 	colm	44
 	invoke	1
 	unmark
@@ -2118,14 +2126,14 @@ lab L13
 	pnull
 	pnull
 	int	7
-	line	103
+	line	104
 	colm	9
 	neg
 	int	8
-	line	103
+	line	104
 	colm	30
 	minus
-	line	103
+	line	104
 	colm	6
 	asgn
 	unmark
@@ -2136,20 +2144,20 @@ lab L14
 	var	0
 	pnull
 	int	8
-	line	103
+	line	104
 	colm	45
 	neg
-	line	103
+	line	104
 	colm	43
 	div
 	str	5
 	pnull
 	var	0
 	int	8
-	line	103
+	line	104
 	colm	56
 	minus
-	line	103
+	line	104
 	colm	40
 	invoke	3
 	unmark
@@ -2159,22 +2167,22 @@ lab L15
 	pnull
 	pnull
 	int	0
-	line	104
+	line	105
 	colm	10
 	neg
 	int	3
-	line	104
+	line	105
 	colm	13
 	div
 	str	5
 	pnull
 	pnull
 	int	0
-	line	104
+	line	105
 	colm	23
 	neg
 	int	3
-	line	104
+	line	105
 	colm	26
 	mod
 	str	5
@@ -2182,10 +2190,10 @@ lab L15
 	int	0
 	pnull
 	int	3
-	line	104
+	line	105
 	colm	40
 	neg
-	line	104
+	line	105
 	colm	38
 	div
 	str	5
@@ -2193,20 +2201,20 @@ lab L15
 	int	0
 	pnull
 	int	3
-	line	104
+	line	105
 	colm	53
 	neg
-	line	104
+	line	105
 	colm	51
 	mod
 	str	5
 	pnull
 	real	10
 	int	3
-	line	104
+	line	105
 	colm	66
 	mod
-	line	104
+	line	105
 	colm	9
 	invoke	9
 	unmark
@@ -2219,13 +2227,13 @@ lab L16
 	pnull
 	int	11
 	real	12
-	line	105
+	line	106
 	colm	22
 	numlt
-	line	105
+	line	106
 	colm	17
 	asgn
-	line	105
+	line	106
 	colm	14
 	invoke	1
 	str	5
@@ -2233,10 +2241,10 @@ lab L16
 	pnull
 	real	13
 	int	14
-	line	105
+	line	106
 	colm	44
 	numlt
-	line	105
+	line	106
 	colm	39
 	invoke	1
 	str	5
@@ -2244,13 +2252,13 @@ lab L16
 	pnull
 	int	11
 	str	15
-	line	105
+	line	106
 	colm	62
 	numlt
-	line	105
+	line	106
 	colm	59
 	invoke	1
-	line	105
+	line	106
 	colm	9
 	invoke	5
 	unmark
@@ -2260,7 +2268,7 @@ lab L17
 	var	2
 	dup
 	int	8
-	line	106
+	line	107
 	colm	6
 	plus
 	asgn
@@ -2270,10 +2278,10 @@ lab L18
 	var	4
 	var	6
 	var	2
-	line	106
+	line	107
 	colm	24
 	invoke	1
-	line	106
+	line	107
 	colm	18
 	invoke	1
 	unmark
@@ -2283,10 +2291,10 @@ lab L19
 	pnull
 	cset	16
 	int	8
-	line	107
+	line	108
 	colm	15
 	plus
-	line	107
+	line	108
 	colm	9
 	invoke	1
 	unmark
@@ -2296,7 +2304,7 @@ lab L20
 	var	1
 	dup
 	int	3
-	line	108
+	line	109
 	colm	6
 	div
 	asgn
@@ -2305,7 +2313,7 @@ lab L21
 	mark	L22
 	var	4
 	var	1
-	line	108
+	line	109
 	colm	18
 	invoke	1
 	unmark
@@ -2316,10 +2324,10 @@ lab L22
 	pnull
 	var	1
 	int	17
-	line	108
+	line	109
 	colm	30
 	div
-	line	108
+	line	109
 	colm	25
 	asgn
 	unmark
@@ -2327,13 +2335,13 @@ lab L23
 	mark	L24
 	var	4
 	var	1
-	line	108
+	line	109
 	colm	40
 	invoke	1
 	unmark
 lab L24
 	pnull
-	line	109
+	line	110
 	colm	1
 	pfail
 	end
@@ -2373,7 +2381,7 @@ proc subscripts
 	con	21,010000,1,115
 	con	22,002000,5,12345
 	declend
-	line	111
+	line	112
 	colm	11
 	mark	L1
 	pnull
@@ -2382,10 +2390,10 @@ proc subscripts
 	int	0
 	int	1
 	int	2
-	line	113
+	line	114
 	colm	9
 	llist	3
-	line	113
+	line	114
 	colm	6
 	asgn
 	unmark
@@ -2394,7 +2402,7 @@ lab L1
 	pnull
 	var	1
 	str	3
-	line	113
+	line	114
 	colm	25
 	asgn
 	unmark
@@ -2404,10 +2412,10 @@ lab L2
 	var	2
 	var	5
 	int	4
-	line	113
+	line	114
 	colm	47
 	invoke	1
-	line	113
+	line	114
 	colm	39
 	asgn
 	unmark
@@ -2416,7 +2424,7 @@ lab L3
 	pnull
 	var	3
 	int	5
-	line	113
+	line	114
 	colm	54
 	asgn
 	unmark
@@ -2426,57 +2434,57 @@ lab L4
 	pnull
 	var	0
 	var	3
-	line	114
+	line	115
 	colm	11
 	subsc
 	pnull
 	var	0
 	pnull
 	int	6
-	line	114
+	line	115
 	colm	18
 	neg
-	line	114
+	line	115
 	colm	17
 	subsc
 	pnull
 	var	0
 	int	6
-	line	114
+	line	115
 	colm	24
 	subsc
 	pnull
 	var	1
 	var	3
-	line	114
+	line	115
 	colm	30
 	subsc
 	pnull
 	var	1
 	pnull
 	int	6
-	line	114
+	line	115
 	colm	37
 	neg
-	line	114
+	line	115
 	colm	36
 	subsc
 	pnull
 	var	1
 	int	6
-	line	114
+	line	115
 	colm	43
 	subsc
 	pnull
 	var	2
 	str	7
-	line	114
+	line	115
 	colm	49
 	subsc
 	pnull
 	str	8
 	var	3
-	line	114
+	line	115
 	colm	63
 	subsc
 	pnull
@@ -2484,14 +2492,14 @@ lab L4
 	int	9
 	int	10
 	int	11
-	line	114
+	line	115
 	colm	68
 	llist	3
 	var	3
-	line	114
+	line	115
 	colm	77
 	subsc
-	line	114
+	line	115
 	colm	9
 	invoke	9
 	unmark
@@ -2502,7 +2510,7 @@ lab L5
 	pnull
 	var	0
 	int	12
-	line	115
+	line	116
 	colm	11
 	subsc
 	esusp
@@ -2514,7 +2522,7 @@ lab L8
 	pnull
 	var	1
 	int	10
-	line	115
+	line	116
 	colm	26
 	subsc
 	esusp
@@ -2526,7 +2534,7 @@ lab L10
 	pnull
 	var	0
 	int	4
-	line	115
+	line	116
 	colm	41
 	subsc
 	esusp
@@ -2534,7 +2542,7 @@ lab L10
 lab L11
 	str	13
 lab L12
-	line	115
+	line	116
 	colm	9
 	invoke	3
 	unmark
@@ -2544,12 +2552,12 @@ lab L6
 	pnull
 	var	2
 	str	7
-	line	116
+	line	117
 	colm	5
 	subsc
 	dup
 	int	6
-	line	116
+	line	117
 	colm	11
 	plus
 	asgn
@@ -2560,17 +2568,17 @@ lab L13
 	pnull
 	var	2
 	str	7
-	line	116
+	line	117
 	colm	19
 	subsc
 	dup
 	pnull
 	var	2
 	str	7
-	line	116
+	line	117
 	colm	30
 	subsc
-	line	116
+	line	117
 	colm	25
 	plus
 	asgn
@@ -2581,16 +2589,16 @@ lab L14
 	pnull
 	var	2
 	var	3
-	line	116
+	line	117
 	colm	38
 	subsc
 	pnull
 	var	1
 	var	3
-	line	116
+	line	117
 	colm	46
 	subsc
-	line	116
+	line	117
 	colm	42
 	asgn
 	unmark
@@ -2600,16 +2608,16 @@ lab L15
 	pnull
 	var	2
 	str	7
-	line	116
+	line	117
 	colm	58
 	subsc
 	pnull
 	var	2
 	var	3
-	line	116
+	line	117
 	colm	66
 	subsc
-	line	116
+	line	117
 	colm	56
 	invoke	2
 	unmark
@@ -2619,11 +2627,11 @@ lab L16
 	pnull
 	var	0
 	str	14
-	line	117
+	line	118
 	colm	5
 	subsc
 	int	9
-	line	117
+	line	118
 	colm	11
 	asgn
 	unmark
@@ -2634,19 +2642,19 @@ lab L17
 	pnull
 	var	0
 	str	14
-	line	117
+	line	118
 	colm	24
 	subsc
 	pnull
 	var	0
 	real	15
-	line	117
+	line	118
 	colm	33
 	subsc
-	line	117
+	line	118
 	colm	30
 	plus
-	line	117
+	line	118
 	colm	22
 	invoke	1
 	unmark
@@ -2659,10 +2667,10 @@ lab L18
 	int	6
 	int	16
 	push1
-	line	118
+	line	119
 	colm	17
 	toby
-	line	118
+	line	119
 	colm	12
 	asgn
 	pop
@@ -2671,21 +2679,21 @@ lab L18
 	pnull
 	var	0
 	var	3
-	line	118
+	line	119
 	colm	26
 	subsc
 	pnull
 	pnull
 	var	0
 	var	3
-	line	118
+	line	119
 	colm	34
 	subsc
 	var	3
-	line	118
+	line	119
 	colm	38
 	plus
-	line	118
+	line	119
 	colm	30
 	asgn
 	unmark
@@ -2699,11 +2707,11 @@ lab L19
 	var	7
 	pnull
 	var	0
-	line	119
+	line	120
 	colm	17
 	bang
 	str	17
-	line	119
+	line	120
 	colm	16
 	invoke	2
 	pop
@@ -2714,7 +2722,7 @@ lab L24
 lab L22
 	mark	L25
 	var	6
-	line	119
+	line	120
 	colm	32
 	invoke	0
 	unmark
@@ -2723,7 +2731,7 @@ lab L25
 	var	8
 	var	0
 	int	4
-	line	120
+	line	121
 	colm	8
 	invoke	2
 	unmark
@@ -2732,7 +2740,7 @@ lab L26
 	var	9
 	var	0
 	int	18
-	line	120
+	line	121
 	colm	19
 	invoke	2
 	unmark
@@ -2742,13 +2750,13 @@ lab L27
 	pnull
 	var	0
 	int	6
-	line	120
+	line	121
 	colm	34
 	subsc
 	pnull
 	var	0
 	int	9
-	line	120
+	line	121
 	colm	40
 	subsc
 	mark	L29
@@ -2756,16 +2764,16 @@ lab L27
 	pnull
 	var	0
 	int	5
-	line	120
+	line	121
 	colm	46
 	subsc
 	pnull
 	var	0
 	int	16
-	line	120
+	line	121
 	colm	53
 	subsc
-	line	120
+	line	121
 	colm	50
 	numlt
 	esusp
@@ -2773,7 +2781,7 @@ lab L27
 lab L29
 	str	13
 lab L30
-	line	120
+	line	121
 	colm	32
 	invoke	3
 	unmark
@@ -2783,11 +2791,11 @@ lab L28
 	pnull
 	var	1
 	int	6
-	line	121
+	line	122
 	colm	5
 	subsc
 	str	19
-	line	121
+	line	122
 	colm	9
 	asgn
 	unmark
@@ -2798,14 +2806,14 @@ lab L31
 	var	1
 	pnull
 	int	6
-	line	121
+	line	122
 	colm	19
 	neg
-	line	121
+	line	122
 	colm	18
 	subsc
 	str	20
-	line	121
+	line	122
 	colm	23
 	asgn
 	unmark
@@ -2813,7 +2821,7 @@ lab L32
 	mark	L33
 	var	6
 	var	1
-	line	121
+	line	122
 	colm	36
 	invoke	1
 	unmark
@@ -2824,10 +2832,10 @@ lab L33
 	var	10
 	var	0
 	var	1
-	line	122
+	line	123
 	colm	14
 	invoke	2
-	line	122
+	line	123
 	colm	6
 	asgn
 	unmark
@@ -2837,46 +2845,46 @@ lab L34
 	pnull
 	pnull
 	var	4
-	line	122
+	line	123
 	colm	29
 	field	x
 	int	5
-	line	122
+	line	123
 	colm	31
 	subsc
 	pnull
 	pnull
 	var	4
-	line	122
+	line	123
 	colm	37
 	field	y
 	int	6
-	line	122
+	line	123
 	colm	39
 	subsc
 	pnull
 	pnull
 	var	4
 	int	6
-	line	122
+	line	123
 	colm	45
 	subsc
 	int	5
-	line	122
+	line	123
 	colm	48
 	subsc
 	pnull
 	pnull
 	var	4
 	str	20
-	line	122
+	line	123
 	colm	54
 	subsc
 	int	5
-	line	122
+	line	123
 	colm	59
 	subsc
-	line	122
+	line	123
 	colm	27
 	invoke	4
 	unmark
@@ -2886,15 +2894,15 @@ lab L35
 	pnull
 	pnull
 	var	4
-	line	123
+	line	124
 	colm	5
 	field	x
 	int	5
-	line	123
+	line	124
 	colm	7
 	subsc
 	int	6
-	line	123
+	line	124
 	colm	11
 	asgn
 	unmark
@@ -2904,15 +2912,15 @@ lab L36
 	pnull
 	pnull
 	var	4
-	line	123
+	line	124
 	colm	18
 	field	y
 	int	6
-	line	123
+	line	124
 	colm	20
 	subsc
 	str	21
-	line	123
+	line	124
 	colm	24
 	asgn
 	unmark
@@ -2922,19 +2930,19 @@ lab L37
 	pnull
 	pnull
 	var	4
-	line	123
+	line	124
 	colm	39
 	field	x
 	int	5
-	line	123
+	line	124
 	colm	41
 	subsc
 	pnull
 	var	4
-	line	123
+	line	124
 	colm	47
 	field	y
-	line	123
+	line	124
 	colm	37
 	invoke	2
 	unmark
@@ -2943,7 +2951,7 @@ lab L38
 	pnull
 	var	1
 	int	22
-	line	124
+	line	125
 	colm	6
 	asgn
 	unmark
@@ -2954,19 +2962,19 @@ lab L39
 	pnull
 	var	1
 	int	5
-	line	124
+	line	125
 	colm	23
 	subsc
 	pnull
 	var	1
 	int	16
-	line	124
+	line	125
 	colm	30
 	subsc
-	line	124
+	line	125
 	colm	27
 	plus
-	line	124
+	line	125
 	colm	21
 	invoke	1
 	unmark
@@ -2976,13 +2984,13 @@ lab L40
 	var	2
 	var	5
 	pnull
-	line	125
+	line	126
 	colm	15
 	llist	0
-	line	125
+	line	126
 	colm	14
 	invoke	1
-	line	125
+	line	126
 	colm	6
 	asgn
 	unmark
@@ -2993,13 +3001,13 @@ lab L41
 	pnull
 	var	2
 	int	6
-	line	125
+	line	126
 	colm	28
 	subsc
-	line	125
+	line	126
 	colm	26
 	size
-	line	125
+	line	126
 	colm	25
 	invoke	1
 	unmark
@@ -3009,11 +3017,11 @@ lab L42
 	pnull
 	var	2
 	var	0
-	line	125
+	line	126
 	colm	35
 	subsc
 	var	0
-	line	125
+	line	126
 	colm	39
 	asgn
 	unmark
@@ -3024,19 +3032,19 @@ lab L43
 	pnull
 	var	2
 	var	0
-	line	125
+	line	126
 	colm	53
 	subsc
-	line	125
+	line	126
 	colm	51
 	size
-	line	125
+	line	126
 	colm	50
 	invoke	1
 	unmark
 lab L44
 	pnull
-	line	126
+	line	127
 	colm	1
 	pfail
 	end
@@ -3067,7 +3075,7 @@ proc generators
 	con	14,002000,1,6
 	con	15,002000,1,7
 	declend
-	line	128
+	line	129
 	colm	11
 	mark	L1
 	mark0
@@ -3077,10 +3085,10 @@ proc generators
 	int	0
 	int	1
 	push1
-	line	130
+	line	131
 	colm	17
 	toby
-	line	130
+	line	131
 	colm	12
 	asgn
 	pop
@@ -3092,10 +3100,10 @@ proc generators
 	var	0
 	int	1
 	push1
-	line	130
+	line	131
 	colm	38
 	toby
-	line	130
+	line	131
 	colm	33
 	asgn
 	pop
@@ -3104,11 +3112,11 @@ proc generators
 	pnull
 	var	0
 	var	1
-	line	130
+	line	131
 	colm	55
 	mult
 	str	2
-	line	130
+	line	131
 	colm	52
 	invoke	2
 	unmark
@@ -3123,7 +3131,7 @@ lab L3
 lab L1
 	mark	L6
 	var	4
-	line	131
+	line	132
 	colm	9
 	invoke	0
 	unmark
@@ -3136,7 +3144,7 @@ lab L6
 	int	0
 	int	1
 	push1
-	line	132
+	line	133
 	colm	20
 	toby
 	mark	L10
@@ -3146,11 +3154,11 @@ lab L6
 lab L10
 	int	4
 lab L11
-	line	132
+	line	133
 	colm	26
 	plus
 	str	2
-	line	132
+	line	133
 	colm	16
 	invoke	2
 	pop
@@ -3161,7 +3169,7 @@ lab L9
 lab L7
 	mark	L12
 	var	4
-	line	132
+	line	133
 	colm	50
 	invoke	0
 	unmark
@@ -3174,15 +3182,15 @@ lab L12
 	int	0
 	int	5
 	push1
-	line	133
+	line	134
 	colm	20
 	toby
 	int	6
-	line	133
+	line	134
 	colm	26
 	numgt
 	str	2
-	line	133
+	line	134
 	colm	16
 	invoke	2
 	pop
@@ -3193,7 +3201,7 @@ lab L15
 lab L13
 	mark	L16
 	var	4
-	line	133
+	line	134
 	colm	42
 	invoke	0
 	unmark
@@ -3204,7 +3212,7 @@ lab L16
 	pnull
 	int	1
 	int	0
-	line	134
+	line	135
 	colm	24
 	limit
 	pnull
@@ -3213,11 +3221,11 @@ lab L16
 	push1
 	toby
 	lsusp
-	line	134
+	line	135
 	colm	19
 	numlt
 	str	2
-	line	134
+	line	135
 	colm	16
 	invoke	2
 	pop
@@ -3228,7 +3236,7 @@ lab L19
 lab L17
 	mark	L20
 	var	4
-	line	134
+	line	135
 	colm	46
 	invoke	0
 	unmark
@@ -3240,10 +3248,10 @@ lab L20
 	int	1
 	int	0
 	int	6
-	line	135
+	line	136
 	colm	9
 	llist	3
-	line	135
+	line	136
 	colm	6
 	asgn
 	unmark
@@ -3252,7 +3260,7 @@ lab L21
 	pnull
 	var	0
 	int	7
-	line	136
+	line	137
 	colm	6
 	asgn
 	unmark
@@ -3264,10 +3272,10 @@ lab L22
 	dup
 	pnull
 	var	2
-	line	136
+	line	137
 	colm	24
 	bang
-	line	136
+	line	137
 	colm	20
 	numlt
 	asgn
@@ -3280,7 +3288,7 @@ lab L23
 	mark	L26
 	var	4
 	var	0
-	line	136
+	line	137
 	colm	33
 	invoke	1
 	unmark
@@ -3289,7 +3297,7 @@ lab L26
 	pnull
 	var	0
 	int	7
-	line	137
+	line	138
 	colm	6
 	asgn
 	unmark
@@ -3301,10 +3309,10 @@ lab L27
 	dup
 	pnull
 	var	2
-	line	137
+	line	138
 	colm	24
 	bang
-	line	137
+	line	138
 	colm	20
 	plus
 	asgn
@@ -3317,7 +3325,7 @@ lab L28
 	mark	L31
 	var	4
 	var	0
-	line	137
+	line	138
 	colm	33
 	invoke	1
 	unmark
@@ -3327,12 +3335,12 @@ lab L31
 	pnull
 	pnull
 	var	2
-	line	138
+	line	139
 	colm	10
 	bang
 	dup
 	int	0
-	line	138
+	line	139
 	colm	13
 	plus
 	asgn
@@ -3347,11 +3355,11 @@ lab L32
 	var	3
 	pnull
 	var	2
-	line	138
+	line	139
 	colm	33
 	bang
 	str	2
-	line	138
+	line	139
 	colm	32
 	invoke	2
 	pop
@@ -3362,7 +3370,7 @@ lab L37
 lab L35
 	mark	L38
 	var	4
-	line	138
+	line	139
 	colm	48
 	invoke	0
 	unmark
@@ -3374,21 +3382,21 @@ lab L38
 	var	0
 	pnull
 	var	2
-	line	139
+	line	140
 	colm	13
 	bang
-	line	139
+	line	140
 	colm	10
 	asgn
 	int	6
-	line	139
+	line	140
 	colm	17
 	numeq
 	unmark
 	var	4
 	str	8
 	var	0
-	line	139
+	line	140
 	colm	31
 	invoke	2
 	unmark
@@ -3400,24 +3408,24 @@ lab L39
 	var	0
 	pnull
 	var	2
-	line	140
+	line	141
 	colm	16
 	bang
-	line	140
+	line	141
 	colm	13
 	asgn
 	int	1
-	line	140
+	line	141
 	colm	20
 	numgt
 	pop
 	pnull
 	var	0
 	int	0
-	line	140
+	line	141
 	colm	28
 	plus
-	line	140
+	line	141
 	colm	9
 	invoke	1
 	unmark
@@ -3433,7 +3441,7 @@ lab L40
 lab L44
 	int	6
 lab L45
-	line	141
+	line	142
 	colm	12
 	asgn
 	pop
@@ -3443,13 +3451,13 @@ lab L45
 	pnull
 	var	0
 	int	6
-	line	141
+	line	142
 	colm	33
 	numeq
 	unmark
 	var	4
 	str	9
-	line	141
+	line	142
 	colm	47
 	invoke	1
 	unmark
@@ -3457,10 +3465,10 @@ lab L46
 	var	4
 	var	5
 	var	0
-	line	141
+	line	142
 	colm	65
 	invoke	1
-	line	141
+	line	142
 	colm	61
 	invoke	1
 	unmark
@@ -3477,13 +3485,13 @@ lab L41
 	int	0
 	int	6
 	push1
-	line	142
+	line	143
 	colm	22
 	toby
-	line	142
+	line	143
 	colm	19
 	invoke	1
-	line	142
+	line	143
 	colm	15
 	invoke	1
 	pop
@@ -3495,38 +3503,38 @@ lab L47
 	mark	L50
 	var	4
 	str	10
-	line	143
+	line	144
 	colm	16
 	bscan
 	pnull
 	mark	L51
 	var	6
 	int	6
-	line	143
+	line	144
 	colm	23
 	invoke	1
 	unmark
 lab L51
 	var	7
 	int	0
-	line	143
+	line	144
 	colm	32
 	invoke	1
 	str	11
-	line	143
+	line	144
 	colm	38
 	cat
-	line	143
+	line	144
 	colm	16
 	escan
-	line	143
+	line	144
 	colm	9
 	invoke	1
 	unmark
 lab L50
 	mark	L52
 	str	12
-	line	144
+	line	145
 	colm	12
 	bscan
 lab L53
@@ -3536,7 +3544,7 @@ lab L53
 	mark	L56
 	var	8
 	cset	13
-	line	144
+	line	145
 	colm	35
 	invoke	1
 	esusp
@@ -3544,11 +3552,11 @@ lab L53
 lab L56
 	int	7
 lab L57
-	line	144
+	line	145
 	colm	30
 	invoke	1
 	str	2
-	line	144
+	line	145
 	colm	26
 	invoke	2
 	unmark
@@ -3557,7 +3565,7 @@ lab L57
 	mark	L58
 	var	7
 	int	0
-	line	144
+	line	145
 	colm	66
 	invoke	1
 	unmark
@@ -3572,14 +3580,14 @@ lab L54
 	unmark
 	goto	L53
 lab L55
-	line	144
+	line	145
 	colm	12
 	escan
 	unmark
 lab L52
 	mark	L59
 	var	4
-	line	145
+	line	146
 	colm	9
 	invoke	0
 	unmark
@@ -3588,7 +3596,7 @@ lab L59
 	pnull
 	var	0
 	int	5
-	line	146
+	line	147
 	colm	6
 	asgn
 	unmark
@@ -3597,14 +3605,14 @@ lab L60
 	pnull
 	var	0
 	int	14
-	line	147
+	line	148
 	colm	7
 	asgn
 	pop
 	pnull
 	var	0
 	int	5
-	line	147
+	line	148
 	colm	17
 	numeq
 	unmark
@@ -3612,7 +3620,7 @@ lab L61
 	mark	L62
 	var	4
 	var	0
-	line	147
+	line	148
 	colm	27
 	invoke	1
 	unmark
@@ -3621,14 +3629,14 @@ lab L62
 	pnull
 	var	0
 	int	15
-	line	148
+	line	149
 	colm	7
 	rasgn
 	pop
 	pnull
 	var	0
 	int	5
-	line	148
+	line	149
 	colm	17
 	numeq
 	unmark
@@ -3636,13 +3644,13 @@ lab L63
 	mark	L64
 	var	4
 	var	0
-	line	148
+	line	149
 	colm	27
 	invoke	1
 	unmark
 lab L64
 	pnull
-	line	149
+	line	150
 	colm	1
 	pfail
 	end
@@ -3654,7 +3662,7 @@ proc gen
 	con	2,002000,2,10
 	con	3,002000,1,0
 	declend
-	line	151
+	line	152
 	colm	11
 	mark	L1
 	pnull
@@ -3662,10 +3670,10 @@ proc gen
 	pnull
 	var	0
 	int	0
-	line	153
+	line	154
 	colm	11
 	plus
-	line	153
+	line	154
 	colm	6
 	asgn
 	unmark
@@ -3680,13 +3688,13 @@ lab L5
 	pnull
 	var	1
 	int	1
-	line	154
+	line	155
 	colm	19
 	numgt
 	pop
 	var	1
 lab L6
-	line	154
+	line	155
 	colm	4
 	psusp
 	pop
@@ -3700,7 +3708,7 @@ lab L2
 	pnull
 	var	1
 	int	1
-	line	155
+	line	156
 	colm	9
 	numeq
 	unmark
@@ -3709,25 +3717,25 @@ lab L2
 	pnull
 	var	1
 	int	2
-	line	155
+	line	156
 	colm	28
 	mult
 	pnull
 	pnull
 	var	1
 	int	2
-	line	155
+	line	156
 	colm	38
 	mult
 	int	0
-	line	155
+	line	156
 	colm	43
 	plus
 	push1
-	line	155
+	line	156
 	colm	33
 	toby
-	line	155
+	line	156
 	colm	18
 	psusp
 	pop
@@ -3740,7 +3748,7 @@ lab L7
 	pnull
 	var	1
 	int	3
-	line	156
+	line	157
 	colm	6
 	numlt
 	unmark
@@ -3750,10 +3758,10 @@ lab L10
 	pnull
 	var	0
 	int	3
-	line	157
+	line	158
 	colm	13
 	numlt
-	line	157
+	line	158
 	colm	4
 	pret
 lab L12
@@ -3761,7 +3769,7 @@ lab L12
 	unmark
 lab L11
 	pnull
-	line	158
+	line	159
 	colm	1
 	pfail
 	end
@@ -3784,7 +3792,7 @@ proc cases
 	con	13,002000,1,6
 	con	14,002000,1,2
 	declend
-	line	160
+	line	161
 	colm	11
 	mark	L1
 	mark0
@@ -3806,7 +3814,7 @@ lab L6
 	goto	L9
 lab L8
 	mark	L10
-	line	162
+	line	163
 	colm	31
 	keywd	null
 	esusp
@@ -3829,7 +3837,7 @@ lab L11
 lab L9
 lab L7
 lab L5
-	line	162
+	line	163
 	colm	12
 	asgn
 	pop
@@ -3842,7 +3850,7 @@ lab L5
 	mark	L19
 	ccase
 	int	0
-	line	164
+	line	165
 	colm	11
 	eqv
 	unmark
@@ -3853,7 +3861,7 @@ lab L19
 	mark	L20
 	ccase
 	real	1
-	line	165
+	line	166
 	colm	13
 	eqv
 	unmark
@@ -3864,7 +3872,7 @@ lab L20
 	mark	L21
 	ccase
 	str	2
-	line	166
+	line	167
 	colm	13
 	eqv
 	unmark
@@ -3875,10 +3883,10 @@ lab L20
 	pnull
 	var	0
 	str	8
-	line	166
+	line	167
 	colm	24
 	cat
-	line	166
+	line	167
 	colm	19
 	asgn
 	unmark
@@ -3895,7 +3903,7 @@ lab L21
 lab L24
 	int	4
 lab L25
-	line	167
+	line	168
 	colm	15
 	eqv
 	unmark
@@ -3904,7 +3912,7 @@ lab L25
 	pnull
 	var	0
 	int	3
-	line	167
+	line	168
 	colm	22
 	numeq
 	unmark
@@ -3914,7 +3922,7 @@ lab L26
 	pnull
 	var	0
 	int	10
-	line	167
+	line	168
 	colm	46
 	numlt
 lab L27
@@ -3928,7 +3936,7 @@ lab L18
 lab L16
 	str	12
 lab L17
-	line	163
+	line	164
 	colm	12
 	invoke	1
 	unmark
@@ -3947,7 +3955,7 @@ lab L1
 	mark	L30
 	ccase
 	int	5
-	line	170
+	line	171
 	colm	27
 	eqv
 	unmark
@@ -3957,10 +3965,10 @@ lab L1
 lab L30
 	efail
 lab L29
-	line	170
+	line	171
 	colm	12
 	plus
-	line	170
+	line	171
 	colm	9
 	invoke	1
 	unmark
@@ -3977,10 +3985,10 @@ lab L28
 	pnull
 	int	5
 	int	4
-	line	171
+	line	172
 	colm	29
 	numlt
-	line	171
+	line	172
 	colm	32
 	eqv
 	unmark
@@ -3991,7 +3999,7 @@ lab L33
 	mark	L34
 	ccase
 	int	5
-	line	171
+	line	172
 	colm	38
 	eqv
 	unmark
@@ -4002,7 +4010,7 @@ lab L33
 	mark	L36
 	ccase
 	int	14
-	line	171
+	line	172
 	colm	53
 	eqv
 	unmark
@@ -4017,16 +4025,16 @@ lab L35
 lab L34
 	efail
 lab L32
-	line	171
+	line	172
 	colm	12
 	plus
-	line	171
+	line	172
 	colm	9
 	invoke	1
 	unmark
 lab L31
 	pnull
-	line	172
+	line	173
 	colm	1
 	pfail
 	end
@@ -4043,13 +4051,13 @@ proc loops
 	con	5,002000,1,3
 	con	6,010000,1,040
 	declend
-	line	174
+	line	175
 	colm	11
 	mark	L1
 	pnull
 	var	0
 	int	0
-	line	176
+	line	177
 	colm	6
 	asgn
 	unmark
@@ -4065,10 +4073,10 @@ lab L3
 	pnull
 	var	0
 	int	1
-	line	177
+	line	178
 	colm	25
 	plus
-	line	177
+	line	178
 	colm	20
 	asgn
 	unmark
@@ -4077,7 +4085,7 @@ lab L6
 	pnull
 	var	0
 	int	2
-	line	177
+	line	178
 	colm	35
 	numgt
 	unmark
@@ -4085,7 +4093,7 @@ lab L6
 	pnull
 	var	0
 	int	3
-	line	177
+	line	178
 	colm	52
 	mult
 	goto	L5
@@ -4093,7 +4101,7 @@ lab L4
 	unmark
 	goto	L3
 lab L5
-	line	177
+	line	178
 	colm	6
 	asgn
 	unmark
@@ -4101,7 +4109,7 @@ lab L2
 	mark	L7
 	var	2
 	var	1
-	line	178
+	line	179
 	colm	9
 	invoke	1
 	unmark
@@ -4116,7 +4124,7 @@ lab L9
 	pnull
 	var	0
 	int	0
-	line	179
+	line	180
 	colm	22
 	numgt
 	unmark
@@ -4126,7 +4134,7 @@ lab L9
 	var	0
 	dup
 	int	1
-	line	179
+	line	180
 	colm	33
 	minus
 	asgn
@@ -4136,7 +4144,7 @@ lab L12
 	pnull
 	var	0
 	int	3
-	line	179
+	line	180
 	colm	45
 	numeq
 	unmark
@@ -4147,10 +4155,10 @@ lab L10
 	unmark
 	goto	L9
 lab L11
-	line	179
+	line	180
 	colm	11
 	plus
-	line	179
+	line	180
 	colm	6
 	asgn
 	unmark
@@ -4158,7 +4166,7 @@ lab L8
 	mark	L13
 	var	2
 	var	1
-	line	180
+	line	181
 	colm	9
 	invoke	1
 	unmark
@@ -4171,7 +4179,7 @@ lab L17
 	pnull
 	var	0
 	int	0
-	line	181
+	line	182
 	colm	19
 	numgt
 	unmark
@@ -4180,7 +4188,7 @@ lab L17
 	var	0
 	dup
 	int	1
-	line	181
+	line	182
 	colm	28
 	minus
 	asgn
@@ -4193,7 +4201,7 @@ lab L19
 lab L15
 	str	4
 lab L16
-	line	181
+	line	182
 	colm	9
 	invoke	1
 	unmark
@@ -4202,7 +4210,7 @@ lab L14
 	pnull
 	var	0
 	int	5
-	line	182
+	line	183
 	colm	6
 	asgn
 	unmark
@@ -4213,7 +4221,7 @@ lab L22
 	pnull
 	var	0
 	int	0
-	line	183
+	line	184
 	colm	12
 	numeq
 	unmark
@@ -4226,10 +4234,10 @@ lab L23
 	pnull
 	var	0
 	int	1
-	line	183
+	line	184
 	colm	28
 	minus
-	line	183
+	line	184
 	colm	23
 	asgn
 	unmark
@@ -4239,7 +4247,7 @@ lab L26
 	pnull
 	var	0
 	int	1
-	line	183
+	line	184
 	colm	38
 	numeq
 	unmark
@@ -4250,7 +4258,7 @@ lab L27
 	var	3
 	var	0
 	str	6
-	line	183
+	line	184
 	colm	59
 	invoke	2
 lab L24
@@ -4261,13 +4269,13 @@ lab L25
 lab L21
 	mark	L28
 	var	2
-	line	184
+	line	185
 	colm	9
 	invoke	0
 	unmark
 lab L28
 	pnull
-	line	185
+	line	186
 	colm	1
 	pfail
 	end
@@ -4280,7 +4288,7 @@ proc counter
 	con	3,002000,1,2
 	con	4,010000,1,072
 	declend
-	line	187
+	line	188
 	colm	11
 	init	L1
 	mark	L1
@@ -4288,7 +4296,7 @@ proc counter
 	pnull
 	var	0
 	int	0
-	line	189
+	line	190
 	colm	16
 	asgn
 	unmark
@@ -4299,7 +4307,7 @@ lab L2
 	pnull
 	var	0
 	int	1
-	line	189
+	line	190
 	colm	32
 	numgt
 	unmark
@@ -4308,7 +4316,7 @@ lab L2
 lab L3
 	int	2
 lab L4
-	line	189
+	line	190
 	colm	24
 	asgn
 	unmark
@@ -4319,10 +4327,10 @@ lab L1
 	pnull
 	var	0
 	int	3
-	line	190
+	line	191
 	colm	11
 	mult
-	line	190
+	line	191
 	colm	6
 	asgn
 	unmark
@@ -4332,7 +4340,7 @@ lab L5
 	var	1
 	dup
 	var	0
-	line	191
+	line	192
 	colm	6
 	minus
 	asgn
@@ -4344,14 +4352,14 @@ lab L6
 	pnull
 	var	0
 	str	4
-	line	192
+	line	193
 	colm	13
 	cat
 	var	1
-	line	192
+	line	193
 	colm	20
 	cat
-	line	192
+	line	193
 	colm	4
 	pret
 lab L8
@@ -4359,7 +4367,7 @@ lab L8
 	unmark
 lab L7
 	pnull
-	line	193
+	line	194
 	colm	1
 	pfail
 	end
@@ -4378,13 +4386,13 @@ proc coexpr
 	con	7,002000,1,0
 	con	8,010000,6,146,141,151,154,145,144
 	declend
-	line	195
+	line	196
 	colm	11
 	mark	L1
 	pnull
 	var	1
 	int	0
-	line	197
+	line	198
 	colm	6
 	asgn
 	unmark
@@ -4402,10 +4410,10 @@ lab L3
 	pnull
 	var	1
 	int	1
-	line	198
+	line	199
 	colm	25
 	plus
-	line	198
+	line	199
 	colm	20
 	asgn
 	unmark
@@ -4414,7 +4422,7 @@ lab L6
 	pnull
 	var	1
 	int	2
-	line	198
+	line	199
 	colm	35
 	numgt
 	unmark
@@ -4423,11 +4431,11 @@ lab L6
 lab L7
 	pnull
 	var	1
-	line	198
+	line	199
 	colm	51
 	neg
 lab L8
-	line	198
+	line	199
 	colm	9
 	coret
 	efail
@@ -4436,7 +4444,7 @@ lab L4
 	goto	L4
 lab L5
 	create	L3
-	line	198
+	line	199
 	colm	6
 	asgn
 	unmark
@@ -4446,7 +4454,7 @@ lab L2
 	mark	L10
 	pnull
 	var	0
-	line	199
+	line	200
 	colm	10
 	coact
 	esusp
@@ -4458,7 +4466,7 @@ lab L11
 	mark	L12
 	pnull
 	var	0
-	line	199
+	line	200
 	colm	26
 	coact
 	esusp
@@ -4466,7 +4474,7 @@ lab L11
 lab L12
 	str	3
 lab L13
-	line	199
+	line	200
 	colm	9
 	invoke	3
 	unmark
@@ -4479,7 +4487,7 @@ lab L15
 	pop
 	mark	L16
 	int	4
-	line	200
+	line	201
 	colm	20
 	limit
 lab L18
@@ -4493,7 +4501,7 @@ lab L18
 	chfail	L18
 	esusp
 	lsusp
-	line	200
+	line	201
 	colm	9
 	coret
 	efail
@@ -4502,7 +4510,7 @@ lab L16
 	goto	L16
 lab L17
 	create	L15
-	line	200
+	line	201
 	colm	6
 	asgn
 	unmark
@@ -4513,7 +4521,7 @@ lab L14
 	int	1
 	int	4
 	push1
-	line	201
+	line	202
 	colm	12
 	toby
 	pop
@@ -4521,11 +4529,11 @@ lab L14
 	var	3
 	pnull
 	var	0
-	line	201
+	line	202
 	colm	27
 	coact
 	str	5
-	line	201
+	line	202
 	colm	26
 	invoke	2
 	unmark
@@ -4539,7 +4547,7 @@ lab L19
 	mark	L23
 	pnull
 	var	0
-	line	201
+	line	202
 	colm	43
 	coact
 	esusp
@@ -4547,7 +4555,7 @@ lab L19
 lab L23
 	str	6
 lab L24
-	line	201
+	line	202
 	colm	42
 	invoke	1
 	unmark
@@ -4562,10 +4570,10 @@ lab L26
 	pnull
 	var	1
 	int	7
-	line	202
+	line	203
 	colm	18
 	numlt
-	line	202
+	line	203
 	colm	9
 	coret
 	efail
@@ -4574,7 +4582,7 @@ lab L27
 	goto	L27
 lab L28
 	create	L26
-	line	202
+	line	203
 	colm	6
 	asgn
 	unmark
@@ -4584,7 +4592,7 @@ lab L25
 	mark	L30
 	pnull
 	var	0
-	line	202
+	line	203
 	colm	29
 	coact
 	esusp
@@ -4594,10 +4602,10 @@ lab L30
 lab L31
 	pnull
 	var	0
-	line	202
+	line	203
 	colm	44
 	size
-	line	202
+	line	203
 	colm	28
 	invoke	2
 	unmark
@@ -4613,10 +4621,10 @@ lab L33
 	int	1
 	int	4
 	push1
-	line	203
+	line	204
 	colm	18
 	toby
-	line	203
+	line	204
 	colm	9
 	coret
 	efail
@@ -4625,7 +4633,7 @@ lab L34
 	goto	L34
 lab L35
 	create	L33
-	line	203
+	line	204
 	colm	6
 	asgn
 	unmark
@@ -4637,15 +4645,15 @@ lab L37
 	pnull
 	pnull
 	var	0
-	line	203
+	line	204
 	colm	37
 	coact
 	int	1
-	line	203
+	line	204
 	colm	40
 	plus
 	str	5
-	line	203
+	line	204
 	colm	36
 	invoke	2
 lab L38
@@ -4656,13 +4664,684 @@ lab L39
 lab L36
 	mark	L40
 	var	2
-	line	203
+	line	204
 	colm	56
 	invoke	0
 	unmark
 lab L40
 	pnull
-	line	204
+	line	205
+	colm	1
+	pfail
+	end
+proc keys
+	local	0,000020,t
+	local	1,000020,l
+	local	2,000020,n
+	local	3,000020,r
+	local	4,000020,s
+	local	5,000020,q
+	local	6,000020,x
+	local	7,000000,table
+	local	8,000000,point
+	local	9,000000,write
+	local	10,000000,image
+	con	0,010000,7,144,145,146,141,165,154,164
+	con	1,010000,1,160
+	con	2,010000,1,161
+	con	3,010000,1,172
+	con	4,010000,2,160,161
+	con	5,002000,1,1
+	con	6,002000,1,2
+	con	7,002000,1,3
+	con	8,002000,1,4
+	con	9,002000,1,5
+	con	10,002000,1,6
+	con	11,010000,1,141
+	con	12,010000,1,142
+	con	13,010000,1,143
+	con	14,010000,1,144
+	con	15,010000,1,145
+	con	16,010000,1,146
+	con	17,010000,1,040
+	con	18,010000,1,153
+	con	19,010000,1,147
+	con	20,010000,1,152
+	con	21,002000,1,7
+	con	22,010000,1,150
+	con	23,002000,1,9
+	con	24,010000,1,151
+	con	25,010000,3,141,142,143
+	declend
+	line	208
+	colm	11
+	mark	L1
+	pnull
+	var	0
+	var	7
+	str	0
+	line	210
+	colm	14
+	invoke	1
+	line	210
+	colm	6
+	asgn
+	unmark
+lab L1
+	mark	L2
+	pnull
+	var	1
+	pnull
+	str	1
+	str	2
+	str	3
+	line	210
+	colm	32
+	llist	3
+	line	210
+	colm	29
+	asgn
+	unmark
+lab L2
+	mark	L3
+	pnull
+	var	3
+	var	8
+	str	2
+	str	1
+	line	210
+	colm	59
+	invoke	2
+	line	210
+	colm	51
+	asgn
+	unmark
+lab L3
+	mark	L4
+	pnull
+	var	4
+	str	4
+	line	210
+	colm	73
+	asgn
+	unmark
+lab L4
+	mark	L5
+	pnull
+	pnull
+	var	0
+	str	1
+	line	211
+	colm	5
+	subsc
+	var	8
+	int	5
+	int	6
+	line	211
+	colm	19
+	invoke	2
+	line	211
+	colm	11
+	asgn
+	unmark
+lab L5
+	mark	L6
+	pnull
+	pnull
+	var	0
+	str	2
+	line	211
+	colm	28
+	subsc
+	var	8
+	int	7
+	int	8
+	line	211
+	colm	42
+	invoke	2
+	line	211
+	colm	34
+	asgn
+	unmark
+lab L6
+	mark	L7
+	pnull
+	pnull
+	var	0
+	str	3
+	line	211
+	colm	51
+	subsc
+	var	8
+	int	9
+	int	10
+	line	211
+	colm	65
+	invoke	2
+	line	211
+	colm	57
+	asgn
+	unmark
+lab L7
+	mark	L8
+	mark0
+	var	9
+	str	11
+	pnull
+	pnull
+	var	0
+	pnull
+	var	1
+	line	212
+	colm	23
+	bang
+	line	212
+	colm	22
+	subsc
+	line	212
+	colm	26
+	field	y
+	line	212
+	colm	15
+	invoke	2
+	pop
+lab L9
+	efail
+lab L10
+	unmark
+lab L8
+	mark	L11
+	mark0
+	var	9
+	str	12
+	pnull
+	pnull
+	pnull
+	var	0
+	pnull
+	var	1
+	line	213
+	colm	24
+	bang
+	line	213
+	colm	23
+	subsc
+	line	213
+	colm	28
+	field	x
+	int	5
+	line	213
+	colm	31
+	plus
+	line	213
+	colm	15
+	invoke	2
+	pop
+lab L12
+	efail
+lab L13
+	unmark
+lab L11
+	mark	L14
+	mark0
+	var	9
+	str	13
+	pnull
+	pnull
+	var	0
+	pnull
+	var	3
+	line	214
+	colm	23
+	bang
+	line	214
+	colm	22
+	subsc
+	line	214
+	colm	26
+	field	x
+	pnull
+	pnull
+	var	0
+	pnull
+	var	4
+	line	214
+	colm	32
+	bang
+	line	214
+	colm	31
+	subsc
+	line	214
+	colm	35
+	field	y
+	pnull
+	pnull
+	var	0
+	pnull
+	pnull
+	str	1
+	line	214
+	colm	42
+	llist	1
+	line	214
+	colm	41
+	random
+	line	214
+	colm	40
+	subsc
+	line	214
+	colm	48
+	field	y
+	line	214
+	colm	15
+	invoke	4
+	pop
+lab L15
+	efail
+lab L16
+	unmark
+lab L14
+	mark	L17
+	var	9
+	str	14
+	pnull
+	pnull
+	var	0
+	pnull
+	var	1
+	int	6
+	line	215
+	colm	18
+	subsc
+	line	215
+	colm	16
+	subsc
+	line	215
+	colm	22
+	field	x
+	pnull
+	pnull
+	var	0
+	pnull
+	var	3
+	line	215
+	colm	29
+	field	x
+	line	215
+	colm	27
+	subsc
+	line	215
+	colm	32
+	field	y
+	pnull
+	pnull
+	var	0
+	pnull
+	var	4
+	int	5
+	line	215
+	colm	39
+	subsc
+	line	215
+	colm	37
+	subsc
+	line	215
+	colm	43
+	field	x
+	pnull
+	pnull
+	var	0
+	pnull
+	var	4
+	int	6
+	int	7
+	line	215
+	colm	52
+	sect
+	line	215
+	colm	48
+	subsc
+	line	215
+	colm	56
+	field	y
+	pnull
+	pnull
+	var	0
+	pnull
+	pnull
+	var	1
+	int	5
+	line	215
+	colm	64
+	subsc
+	line	215
+	colm	62
+	nonnull
+	line	215
+	colm	61
+	subsc
+	line	215
+	colm	68
+	field	x
+	line	215
+	colm	9
+	invoke	6
+	unmark
+lab L17
+	mark	L18
+	var	9
+	str	15
+	pnull
+	pnull
+	var	0
+	pnull
+	pnull
+	var	1
+	int	5
+	line	216
+	colm	18
+	subsc
+	str	2
+	line	216
+	colm	22
+	asgn
+	line	216
+	colm	16
+	subsc
+	line	216
+	colm	29
+	field	x
+	pnull
+	pnull
+	var	0
+	pnull
+	var	6
+	str	1
+	line	216
+	colm	38
+	asgn
+	line	216
+	colm	34
+	subsc
+	line	216
+	colm	46
+	field	y
+	pnull
+	pnull
+	var	0
+	pnull
+	pnull
+	var	1
+	int	5
+	line	216
+	colm	53
+	subsc
+	pnull
+	var	1
+	int	6
+	line	216
+	colm	62
+	subsc
+	line	216
+	colm	57
+	swap
+	line	216
+	colm	51
+	subsc
+	line	216
+	colm	66
+	field	x
+	line	216
+	colm	9
+	invoke	4
+	unmark
+lab L18
+	mark	L19
+	mark0
+	var	9
+	str	16
+	pnull
+	pnull
+	var	0
+	pnull
+	var	1
+	line	217
+	colm	24
+	bang
+	line	217
+	colm	23
+	subsc
+	line	217
+	colm	21
+	size
+	str	17
+	pnull
+	pnull
+	var	0
+	mark	L22
+	str	1
+	esusp
+	goto	L23
+lab L22
+	pnull
+	var	1
+	int	6
+	line	217
+	colm	44
+	subsc
+lab L23
+	line	217
+	colm	36
+	subsc
+	line	217
+	colm	34
+	size
+	line	217
+	colm	15
+	invoke	4
+	pop
+lab L20
+	efail
+lab L21
+	unmark
+lab L19
+	mark	L24
+	pnull
+	var	5
+	var	7
+	line	218
+	colm	14
+	invoke	0
+	line	218
+	colm	6
+	asgn
+	unmark
+lab L24
+	mark	L25
+	pnull
+	pnull
+	var	5
+	str	18
+	line	218
+	colm	19
+	subsc
+	str	1
+	line	218
+	colm	25
+	asgn
+	unmark
+lab L25
+	mark	L26
+	var	9
+	str	19
+	pnull
+	pnull
+	var	0
+	pnull
+	var	5
+	str	18
+	line	218
+	colm	47
+	subsc
+	line	218
+	colm	45
+	subsc
+	line	218
+	colm	53
+	field	y
+	str	17
+	pnull
+	pnull
+	var	0
+	pnull
+	var	5
+	line	218
+	colm	64
+	bang
+	line	218
+	colm	63
+	subsc
+	line	218
+	colm	67
+	field	y
+	str	17
+	var	10
+	pnull
+	var	0
+	pnull
+	var	5
+	str	20
+	line	218
+	colm	85
+	subsc
+	line	218
+	colm	83
+	subsc
+	line	218
+	colm	81
+	invoke	1
+	line	218
+	colm	38
+	invoke	6
+	unmark
+lab L26
+	mark	L27
+	mark0
+	pnull
+	pnull
+	pnull
+	var	0
+	pnull
+	var	1
+	line	219
+	colm	12
+	bang
+	line	219
+	colm	11
+	subsc
+	line	219
+	colm	15
+	field	y
+	int	21
+	line	219
+	colm	18
+	asgn
+	pop
+lab L28
+	efail
+lab L29
+	unmark
+lab L27
+	mark	L30
+	mark0
+	var	9
+	str	22
+	pnull
+	pnull
+	var	0
+	pnull
+	var	1
+	line	220
+	colm	23
+	bang
+	line	220
+	colm	22
+	subsc
+	line	220
+	colm	26
+	field	y
+	line	220
+	colm	15
+	invoke	2
+	pop
+lab L31
+	efail
+lab L32
+	unmark
+lab L30
+	mark	L33
+	pnull
+	var	2
+	pnull
+	int	6
+	int	23
+	int	5
+	line	221
+	colm	9
+	llist	3
+	line	221
+	colm	6
+	asgn
+	unmark
+lab L33
+	mark	L34
+	mark0
+	var	9
+	str	24
+	pnull
+	var	1
+	pnull
+	var	2
+	line	222
+	colm	23
+	bang
+	line	222
+	colm	22
+	subsc
+	line	222
+	colm	15
+	invoke	2
+	pop
+lab L35
+	efail
+lab L36
+	unmark
+lab L34
+	mark	L37
+	mark0
+	var	9
+	str	20
+	pnull
+	str	25
+	pnull
+	var	2
+	line	223
+	colm	27
+	bang
+	line	223
+	colm	26
+	subsc
+	line	223
+	colm	15
+	invoke	2
+	pop
+lab L38
+	efail
+lab L39
+	unmark
+lab L37
+	pnull
+	line	224
 	colm	1
 	pfail
 	end
@@ -4690,19 +5369,19 @@ proc errors
 	con	16,002000,2,70
 	con	17,010000,4,061,145,063,060
 	declend
-	line	206
+	line	226
 	colm	11
 	mark	L1
 	pnull
-	line	208
+	line	228
 	colm	4
 	keywd	error
 	pnull
 	int	0
-	line	208
+	line	228
 	colm	14
 	neg
-	line	208
+	line	228
 	colm	11
 	asgn
 	unmark
@@ -4711,7 +5390,7 @@ lab L1
 	pnull
 	var	0
 	str	1
-	line	209
+	line	229
 	colm	6
 	asgn
 	unmark
@@ -4721,10 +5400,10 @@ lab L2
 	var	1
 	pnull
 	int	0
-	line	209
+	line	229
 	colm	19
 	llist	1
-	line	209
+	line	229
 	colm	16
 	asgn
 	unmark
@@ -4735,7 +5414,7 @@ lab L3
 	pnull
 	var	0
 	int	0
-	line	210
+	line	230
 	colm	13
 	plus
 	esusp
@@ -4743,18 +5422,18 @@ lab L3
 lab L5
 	str	2
 lab L6
-	line	210
+	line	230
 	colm	30
 	keywd	errornumber
 	str	3
 	var	3
-	line	210
+	line	230
 	colm	55
 	keywd	errorvalue
-	line	210
+	line	230
 	colm	54
 	invoke	1
-	line	210
+	line	230
 	colm	9
 	invoke	4
 	unmark
@@ -4765,7 +5444,7 @@ lab L4
 	pnull
 	int	0
 	var	0
-	line	211
+	line	231
 	colm	13
 	minus
 	esusp
@@ -4773,18 +5452,18 @@ lab L4
 lab L8
 	str	2
 lab L9
-	line	211
+	line	231
 	colm	30
 	keywd	errornumber
 	str	3
 	var	3
-	line	211
+	line	231
 	colm	55
 	keywd	errorvalue
-	line	211
+	line	231
 	colm	54
 	invoke	1
-	line	211
+	line	231
 	colm	9
 	invoke	4
 	unmark
@@ -4795,7 +5474,7 @@ lab L7
 	pnull
 	int	0
 	int	4
-	line	212
+	line	232
 	colm	13
 	div
 	esusp
@@ -4803,10 +5482,10 @@ lab L7
 lab L11
 	str	2
 lab L12
-	line	212
+	line	232
 	colm	30
 	keywd	errornumber
-	line	212
+	line	232
 	colm	9
 	invoke	2
 	unmark
@@ -4816,7 +5495,7 @@ lab L10
 	mark	L14
 	pnull
 	var	1
-	line	213
+	line	233
 	colm	12
 	field	x
 	esusp
@@ -4824,10 +5503,10 @@ lab L10
 lab L14
 	str	2
 lab L15
-	line	213
+	line	233
 	colm	28
 	keywd	errornumber
-	line	213
+	line	233
 	colm	9
 	invoke	2
 	unmark
@@ -4838,7 +5517,7 @@ lab L13
 	pnull
 	var	1
 	str	5
-	line	214
+	line	234
 	colm	12
 	subsc
 	esusp
@@ -4846,10 +5525,10 @@ lab L13
 lab L17
 	str	2
 lab L18
-	line	214
+	line	234
 	colm	31
 	keywd	errornumber
-	line	214
+	line	234
 	colm	9
 	invoke	2
 	unmark
@@ -4862,10 +5541,10 @@ lab L16
 	pnull
 	var	0
 	int	6
-	line	215
+	line	235
 	colm	18
 	mult
-	line	215
+	line	235
 	colm	13
 	asgn
 	esusp
@@ -4873,11 +5552,11 @@ lab L16
 lab L20
 	str	2
 lab L21
-	line	215
+	line	235
 	colm	35
 	keywd	errornumber
 	var	0
-	line	215
+	line	235
 	colm	9
 	invoke	3
 	unmark
@@ -4887,23 +5566,23 @@ lab L19
 	pnull
 	var	0
 	int	0
-	line	216
+	line	236
 	colm	9
 	numlt
 	unmark
 	var	2
 	str	7
-	line	216
+	line	236
 	colm	23
 	invoke	1
 	goto	L24
 lab L23
 	var	2
 	str	2
-	line	216
+	line	236
 	colm	54
 	keywd	errornumber
-	line	216
+	line	236
 	colm	43
 	invoke	2
 lab L24
@@ -4914,7 +5593,7 @@ lab L22
 	var	0
 	dup
 	int	0
-	line	217
+	line	237
 	colm	6
 	plus
 	asgn
@@ -4924,7 +5603,7 @@ lab L25
 	var	2
 	str	8
 	var	0
-	line	217
+	line	237
 	colm	18
 	invoke	2
 	unmark
@@ -4935,7 +5614,7 @@ lab L26
 	pnull
 	int	0
 	int	6
-	line	218
+	line	238
 	colm	13
 	asgn
 	esusp
@@ -4943,10 +5622,10 @@ lab L26
 lab L28
 	str	2
 lab L29
-	line	218
+	line	238
 	colm	31
 	keywd	errornumber
-	line	218
+	line	238
 	colm	9
 	invoke	2
 	unmark
@@ -4958,7 +5637,7 @@ lab L27
 	str	9
 	int	10
 	str	11
-	line	219
+	line	239
 	colm	18
 	sect
 	esusp
@@ -4966,32 +5645,32 @@ lab L27
 lab L31
 	str	2
 lab L32
-	line	219
+	line	239
 	colm	36
 	keywd	errornumber
-	line	219
+	line	239
 	colm	9
 	invoke	2
 	unmark
 lab L30
 	mark	L33
 	pnull
-	line	220
+	line	240
 	colm	4
 	keywd	error
 	int	4
-	line	220
+	line	240
 	colm	11
 	asgn
 	unmark
 lab L33
 	mark	L34
 	pnull
-	line	221
+	line	241
 	colm	4
 	keywd	random
 	int	12
-	line	221
+	line	241
 	colm	12
 	asgn
 	unmark
@@ -5002,7 +5681,7 @@ lab L34
 	int	0
 	int	13
 	push1
-	line	221
+	line	241
 	colm	26
 	toby
 	pop
@@ -5012,19 +5691,19 @@ lab L34
 	pnull
 	int	6
 	int	14
-	line	221
+	line	241
 	colm	44
 	power
-	line	221
+	line	241
 	colm	40
 	random
 	str	3
 	pnull
 	int	15
-	line	221
+	line	241
 	colm	57
 	random
-	line	221
+	line	241
 	colm	39
 	invoke	3
 	unmark
@@ -5040,22 +5719,22 @@ lab L35
 	pnull
 	int	6
 	int	16
-	line	222
+	line	242
 	colm	16
 	power
-	line	222
+	line	242
 	colm	12
 	neg
-	line	222
+	line	242
 	colm	10
 	random
 	str	3
 	pnull
 	str	17
-	line	222
+	line	242
 	colm	29
 	random
-	line	222
+	line	242
 	colm	9
 	invoke	3
 	unmark
@@ -5066,10 +5745,10 @@ lab L38
 	pnull
 	int	0
 	int	6
-	line	223
+	line	243
 	colm	9
 	llist	2
-	line	223
+	line	243
 	colm	6
 	asgn
 	unmark
@@ -5081,20 +5760,20 @@ lab L39
 	pnull
 	var	1
 	int	6
-	line	224
+	line	244
 	colm	10
 	subsc
 	var	1
-	line	224
+	line	244
 	colm	14
 	plus
-	line	224
+	line	244
 	colm	6
 	asgn
 	unmark
 lab L40
 	pnull
-	line	225
+	line	245
 	colm	1
 	pfail
 	end
