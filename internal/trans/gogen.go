@@ -115,7 +115,7 @@ var reservedNames = []string{
 	"false", "int", "len", "nil", "range", "true", "string",
 }
 
-var tempName = regexp.MustCompile(`^((t|ok|n|got|sel|alt|jump|more|scan|L|cset)[0-9]+|kw[A-Z]\w*)$`)
+var tempName = regexp.MustCompile(`^((t|ok|n|got|sel|alt|jump|more|scan|g|L|cset)[0-9]+|kw[A-Z]\w*)$`)
 
 // goName returns a Go name for an Icon one that taken doesn't have, and adds it.
 func goName(name string, taken ...map[string]bool) string {
@@ -706,7 +706,19 @@ func (g *goGen) maybe(call string, ref bool, w want, k func(operand)) {
 	g.close("")
 }
 
-// each writes an operation with any number of results.
+// iterate writes a loop over the results of a built-in generator.
+func (g *goGen) iterate(call string, ref bool, w want, k func(operand)) {
+	t := g.name("g")
+	g.open("for %s := %s; %[1]s.Next();", t, call)
+	if w == wantNone {
+		k(operand{})
+	} else {
+		g.result(operand{code: t + ".V()", ref: ref}, w, k)
+	}
+	g.close("")
+}
+
+// each writes a loop over the results of a procedure.
 func (g *goGen) each(seq string, ref bool, w want, k func(operand)) {
 	if w == wantNone {
 		g.open("for range %s", seq)
@@ -1405,11 +1417,7 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 		if g.uses.trace {
 			fmt.Fprintf(b, "defer in.TraceLeave(in.TraceEnter(%s))\n", traced)
 		}
-		if args != "" {
-			fmt.Fprintf(b, "defer func() {\nif in.Unwinding() {\nin.Args(%s)\n}\nin.Leave()\n}()\n", args)
-		} else {
-			b.WriteString("defer in.Leave()\n")
-		}
+		fmt.Fprintf(b, "defer func() {\nif in.Leave() {\nin.Args(%s)\n}\n}()\n", args)
 		b.WriteString("in.Enter()\n")
 	}
 	if len(vars) > 0 {

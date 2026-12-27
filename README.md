@@ -158,7 +158,8 @@ and with `CompileFiles`, those that the source files are in.
 - `internal/gosrc`: what `icongo` and `icon2go` have in common
 - `runner`: runs the programs that `icongo` embeds
 - `compiled`: what the Go code that `icon2go` writes needs. It is a thin layer over
-  `internal/rt/compiled.go`. `internal/rt/goframes.go` makes error messages and
+  `internal/rt/compiled.go`, and the built-in generators, such as `to` and `tab`,
+  are in `internal/rt/iterate.go`. `internal/rt/goframes.go` makes error messages and
   traces for them.
 - `cmd`: the commands
 

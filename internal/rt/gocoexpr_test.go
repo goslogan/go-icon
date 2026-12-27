@@ -11,7 +11,7 @@ func TestAbandoned(t *testing.T) {
 	const n = 5 * minCoroutineLimit
 	status, err := RunGo(&GoProgram{Main: NewGoProc("main", 0, func(in *Interp, _ []Value) (Value, bool) {
 		in.Enter()
-		defer in.Leave()
+		defer in.Leave() // there is no error
 		for range n {
 			c := in.Create(func([]Value) Results {
 				return in.Generator(func(suspend func(Value) bool) (Value, bool) {

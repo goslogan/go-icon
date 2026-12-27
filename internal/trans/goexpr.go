@@ -87,7 +87,7 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 					g.emit("%s = %s", v[0].code, old)
 					return
 				}
-				g.each(fmt.Sprintf("in.AssignUndo(%s, %s)", v[0].code, v[1].value()), true, w, k)
+				g.iterate(fmt.Sprintf("in.AssignUndo(%s, %s)", v[0].code, v[1].value()), true, w, k)
 			})
 		case tokSWAP, tokREVSWAP:
 			g.operands(kids[1:], []want{wantRef, wantRef}, func(v []operand) {
@@ -107,7 +107,7 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 					return
 				}
 				if op == tokREVSWAP {
-					g.each(fmt.Sprintf("in.SwapUndo(%s, %s)", v[0].reference(), v[1].reference()), true, w, k)
+					g.iterate(fmt.Sprintf("in.SwapUndo(%s, %s)", v[0].reference(), v[1].reference()), true, w, k)
 					return
 				}
 				v[0] = g.hold(v[0])
@@ -129,6 +129,22 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 		}
 	case nAugop:
 		k = g.returned(kids[1], w, k)
+		if w == wantNone && isSubscript(kids[1]) && g.simple(kids[2]) {
+			// The value of the element isn't needed after it has been changed.
+			target := kids[1]
+			g.operands([]*node{target.kids[1], target.kids[2]}, []want{wantRef, wantValue}, func(v []operand) {
+				if !v[0].variable {
+					v[0] = g.hold(v[0])
+				}
+				i := g.hold(v[1])
+				g.maybe(fmt.Sprintf("in.Index(%s, %s)", v[0].value(), i.value()), false, wantValue, func(x operand) {
+					g.expr(kids[2], wantValue, func(y operand) {
+						g.binary(kids[0].val, x, y, wantValue, func(x operand) { g.setIndex(v[0], i.value(), x.value(), k) })
+					})
+				})
+			})
+			return
+		}
 		g.operands(kids[1:], []want{wantRef, wantValue}, func(v []operand) {
 			target := g.hold(v[0])
 			target.ref = !target.variable
@@ -184,9 +200,9 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 			g.give(fmt.Sprintf("in.Field(%s, %s)", v[0].value(), field), false, w, k)
 		}, kids[0])
 	case nTo:
-		g.values(func(v []operand) { g.each("in.To("+valueList(v)+")", false, w, k) }, kids...)
+		g.values(func(v []operand) { g.iterate("in.To("+valueList(v)+")", false, w, k) }, kids...)
 	case nToBy:
-		g.values(func(v []operand) { g.each("in.ToBy("+valueList(v)+")", false, w, k) }, kids...)
+		g.values(func(v []operand) { g.iterate("in.ToBy("+valueList(v)+")", false, w, k) }, kids...)
 	case nList:
 		list := argList(kids[0])
 		g.values(func(v []operand) {
@@ -354,6 +370,13 @@ func derefLocals(locals []string, k func(operand)) func(operand) {
 
 // assignment writes target := n.
 func (g *goGen) assignment(target, n *node, w want, k func(operand)) {
+	if w == wantNone && isSubscript(target) && n.kind != nBinop && g.simple(n) {
+		// n can't be an operation, which mustn't be tried if there is no such element.
+		g.operands([]*node{target.kids[1], target.kids[2], n}, []want{wantRef, wantValue, wantValue}, func(v []operand) {
+			g.setIndex(v[0], v[1].value(), v[2].value(), k)
+		})
+		return
+	}
 	g.operands([]*node{target, n}, []want{wantRef, wantValue}, func(v []operand) {
 		t := v[0]
 		if w != wantNone {
@@ -361,6 +384,39 @@ func (g *goGen) assignment(target, n *node, w want, k func(operand)) {
 		}
 		g.store(t, v[1].value(), w, k)
 	})
+}
+
+func isSubscript(n *node) bool { return n.kind == nBinop && n.kids[0].val == tokLBRACK }
+
+// simple reports whether evaluating n has no effect on anything else, always
+// succeeds, and doesn't need a statement.
+func (g *goGen) simple(n *node) bool {
+	switch n.kind {
+	case nInt, nReal, nStr, nCset, nId:
+		return true
+	case nBinop:
+		return !g.uses.errorKw && !g.uses.trace && arithmetic[binaryOps[n.kids[0].val]] != "" && sameLine(n.loc, g.loc) &&
+			g.simple(n.kids[1]) && g.simple(n.kids[2])
+	}
+	return false
+}
+
+// setIndex writes x[i] := value. That is quicker than making a reference to x[i].
+func (g *goGen) setIndex(x operand, i, value string, k func(operand)) {
+	call := fmt.Sprintf("in.SetIndex(%s, %s, %s)", x.reference(), i, value)
+	if x.variable {
+		call = fmt.Sprintf("in.SetIndexVar(&%s, %s, %s)", x.code, i, value)
+	}
+	g.depth++
+	l := g.capture(func() { k(operand{}) })
+	g.depth--
+	if len(l) == 0 {
+		g.emit("%s", call)
+		return
+	}
+	g.open("if %s", call)
+	g.out = append(g.out, l...)
+	g.close("")
 }
 
 // store assigns a value to a variable, which is the result.
@@ -442,7 +498,13 @@ func (g *goGen) unary(ops []string, n *node, w want, k func(operand)) {
 			pw = wantLate // assigning to a string changes what is generated
 		}
 		arg(pw, func(o operand) {
-			g.each("in.Elements("+g.partOf(o, pw)+")", true, w, k)
+			if o.variable && w <= wantValue {
+				g.iterate("in.ValuesVar(&"+o.code+")", false, w, k)
+			} else if w <= wantValue {
+				g.iterate("in.Values("+g.partOf(o, pw)+")", false, w, k)
+			} else {
+				g.iterate("in.Elements("+g.partOf(o, pw)+")", true, w, k)
+			}
 		})
 	case "random":
 		if w < wantLate {
@@ -451,7 +513,7 @@ func (g *goGen) unary(ops []string, n *node, w want, k func(operand)) {
 		}
 		arg(w, func(o operand) { g.maybe("in.Random("+g.partOf(o, w)+")", true, w, k) })
 	case "tabmat":
-		arg(wantValue, func(o operand) { g.each("in.TabMatch("+o.value()+")", false, w, k) })
+		arg(wantValue, func(o operand) { g.iterate("in.TabMatch("+o.value()+")", false, w, k) })
 	case "value":
 		arg(wantValue, func(o operand) { g.result(operand{code: o.value(), compound: true}, w, k) })
 	case "refresh":
@@ -486,6 +548,12 @@ func (g *goGen) keywordExpr(n *node, w want, k func(operand)) {
 	default:
 		g.maybe(fmt.Sprintf("in.Keyword(%q)", name), true, w, k)
 	}
+}
+
+// scanFunctions gives the runtime's name for functions that have a special version
+// for examining &subject, or changing &pos.
+var scanFunctions = map[string]string{
+	"any": "Any", "find": "Find", "many": "Many", "match": "Match", "move": "Move", "tab": "Tab", "upto": "Upto",
 }
 
 func (g *goGen) invocation(n *node, w want, k func(operand)) {
@@ -554,6 +622,15 @@ func (g *goGen) invocation(n *node, w want, k func(operand)) {
 	}
 	if p.Kind != ucode.GlobalProc {
 		g.values(func(v []operand) {
+			if name := scanFunctions[p.Name]; name != "" && p.Kind == ucode.GlobalBuiltin && len(v) == 1 {
+				call := "in." + name + "(" + v[0].value() + ")"
+				if builtinGenerators[p.Name] {
+					g.iterate(call, false, w, k)
+				} else {
+					g.maybe(call, false, w, k)
+				}
+				return
+			}
 			call := "in.Call"
 			if builtinGenerators[p.Name] && p.Kind == ucode.GlobalBuiltin {
 				call = "in.CallAll"
@@ -564,7 +641,7 @@ func (g *goGen) invocation(n *node, w want, k func(operand)) {
 			}
 			call += ")"
 			if strings.HasPrefix(call, "in.CallAll") {
-				g.each(call, false, w, k)
+				g.iterate(call, false, w, k)
 			} else {
 				g.maybe(call, false, w, k)
 			}

@@ -196,17 +196,22 @@ func (in *Interp) compiledError(op ucode.Op, vals []Value, field int) {
 	in.exit(1)
 }
 
-// Unwinding reports whether an error is ending the program.
+// Unwinding reports whether an error is ending the program. The code of a procedure
+// that can suspend, or of a co-expression, uses it like Leave.
 func (in *Interp) Unwinding() bool { return in.unwind != nil }
 
 // Args reports the arguments of a procedure that an error is ending.
 func (in *Interp) Args(args ...Value) {
 	u := in.unwind
+	if u.done {
+		return
+	}
 	u.args = append(u.args, in.showList(args))
-	u.reported = true
+	u.reported = true // left takes notice of this if it is called next
 }
 
-// left is called at the end of each procedure during unwinding.
+// left ends a procedure that can suspend, or a co-expression, which don't call Args
+// if they have no arguments.
 func (u *unwinding) left() {
 	if !u.reported && !u.done {
 		u.args = append(u.args, "") // it has no arguments

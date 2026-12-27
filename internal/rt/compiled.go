@@ -149,12 +149,11 @@ func (in *Interp) Enter() {
 	}
 }
 
-// Leave ends a procedure.
-func (in *Interp) Leave() {
+// Leave ends a procedure. It reports whether that is because of an error, in which
+// case Args must be called.
+func (in *Interp) Leave() bool {
 	in.level--
-	if in.unwind != nil {
-		in.unwind.left()
-	}
+	return in.unwind != nil
 }
 
 // Generator returns the results of a procedure that can suspend. body is given a
@@ -178,7 +177,9 @@ func (in *Interp) generatorBody(body func(func(Value) bool) (Value, bool), yield
 	outer := in.frame
 	defer func() {
 		in.frame = outer
-		in.Leave()
+		if in.Leave() {
+			in.unwind.left()
+		}
 	}()
 	in.Enter()
 	return body(func(v Value) bool {
@@ -265,18 +266,6 @@ func (in *Interp) Check(v Value) (Value, bool) {
 	return v, true
 }
 
-func (in *Interp) all(op ucode.Op, a, b, c Value) Results {
-	return func(yield func(Value) bool) {
-		v, sig := in.operate(op, a, b, c)
-		if sig == sigSuspend {
-			v, sig = in.resumeAll(yield, v)
-		}
-		if v, ok := in.outcome(v, sig, op, a, b, c); ok {
-			yield(v)
-		}
-	}
-}
-
 // resumeAll passes on the results of a generator, whose first is v. It returns the
 // outcome that ended it: failure or an error.
 func (in *Interp) resumeAll(yield func(Value) bool, v Value) (Value, signal) {
@@ -294,19 +283,15 @@ func (in *Interp) resumeAll(yield func(Value) bool, v Value) (Value, signal) {
 // Arithmetic. Integers and reals are dealt with here if the result is simple.
 
 func (in *Interp) Add(a, b Value) Value {
-	if a.isInt() && b.isInt() {
-		if n, ok := addInt(a.n, b.n); ok {
-			return Int(n)
-		}
+	if n := a.n + b.n; a.isInt() && b.isInt() && (n^a.n)&(n^b.n) >= 0 {
+		return Int(n)
 	}
 	return in.value(ucode.OpPlus, a, b)
 }
 
 func (in *Interp) Sub(a, b Value) Value {
-	if a.isInt() && b.isInt() {
-		if n, ok := subInt(a.n, b.n); ok {
-			return Int(n)
-		}
+	if n := a.n - b.n; a.isInt() && b.isInt() && (a.n^b.n)&(a.n^n) >= 0 {
+		return Int(n)
 	}
 	return in.value(ucode.OpMinus, a, b)
 }
@@ -340,7 +325,15 @@ func (in *Interp) Number(a Value) Value   { return in.value(ucode.OpNumber, a, N
 
 // Strings, csets, and structures.
 
-func (in *Interp) Concat(a, b Value) Value     { return in.value(ucode.OpCat, a, b) }
+func (in *Interp) Concat(a, b Value) Value {
+	x, ok1 := toStr(a)
+	y, ok2 := toStr(b)
+	if ok1 && ok2 {
+		return Str(in.strs.concat(x, y))
+	}
+	return in.value(ucode.OpCat, a, b)
+}
+
 func (in *Interp) ListConcat(a, b Value) Value { return in.value(ucode.OpLconcat, a, b) }
 func (in *Interp) Union(a, b Value) Value      { return in.value(ucode.OpUnions, a, b) }
 func (in *Interp) Inter(a, b Value) Value      { return in.value(ucode.OpInter, a, b) }
@@ -364,31 +357,64 @@ func (in *Interp) List(vals ...Value) Value { return Value{in.newList(vals), 0} 
 // also gives its result, which is the second operand after conversion.
 
 func (in *Interp) compare(op ucode.Op, a, b Value) bool {
+	_, ok := in.one(op, a, b, Null)
+	return ok
+}
+
+func (in *Interp) NumEq(a, b Value) bool {
 	if a.isInt() && b.isInt() {
-		return compareHolds(op, cmpInt(a.n, b.n))
+		return a.n == b.n
 	}
-	_, ok := in.one(op, a, b, Null)
-	return ok
+	return in.compare(ucode.OpNumeq, a, b)
 }
 
-func (in *Interp) NumEq(a, b Value) bool { return in.compare(ucode.OpNumeq, a, b) }
-func (in *Interp) NumNe(a, b Value) bool { return in.compare(ucode.OpNumne, a, b) }
-func (in *Interp) NumLt(a, b Value) bool { return in.compare(ucode.OpNumlt, a, b) }
-func (in *Interp) NumLe(a, b Value) bool { return in.compare(ucode.OpNumle, a, b) }
-func (in *Interp) NumGt(a, b Value) bool { return in.compare(ucode.OpNumgt, a, b) }
-func (in *Interp) NumGe(a, b Value) bool { return in.compare(ucode.OpNumge, a, b) }
-
-func (in *Interp) compareStr(op ucode.Op, a, b Value) bool {
-	_, ok := in.one(op, a, b, Null)
-	return ok
+func (in *Interp) NumNe(a, b Value) bool {
+	if a.isInt() && b.isInt() {
+		return a.n != b.n
+	}
+	return in.compare(ucode.OpNumne, a, b)
 }
 
-func (in *Interp) StrEq(a, b Value) bool { return in.compareStr(ucode.OpLexeq, a, b) }
-func (in *Interp) StrNe(a, b Value) bool { return in.compareStr(ucode.OpLexne, a, b) }
-func (in *Interp) StrLt(a, b Value) bool { return in.compareStr(ucode.OpLexlt, a, b) }
-func (in *Interp) StrLe(a, b Value) bool { return in.compareStr(ucode.OpLexle, a, b) }
-func (in *Interp) StrGt(a, b Value) bool { return in.compareStr(ucode.OpLexgt, a, b) }
-func (in *Interp) StrGe(a, b Value) bool { return in.compareStr(ucode.OpLexge, a, b) }
+func (in *Interp) NumLt(a, b Value) bool {
+	if a.isInt() && b.isInt() {
+		return a.n < b.n
+	}
+	return in.compare(ucode.OpNumlt, a, b)
+}
+
+func (in *Interp) NumLe(a, b Value) bool {
+	if a.isInt() && b.isInt() {
+		return a.n <= b.n
+	}
+	return in.compare(ucode.OpNumle, a, b)
+}
+
+func (in *Interp) NumGt(a, b Value) bool {
+	if a.isInt() && b.isInt() {
+		return a.n > b.n
+	}
+	return in.compare(ucode.OpNumgt, a, b)
+}
+
+func (in *Interp) NumGe(a, b Value) bool {
+	if a.isInt() && b.isInt() {
+		return a.n >= b.n
+	}
+	return in.compare(ucode.OpNumge, a, b)
+}
+
+func (in *Interp) StrEq(a, b Value) bool {
+	if a.isStr() && b.isStr() {
+		return a.str() == b.str()
+	}
+	return in.compare(ucode.OpLexeq, a, b)
+}
+
+func (in *Interp) StrNe(a, b Value) bool { return in.compare(ucode.OpLexne, a, b) }
+func (in *Interp) StrLt(a, b Value) bool { return in.compare(ucode.OpLexlt, a, b) }
+func (in *Interp) StrLe(a, b Value) bool { return in.compare(ucode.OpLexle, a, b) }
+func (in *Interp) StrGt(a, b Value) bool { return in.compare(ucode.OpLexgt, a, b) }
+func (in *Interp) StrGe(a, b Value) bool { return in.compare(ucode.OpLexge, a, b) }
 
 // Same reports whether a === b.
 func (in *Interp) Same(a, b Value) bool { return equiv(a, b) }
@@ -443,7 +469,46 @@ func (in *Interp) Index(x, i Value) (Value, bool) {
 	return in.deref(v), ok
 }
 
-func (in *Interp) IndexRef(x, i Value) (Value, bool) { return in.one(ucode.OpSubsc, x, i, Null) }
+func (in *Interp) IndexRef(x, i Value) (Value, bool) {
+	l, ok := x.ref.(*List)
+	if p, isVar := x.ref.(*Value); isVar {
+		l, ok = p.ref.(*List)
+	}
+	if ok && i.isInt() && i.n > 0 && i.n <= int64(l.head.used) {
+		b := l.head
+		return Value{elemRef{b}, int64(b.slot(int(i.n - 1)))}, true
+	}
+	return in.one(ucode.OpSubsc, x, i, Null)
+}
+
+// SetIndex performs x[i] := v. If x might be a string, it must be a reference.
+func (in *Interp) SetIndex(x, i, v Value) bool {
+	switch r := in.deref(x).ref.(type) {
+	case *List:
+		if b := r.head; i.isInt() && i.n > 0 && i.n <= int64(b.used) {
+			b.slots[b.slot(int(i.n-1))] = v
+			return true
+		}
+	case *Table:
+		r.assign(i, hash(i), v)
+		return true
+	}
+	ref, ok := in.IndexRef(x, i)
+	return ok && in.Assign(ref, v)
+}
+
+// SetIndexVar performs x[i] := v, where x is a variable. A pointer to a local
+// variable is safe here, in that Go can still keep the variable on the stack.
+func (in *Interp) SetIndexVar(x *Value, i, v Value) bool {
+	if !x.isStr() {
+		return in.SetIndex(*x, i, v)
+	}
+	// Only the copy moves to the heap.
+	s := *x
+	ok := in.SetIndex(Ref(&s), i, v)
+	*x = s
+	return ok
+}
 
 // Section returns the value of x[i:j].
 func (in *Interp) Section(x, i, j Value) (Value, bool) {
@@ -484,6 +549,10 @@ func (in *Interp) Random(x Value) (Value, bool) { return in.one(ucode.OpRandom, 
 // Assign performs v := x, where x is not a reference. It fails if v is a
 // keyword that can't have the value.
 func (in *Interp) Assign(v, x Value) bool {
+	if r, ok := v.ref.(elemRef); ok {
+		r.slots[v.n] = x
+		return true
+	}
 	_, ok := in.outcome(Null, in.assign(v, x), ucode.OpAsgn, v, x, Null)
 	return ok
 }
@@ -494,38 +563,7 @@ func (in *Interp) Swap(v, w Value) bool {
 	return ok
 }
 
-// AssignUndo performs v <- x.
-func (in *Interp) AssignUndo(v, x Value) Results { return in.all(ucode.OpRasgn, v, x, Null) }
-
-// SwapUndo performs v <-> w.
-func (in *Interp) SwapUndo(v, w Value) Results { return in.all(ucode.OpRswap, v, w, Null) }
-
-// Generation.
-
-// To generates a to b.
-func (in *Interp) To(a, b Value) Results { return in.ToBy(a, b, Int(1)) }
-
-// ToBy generates a to b by c.
-func (in *Interp) ToBy(a, b, c Value) Results {
-	return func(yield func(Value) bool) {
-		if a.isInt() && b.isInt() && c.isInt() && c.n > 0 {
-			for i, ok := a.n, true; ok && i <= b.n; i, ok = addInt(i, c.n) {
-				if !yield(Int(i)) {
-					return
-				}
-			}
-			return
-		}
-		in.all(ucode.OpToby, a, b, c)(yield)
-	}
-}
-
-// Elements generates !x. If x is a reference to a variable that holds a string,
-// the results are references to parts of it.
-func (in *Interp) Elements(x Value) Results { return in.all(ucode.OpBang, x, Null, Null) }
-
-// TabMatch generates =x.
-func (in *Interp) TabMatch(x Value) Results { return in.all(ucode.OpTabmat, x, Null, Null) }
+// Generation; see also iterate.go.
 
 // Limit returns the number of results that x allows an expression.
 func (in *Interp) Limit(x Value) int64 {
@@ -672,15 +710,6 @@ func (in *Interp) Call(p *Proc, args ...Value) (Value, bool) {
 	a := in.arguments(p, base)
 	v, sig := p.fn(in, a)
 	return in.called(v, sig, p, a)
-}
-
-// CallAll is like Call for a function that is a generator.
-func (in *Interp) CallAll(p *Proc, args ...Value) Results {
-	return func(yield func(Value) bool) {
-		base := len(in.args)
-		in.args = append(in.args, args...)
-		in.allFrom(p, base, yield)
-	}
 }
 
 // Invoke applies any value to arguments, which can be references.
