@@ -23,6 +23,7 @@ var keywordGenerators = map[string]bool{
 // keywordVars lists the keywords that are variables.
 var keywordVars = map[string]string{
 	"subject": "kwSubject", "pos": "kwPos", "random": "kwRandom", "progname": "kwProgname", "dump": "kwDump",
+	"trace": "kwTrace", "error": "kwError",
 	"eventcode": "kwEventcode", "eventsource": "kwEventsource", "eventvalue": "kwEventvalue",
 }
 
@@ -328,6 +329,7 @@ func (g *goGen) changes(n *node, name string) bool {
 	c, ok := g.changed[key]
 	if !ok {
 		g.variables(n, false, func(id *node) { c = c || id.str == name })
+		c = c || g.uses.variable
 		g.changed[key] = c
 	}
 	return c
@@ -410,7 +412,109 @@ func (g *goGen) maybeRef(n *node) bool {
 			return any(argList(kids[1])...)
 		}
 		f := g.callee(kids[0])
-		return f == nil || f.Kind == ucode.GlobalProc && g.refs[f.Name]
+		return f == nil || f.Kind == ucode.GlobalProc && g.refs[f.Name] || f.Kind == ucode.GlobalBuiltin && f.Name == "variable"
 	}
 	return true
+}
+
+// uses says which features a program uses that need extra code everywhere.
+type uses struct {
+	trace    bool // &trace
+	errorKw  bool // &error
+	frames   bool // display, name, or variable
+	variable bool
+}
+
+func (g *goGen) findUses(n *node) {
+	switch n.kind {
+	case nKey:
+		switch n.str {
+		case "trace":
+			g.uses.trace = true
+		case "error":
+			g.uses.errorKw = true
+		}
+	case nStr: // which could be given to variable
+		switch n.str {
+		case "&trace":
+			g.uses.trace = true
+		case "&error":
+			g.uses.errorKw = true
+		}
+	case nField:
+		g.findUses(n.kids[0])
+		return
+	case nId:
+		if s := g.symbol(n.str); s.global != nil && s.global.Kind == ucode.GlobalBuiltin {
+			switch n.str {
+			case "variable":
+				g.uses.variable, g.uses.frames = true, true
+			case "display", "name":
+				g.uses.frames = true
+			}
+		}
+	case nProc:
+		for _, k := range n.kids[1:] {
+			g.findUses(k)
+		}
+		return
+	}
+	for _, k := range n.kids {
+		g.findUses(k)
+	}
+}
+
+// hasLocation reports whether n is an operation that sets the position in the
+// program. This follows the translator to ucode, which decides what an error
+// message says.
+func hasLocation(n *node) bool {
+	switch n.kind {
+	case nKey, nActivat, nApply, nAugop, nBinop, nCreate, nField, nInvok, nLimit, nList, nRet, nScan, nSect, nTo, nToBy, nUnop:
+		return true
+	case nConj:
+		return n.kids[0].val == tokAUGAND
+	case nLoop:
+		return n.kids[0].val == tokSUSPEND
+	}
+	return false
+}
+
+// elsewhere reports whether any of the expressions has an operation that isn't on
+// the current line.
+func (g *goGen) elsewhere(l []*node) bool {
+	for _, n := range l {
+		if hasLocation(n) && !sameLine(n.loc, g.loc) || g.elsewhere(n.kids) {
+			return true
+		}
+	}
+	return false
+}
+
+// lastOperation returns the operation in n that comes last in the program, or nil.
+// That is where a loop has got to when it tries for another result.
+func (g *goGen) lastOperation(n *node) *node {
+	kids := n.kids
+	switch n.kind {
+	case nLoop:
+		if k := g.lastOperation(kids[2]); k != nil {
+			return k
+		} else if hasLocation(n) {
+			return n
+		}
+		return g.lastOperation(kids[1])
+	case nLimit:
+		if k := g.lastOperation(kids[0]); k != nil {
+			return k
+		}
+		return n
+	}
+	if hasLocation(n) {
+		return n
+	}
+	for _, k := range slices.Backward(kids) {
+		if k := g.lastOperation(k); k != nil {
+			return k
+		}
+	}
+	return nil
 }

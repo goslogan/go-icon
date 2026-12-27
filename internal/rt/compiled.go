@@ -4,7 +4,6 @@ import (
 	"math"
 	"runtime/debug"
 	"slices"
-	"strconv"
 
 	"github.com/goslogan/go-icon/internal/ucode"
 )
@@ -39,6 +38,16 @@ type GoProgram struct {
 	Main    *Proc
 	Globals []GoGlobal
 	Fields  []string // field names, indexed by field id
+	Lines   []GoLines
+
+	Tracing bool // the program has the code that tracing needs
+	Trace   bool // &trace is to be on at the start
+
+	// ErrorKw says that the program can set &error, and so checks each operation
+	// that can only fail if there is an error.
+	ErrorKw bool
+	// Frames says that every procedure calls Frame.
+	Frames bool
 }
 
 // maxGoLevel bounds procedure depth in compiled programs, which use the Go
@@ -55,6 +64,12 @@ func RunGo(p *GoProgram, cfg Config, args []string) (int, error) {
 		return 0, err
 	}
 	in.compiled = true
+	in.goErrorKw, in.goFrames, in.goLines = p.ErrorKw, p.Frames, p.Lines
+	if !p.Tracing {
+		in.trace = 0
+	} else if p.Trace && in.trace == 0 {
+		in.trace = -1
+	}
 	in.main.pushActivator(in.main)
 	in.maxLevel = min(in.maxLevel, maxGoLevel)
 	in.globalVars = make([]*Value, len(p.Globals))
@@ -70,6 +85,7 @@ func RunGo(p *GoProgram, cfg Config, args []string) (int, error) {
 	}
 	debug.SetMaxStack(maxGoStack)
 	return in.finish(func() {
+		defer in.finishTraceback()
 		a := []Value{}
 		if p.Main.nparam != 0 {
 			vals := make([]Value, len(args))
@@ -134,26 +150,46 @@ func (in *Interp) Enter() {
 }
 
 // Leave ends a procedure.
-func (in *Interp) Leave() { in.level-- }
+func (in *Interp) Leave() {
+	in.level--
+	if in.unwind != nil {
+		in.unwind.left()
+	}
+}
 
 // Generator returns the results of a procedure that can suspend. body is given a
 // function that produces a result, which returns false if no more are wanted. It
-// returns the last result, as other procedures do.
+// returns the last result, as other procedures do. Tracebacks depend on the names
+// of these functions; see goframes.go.
+//
+//go:noinline
 func (in *Interp) Generator(body func(suspend func(Value) bool) (Value, bool)) Results {
 	return func(yield func(Value) bool) {
-		in.Enter()
 		more := true
-		v, ok := body(func(v Value) bool {
-			in.level--
-			more = yield(v)
-			in.level++
-			return more
-		})
-		in.Leave()
+		v, ok := in.generatorBody(body, yield, &more)
 		if ok && more {
 			yield(v)
 		}
 	}
+}
+
+//go:noinline
+func (in *Interp) generatorBody(body func(func(Value) bool) (Value, bool), yield func(Value) bool, more *bool) (Value, bool) {
+	outer := in.frame
+	defer func() {
+		in.frame = outer
+		in.Leave()
+	}()
+	in.Enter()
+	return body(func(v Value) bool {
+		in.level--
+		inner := in.frame
+		in.frame = outer
+		*more = yield(v)
+		in.frame = inner
+		in.level++
+		return *more
+	})
 }
 
 // Deref returns the value of a reference.
@@ -172,36 +208,29 @@ func (in *Interp) DerefLocal(v Value, vars ...*Value) Value {
 	return v
 }
 
-// outcome turns the outcome of an operation that isn't to be resumed into a
+// outcome turns the outcome of an operator that isn't to be resumed into a
 // result, and whether there is one.
-func (in *Interp) outcome(v Value, sig signal) (Value, bool) {
+func (in *Interp) outcome(v Value, sig signal, op ucode.Op, a, b, c Value) (Value, bool) {
 	switch sig {
 	case sigFail:
 		return Null, false
 	case sigError:
-		in.runtimeError(ucode.OpNone, 0)
+		in.compiledError(op, []Value{Null, a, b, c}, -1)
 		return Null, false
 	}
 	return v, true
 }
 
-// results passes on the results of an operation, whose first outcome is given.
-func (in *Interp) results(yield func(Value) bool, v Value, sig signal) {
-	if sig != sigSuspend {
-		if v, ok := in.outcome(v, sig); ok {
-			yield(v)
-		}
-		return
+// called is like outcome for an invocation.
+func (in *Interp) called(v Value, sig signal, p *Proc, args []Value) (Value, bool) {
+	switch sig {
+	case sigFail:
+		return Null, false
+	case sigError:
+		in.compiledError(ucode.OpInvoke, append([]Value{{p, 0}}, args...), -1)
+		return Null, false
 	}
-	for g := in.gen; ; {
-		if !yield(v) {
-			return
-		}
-		var ok bool
-		if v, ok = in.outcome(g.resume(in)); !ok {
-			return
-		}
-	}
+	return v, true
 }
 
 // operate performs an operator. Operators don't call anything that could use
@@ -213,19 +242,52 @@ func (in *Interp) operate(op ucode.Op, a, b, c Value) (Value, signal) {
 }
 
 func (in *Interp) one(op ucode.Op, a, b, c Value) (Value, bool) {
-	return in.outcome(in.operate(op, a, b, c))
+	v, sig := in.operate(op, a, b, c)
+	return in.outcome(v, sig, op, a, b, c)
 }
 
-// value performs an operator that doesn't fail.
+// value performs an operator that doesn't fail, unless &error is set; see Check.
 func (in *Interp) value(op ucode.Op, a, b Value) Value {
-	v, _ := in.one(op, a, b, Null)
+	v, ok := in.one(op, a, b, Null)
+	if !ok {
+		in.unchecked = true
+	}
 	return v
+}
+
+// Check is given the result of an operation that fails only if &error is set, and
+// says whether that has happened.
+func (in *Interp) Check(v Value) (Value, bool) {
+	if in.unchecked {
+		in.unchecked = false
+		return Null, false
+	}
+	return v, true
 }
 
 func (in *Interp) all(op ucode.Op, a, b, c Value) Results {
 	return func(yield func(Value) bool) {
 		v, sig := in.operate(op, a, b, c)
-		in.results(yield, v, sig)
+		if sig == sigSuspend {
+			v, sig = in.resumeAll(yield, v)
+		}
+		if v, ok := in.outcome(v, sig, op, a, b, c); ok {
+			yield(v)
+		}
+	}
+}
+
+// resumeAll passes on the results of a generator, whose first is v. It returns the
+// outcome that ended it: failure or an error.
+func (in *Interp) resumeAll(yield func(Value) bool, v Value) (Value, signal) {
+	for g := in.gen; ; {
+		if !yield(v) {
+			return fail()
+		}
+		var sig signal
+		if v, sig = g.resume(in); sig == sigFail || sig == sigError {
+			return v, sig
+		}
 	}
 }
 
@@ -396,14 +458,19 @@ func (in *Interp) SectionRef(x, i, j Value) (Value, bool) { return in.one(ucode.
 func (in *Interp) FieldRef(x Value, id int) Value {
 	r, ok := x.ref.(*Record)
 	if !ok {
-		v, _ := in.outcome(in.err(107, x))
-		return v
+		return in.fieldError(107, x, id)
 	}
 	if id < 0 || id >= len(r.con.fieldAt) || r.con.fieldAt[id] < 0 {
-		v, _ := in.outcome(in.err(207, x))
-		return v
+		return in.fieldError(207, x, id)
 	}
 	return Value{fieldRef{r}, int64(r.con.fieldAt[id])}
+}
+
+func (in *Interp) fieldError(num int, x Value, id int) Value {
+	in.err(num, x)
+	in.compiledError(ucode.OpField, []Value{Null, x}, id)
+	in.unchecked = true
+	return Null
 }
 
 // Field returns the value of a field.
@@ -417,7 +484,7 @@ func (in *Interp) Random(x Value) (Value, bool) { return in.one(ucode.OpRandom, 
 // Assign performs v := x, where x is not a reference. It fails if v is a
 // keyword that can't have the value.
 func (in *Interp) Assign(v, x Value) bool {
-	_, ok := in.outcome(Null, in.assign(v, x))
+	_, ok := in.outcome(Null, in.assign(v, x), ucode.OpAsgn, v, x, Null)
 	return ok
 }
 
@@ -449,8 +516,7 @@ func (in *Interp) ToBy(a, b, c Value) Results {
 			}
 			return
 		}
-		v, sig := in.operate(ucode.OpToby, a, b, c)
-		in.results(yield, v, sig)
+		in.all(ucode.OpToby, a, b, c)(yield)
 	}
 }
 
@@ -465,12 +531,14 @@ func (in *Interp) TabMatch(x Value) Results { return in.all(ucode.OpTabmat, x, N
 func (in *Interp) Limit(x Value) int64 {
 	n, ok := toInt(x)
 	if !ok {
-		in.outcome(in.err(101, x))
+		in.err(101, x)
+	} else if n < 0 {
+		in.err(205, Int(n))
+	} else {
+		return n
 	}
-	if n < 0 {
-		in.outcome(in.err(205, Int(n)))
-	}
-	return n
+	in.compiledError(ucode.OpLimit, []Value{x}, -1)
+	return 0
 }
 
 // String scanning.
@@ -483,12 +551,16 @@ type Scan struct {
 	pos     int64
 }
 
-// Scan begins to scan a string, and returns the environment outside.
+// Scan begins to scan a string, and returns the environment outside. If x isn't
+// a string, that is for Check to find out.
 func (in *Interp) Scan(x Value) Scan {
 	outside := Scan{in.subject, in.pos}
 	s, ok := toStr(x)
 	if !ok {
-		in.outcome(in.err(103, x))
+		in.err(103, x)
+		in.compiledError(ucode.OpBscan, []Value{x}, -1)
+		in.unchecked = true
+		return outside
 	}
 	in.subject, in.pos = Str(s), 1
 	return outside
@@ -506,7 +578,10 @@ func (in *Interp) EndScan(s *Scan) { in.subject, in.pos = s.subject, s.pos }
 // Keywords.
 
 // Keyword returns the first result of a keyword.
-func (in *Interp) Keyword(name string) (Value, bool) { return in.outcome(keywords[name].fn(in, nil)) }
+func (in *Interp) Keyword(name string) (Value, bool) {
+	v, sig := keywords[name].fn(in, nil)
+	return v, sig != sigFail
+}
 
 // KeywordValue returns the value of a keyword that doesn't fail.
 func (in *Interp) KeywordValue(name string) Value {
@@ -518,7 +593,11 @@ func (in *Interp) KeywordValue(name string) Value {
 func (in *Interp) KeywordResults(name string) Results {
 	return func(yield func(Value) bool) {
 		v, sig := keywords[name].fn(in, nil)
-		in.results(yield, v, sig)
+		if sig == sigSuspend {
+			in.resumeAll(yield, v) // there are no errors
+		} else if sig == sigReturn {
+			yield(v)
+		}
 	}
 }
 
@@ -561,7 +640,17 @@ func (in *Interp) allFrom(p *Proc, base int, yield func(Value) bool) {
 		}
 	default:
 		v, sig := p.fn(in, a)
-		in.results(yield, v, sig)
+		if sig != sigSuspend {
+			if v, ok := in.called(v, sig, p, a); ok {
+				yield(v)
+			}
+			return
+		}
+		// The arguments are needed if there is an error later.
+		var kept [6]Value
+		n := copy(kept[:], a)
+		v, sig = in.resumeAll(yield, v)
+		in.called(v, sig, p, kept[:n])
 	}
 }
 
@@ -580,7 +669,9 @@ func (in *Interp) Call(p *Proc, args ...Value) (Value, bool) {
 	if p.goProc != nil {
 		return p.goProc(in, in.arguments(p, base))
 	}
-	return in.outcome(p.fn(in, in.arguments(p, base)))
+	a := in.arguments(p, base)
+	v, sig := p.fn(in, a)
+	return in.called(v, sig, p, a)
 }
 
 // CallAll is like Call for a function that is a generator.
@@ -594,6 +685,11 @@ func (in *Interp) CallAll(p *Proc, args ...Value) Results {
 
 // Invoke applies any value to arguments, which can be references.
 func (in *Interp) Invoke(f Value, args ...Value) Results {
+	return in.invoke(f, args, ucode.OpInvoke)
+}
+
+// invoke does the work of Invoke. op is for error messages.
+func (in *Interp) invoke(f Value, args []Value, op ucode.Op) Results {
 	return func(yield func(Value) bool) {
 		p, ok := f.ref.(*Proc)
 		if !ok {
@@ -611,12 +707,15 @@ func (in *Interp) Invoke(f Value, args ...Value) Results {
 				if isStr {
 					f = Str(name)
 				}
-				in.outcome(in.err(106, f))
+				in.err(106, f)
+				in.compiledError(op, append([]Value{f}, args...), -1)
 				return
 			}
 		}
-		if p == builtins["display"] || p == builtins["name"] || p == builtins["variable"] {
-			in.outcome(in.err(121, Str(p.name))) // these look at a procedure's variables
+		if !in.goFrames && (p == builtins["display"] || p == builtins["name"] || p == builtins["variable"]) {
+			// These look at a procedure's variables, and there aren't any frames.
+			in.err(121, Str(p.name))
+			in.compiledError(ucode.OpInvoke, append([]Value{{p, 0}}, args...), -1)
 			return
 		}
 		base := len(in.args)
@@ -632,20 +731,15 @@ func (in *Interp) Invoke(f Value, args ...Value) Results {
 
 // InvokeList performs f ! x.
 func (in *Interp) InvokeList(f, x Value) Results {
+	in.applyArg = x
 	switch r := x.ref.(type) {
 	case *List:
-		return in.Invoke(f, r.values()...)
+		return in.invoke(f, r.values(), ucode.OpApply)
 	case *Record:
-		return in.Invoke(f, r.vals...)
+		return in.invoke(f, r.vals, ucode.OpApply)
 	}
-	return func(func(Value) bool) { in.outcome(in.err(126, x)) }
-}
-
-// compiledError reports an error in a compiled program, and ends it.
-func (in *Interp) compiledError() {
-	in.diag("\nRun-time error %s\n%s\n", strconv.Itoa(in.errNum), in.errText)
-	if in.haveErrVal {
-		in.diag("offending value: %s\n", in.show(in.errValue, 0))
+	return func(func(Value) bool) {
+		in.err(126, x)
+		in.compiledError(ucode.OpApply, []Value{f}, -1)
 	}
-	in.exit(1)
 }

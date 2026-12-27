@@ -51,6 +51,7 @@ type operand struct {
 type line struct {
 	depth int
 	text  string
+	loc   location // in the Icon program, of an operation
 }
 
 // jumpTarget is a place that can be reached from inside the function literals
@@ -77,7 +78,6 @@ type goLoop struct {
 
 type goGen struct {
 	errs     []error
-	reported map[string]bool
 	fields   map[string]int
 	globals  map[string]*goGlobal
 	names    map[string]bool // that are in use throughout the package
@@ -87,9 +87,11 @@ type goGen struct {
 	statics  map[string]map[string]string // names of static variables
 	once     map[string]string            // names of variables for initial clauses
 	decls    []string                     // for csets and keywords
+	files    map[string]string            // the source file of each
 	refs     map[string]bool              // whether each procedure can return a reference
 	suspends map[string]bool              // whether it can suspend
 	changed  map[changeKey]bool
+	uses     uses
 
 	// For the current procedure.
 	proc    *ucode.Proc
@@ -104,7 +106,8 @@ type goGen struct {
 	scans   []string // the variables of scanning expressions that are being evaluated
 	root    *node    // the statement being evaluated
 	inExpr  int
-	saveRet bool // a return needs variables for its result
+	loc     location // of the operation that code is being written for
+	saveRet bool     // a return needs variables for its result
 }
 
 var reservedNames = []string{
@@ -129,11 +132,12 @@ func goName(name string, taken ...map[string]bool) string {
 	return name
 }
 
-// GoSource returns Go source for a program. procs holds the trees of its
-// procedures, and comment describes where it came from.
-func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, []error) {
+// GoSource returns Go source for a program, and a second file that says which lines
+// of the Icon program its lines come from. procs holds the trees of the program's
+// procedures, and comment describes where it came from. If trace is set, &trace is
+// on at the start.
+func GoSource(prog *ucode.Program, procs []*Procedure, comment string, trace bool) (source, lines []byte, errs []error) {
 	g := &goGen{
-		reported: map[string]bool{},
 		fields:   map[string]int{},
 		globals:  map[string]*goGlobal{},
 		names:    map[string]bool{},
@@ -142,6 +146,7 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 		params:   map[string]int{},
 		statics:  map[string]map[string]string{},
 		once:     map[string]string{},
+		files:    map[string]string{},
 		refs:     map[string]bool{},
 		suspends: map[string]bool{},
 		changed:  map[changeKey]bool{},
@@ -181,7 +186,7 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 		g.once[p.Name] = goName(p.Name+"Initial", g.names)
 	}
 	if globals[0].Kind != ucode.GlobalProc {
-		return nil, []error{fmt.Errorf("missing main procedure")}
+		return nil, nil, []error{fmt.Errorf("missing main procedure")}
 	}
 
 	for _, p := range prog.Procs {
@@ -191,7 +196,9 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 			continue
 		}
 		g.suspends[p.Name] = canSuspend(n)
+		g.files[p.Name] = n.loc.file
 		g.enter(p)
+		g.findUses(n)
 		g.variables(n, false, func(id *node) {
 			if s := g.symbol(id.str); s.global != nil {
 				s.global.assigned = true
@@ -199,7 +206,13 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 		})
 	}
 	if g.errs != nil {
-		return nil, g.errs
+		return nil, nil, g.errs
+	}
+	g.uses.trace = g.uses.trace || trace
+	if g.uses.variable {
+		for _, v := range globals {
+			v.assigned = true
+		}
 	}
 	for again := true; again; {
 		again = false
@@ -217,25 +230,88 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 		g.procedure(&body, trees[p.Name])
 	}
 	if g.errs != nil {
-		return nil, g.errs
+		return nil, nil, g.errs
 	}
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "// %s\n\npackage main\n\nimport (\n\t\"os\"\n\n\trt %q\n)\n\n", comment, RuntimePackage)
 	b.WriteString("func main() { os.Exit(rt.Main(&program)) }\n\n")
-	g.program(&b, prog, globals)
+	g.program(&b, prog, globals, trace)
 	b.Write(body.Bytes())
 	src, err := format.Source(b.Bytes())
 	if err != nil {
-		return b.Bytes(), []error{fmt.Errorf("internal error: %v", err)}
+		return b.Bytes(), nil, []error{fmt.Errorf("internal error: %v", err)}
 	}
-	return src, nil
+	source, lines = g.linesOf(src, prog.Procs)
+	return source, lines, nil
+}
+
+// lineMark begins a comment that says where the code after it came from. The marks
+// are taken out once the code has been formatted, because that decides which line
+// everything is on.
+const lineMark = "//icon:at " // gofmt leaves directives alone
+
+// linesOf removes the marks, and returns the source of a table with what they said.
+func (g *goGen) linesOf(src []byte, procs []*ucode.Proc) (source, table []byte) {
+	var out, t bytes.Buffer
+	names := map[string]*ucode.Proc{}
+	for _, p := range procs {
+		names[g.globals[p.Name].callName] = p
+	}
+	t.WriteString("// Made by icon2go to go with main.go.\n\npackage main\n\n")
+	fmt.Fprintf(&t, "import rt %q\n\n", RuntimePackage)
+	t.WriteString("// This says which lines of the Icon program the lines of each function come from,\n" +
+		"// so that error messages can. The program works without it.\n" +
+		"func init() {\nprogram.Lines = []rt.Lines{\n")
+	n, start := 0, 0
+	var items []string
+	var file, was, now string
+	end := func() {
+		if start > 0 {
+			fmt.Fprintf(&t, "%q),\n", strings.Join(items, " "))
+		}
+		start, items, was, now = 0, nil, "", ""
+	}
+	for s := range strings.Lines(string(src)) {
+		if _, mark, ok := strings.Cut(s, lineMark); ok {
+			now = strings.TrimSpace(mark)
+			continue
+		}
+		n++
+		out.WriteString(s)
+		if name, ok := strings.CutPrefix(s, "func "); ok {
+			end()
+			name, _, _ = strings.Cut(name, "(")
+			if p := names[name]; p != nil {
+				start, file = n, g.files[p.Name]
+				fmt.Fprintf(&t, "rt.LinesOf(%s, %q, %q, ", name, p.Name, file)
+			}
+			continue
+		}
+		if start > 0 && now != was && strings.TrimSpace(s) != "" {
+			was = now
+			i := strings.LastIndexByte(now, ':')
+			item := now[i+1:]
+			if now[:i] != file {
+				file = now[:i]
+				item = strings.ReplaceAll(strconv.Quote(file), " ", `\x20`) + ":" + item
+			}
+			items = append(items, fmt.Sprintf("%d:%s", n-start, item))
+		}
+	}
+	end()
+	t.WriteString("}\n}\n")
+	table, err := format.Source(t.Bytes())
+	if err != nil {
+		panic(err)
+	}
+	return out.Bytes(), table
 }
 
 // RuntimePackage is the package that generated programs import.
 const RuntimePackage = "github.com/goslogan/go-icon/compiled"
 
 // program writes the declarations of the program and its global variables.
-func (g *goGen) program(b *bytes.Buffer, prog *ucode.Program, globals []*goGlobal) {
+func (g *goGen) program(b *bytes.Buffer, prog *ucode.Program, globals []*goGlobal, trace bool) {
 	fmt.Fprintf(b, "// program describes the Icon program to the runtime package.\nvar program = rt.Program{\nMain: %s,\nGlobals: []rt.Global{\n", g.adapter(prog.Procs[globals[0].Index], globals[0]))
 	for _, v := range globals {
 		fmt.Fprintf(b, "{Name: %q", v.Name)
@@ -259,6 +335,14 @@ func (g *goGen) program(b *bytes.Buffer, prog *ucode.Program, globals []*goGloba
 	b.WriteString("},\n")
 	if len(prog.Fields) > 0 {
 		fmt.Fprintf(b, "Fields: %#v,\n", prog.Fields)
+	}
+	for _, f := range []struct {
+		set  bool
+		name string
+	}{{g.uses.trace, "Tracing"}, {trace, "Trace"}, {g.uses.errorKw, "ErrorKw"}, {g.uses.frames, "Frames"}} {
+		if f.set {
+			fmt.Fprintf(b, "%s: true,\n", f.name)
+		}
 	}
 	b.WriteString("}\n\n")
 
@@ -311,19 +395,26 @@ func (g *goGen) adapter(p *ucode.Proc, v *goGlobal) string {
 	return fmt.Sprintf("rt.%s(%q, %d, func(in *rt.Interp, %s []rt.Value) %s { return %s(%s) })", kind, p.Name, p.NParam, a, result, v.callName, args)
 }
 
-// unsupported reports the first use of something that can't be converted.
-func (g *goGen) unsupported(n *node, what string) {
-	if !g.reported[what] {
-		g.reported[what] = true
-		g.errs = append(g.errs, fmt.Errorf("File %s; Line %d # %s can't be converted yet", n.loc.file, n.loc.line, what))
-	}
-}
-
 // Output. Lines are kept in a list so that code can be written around code.
 
 func (g *goGen) emit(format string, args ...any) {
-	g.out = append(g.out, line{g.depth, fmt.Sprintf(format, args...)})
+	text := fmt.Sprintf(format, args...)
+	if g.uses.trace && operation.MatchString(text) && !strings.HasPrefix(text, "case ") {
+		g.at()
+	}
+	g.out = append(g.out, line{g.depth, text, g.loc})
 }
+
+// at writes a record of the current position, for tracing.
+func (g *goGen) at() {
+	g.out = append(g.out, line{g.depth, fmt.Sprintf("in.At(%q, %d)", g.loc.file, g.loc.line), g.loc})
+}
+
+// operation matches code that has a position.
+var operation = regexp.MustCompile(`\bin\.[A-Z]|\(in\b|\b(suspend|yield)\(`)
+
+// sameLine reports whether two operations are on the same line.
+func sameLine(a, b location) bool { return a.line == b.line && a.file == b.file }
 
 func (g *goGen) open(format string, args ...any) {
 	g.emit(format+" {", args...)
@@ -438,16 +529,29 @@ func (g *goGen) leave(t *jumpTarget) {
 
 func (g *goGen) ret(value, ok string) {
 	g.endScans(0)
+	result := value + ", " + ok
+	switch {
+	case g.uses.trace && ok == "false":
+		result = "in.TraceFail()"
+	case g.uses.trace && g.suspends[g.proc.Name]:
+		result = "in.TraceLast(" + value + ")"
+	case g.uses.trace:
+		result = "in.TraceReturn(" + value + ")"
+	}
+	g.leaveProc(result)
+}
+
+// leaveProc returns from the procedure.
+func (g *goGen) leaveProc(result string) {
 	if len(g.lits) == 0 {
-		if ok == "false" {
-			g.emit("return rt.Fail()")
-		} else {
-			g.emit("return %s, %s", value, ok)
+		if result == "rt.Null, false" {
+			result = "rt.Fail()"
 		}
+		g.emit("return %s", result)
 		return
 	}
 	g.saveRet = true
-	g.emit("ret, retOK = %s, %s", value, ok)
+	g.emit("ret, retOK = %s", result)
 	g.leave(returnTarget)
 }
 
@@ -537,7 +641,7 @@ func (g *goGen) operands(list []*node, w []want, k func([]operand)) {
 			k(res)
 			return
 		}
-		later := !allPure(list[i+1:])
+		later := !allPure(list[i+1:]) || g.elsewhere(list[i+1:])
 		wi := w[i]
 		if later && wi == wantValue {
 			wi = wantLate
@@ -567,6 +671,18 @@ func valueList(l []operand) string {
 		s[i] = o.value()
 	}
 	return strings.Join(s, ", ")
+}
+
+// give passes on the result of an operation that only fails if &error is set.
+func (g *goGen) give(code string, ref bool, w want, k func(operand)) {
+	if g.uses.errorKw {
+		g.maybe("in.Check("+code+")", ref, w, k)
+		return
+	}
+	if w == wantNone {
+		g.emit("%s", code) // it might be an error
+	}
+	g.result(operand{code: code, ref: ref, compound: true}, w, k)
 }
 
 // maybe writes an operation with an optional result.
@@ -694,6 +810,8 @@ func (g *goGen) stmt(n *node) {
 		g.root = n
 		defer func() { g.root = saved }()
 	}
+	loc := g.loc
+	defer func() { g.loc = loc }()
 	switch n.kind {
 	case nEmpty, nId, nInt, nReal, nStr, nCset:
 	case nSlist:
@@ -711,6 +829,7 @@ func (g *goGen) stmt(n *node) {
 		g.loop(n, g.stmt)
 	case nBinop:
 		target := n.kids[1]
+		g.loc = n.loc
 		if n.kids[0].val == tokASSIGN && target.kind == nId {
 			x := g.identifier(target)
 			g.first(n.kids[2], wantValue, false, func(o operand) { g.emit("%s = %s", x.code, o.code) })
@@ -927,6 +1046,9 @@ func negate(test string) string {
 // test returns a Go condition that says whether n succeeds, if that is possible,
 // with a statement that has to come before it.
 func (g *goGen) test(n *node) (init, test string, ok bool) {
+	if g.uses.trace {
+		return // each operation is a separate statement
+	}
 	savedNext, savedTemps := map[string]int{}, len(g.temps)
 	for k, v := range g.next {
 		savedNext[k] = v
@@ -1015,7 +1137,9 @@ func (g *goGen) caseOf(n *node, branch func(*node)) {
 	g.withResult(n.kids[0], func(x operand) {
 		tests := make([]string, len(list))
 		simple := true
+		loc := g.loc
 		for i, c := range list {
+			g.loc = c.loc
 			var alts []string
 			for _, a := range alternatives(c.kids[0]) {
 				l := g.capture(func() {
@@ -1033,6 +1157,7 @@ func (g *goGen) caseOf(n *node, branch func(*node)) {
 			}
 			tests[i] = strings.Join(alts, " || ")
 		}
+		g.loc = loc
 		if simple {
 			g.emit("switch {")
 			for i, c := range list {
@@ -1089,7 +1214,12 @@ func (g *goGen) loop(n *node, result func(*node)) {
 	op := n.kids[0].val
 	label := g.name("L")
 	l := &goLoop{result: result}
+	loc := g.loc
+	defer func() { g.loc = loc }()
 	if op == tokEVERY || op == tokSUSPEND {
+		if op == tokSUSPEND {
+			g.loc = n.loc
+		}
 		next := g.name("L")
 		l.brk, l.next, l.control = g.labelled("goto ", label), g.labelled("goto ", next), true
 		g.loops = append(g.loops, l)
@@ -1105,6 +1235,12 @@ func (g *goGen) loop(n *node, result func(*node)) {
 				l.control = false
 				g.block(g.capture(func() { g.stmt(body) }), l.next)
 				l.control = true
+				if last := g.lastOperation(n); g.uses.trace && last != nil {
+					loc := g.loc
+					g.loc = last.loc
+					g.at()
+					g.loc = loc
+				}
 			})
 		}), l.brk)
 		g.loops = g.loops[:len(g.loops)-1]
@@ -1180,7 +1316,9 @@ func (g *goGen) suspend(o operand) {
 		g.emit("in.SwitchScan(&%s)", g.scans[0])
 		g.open("if !%s", more)
 	}
-	g.ret("rt.Null", "false")
+	// The caller doesn't want any more, which isn't failure.
+	g.endScans(0)
+	g.leaveProc("rt.Null, false")
 	g.close("")
 }
 
@@ -1200,6 +1338,7 @@ func (g *goGen) enter(p *ucode.Proc) {
 	clear(g.changed)
 	g.out, g.depth, g.next, g.temps = nil, 0, map[string]int{}, nil
 	g.lits, g.loops, g.scans, g.root, g.inExpr, g.saveRet = nil, nil, nil, nil, 0, false
+	g.loc = location{}
 }
 
 func (g *goGen) procedure(b *bytes.Buffer, n *node) {
@@ -1217,7 +1356,8 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 	}
 	g.stmt(body)
 	if l := len(g.out); l == 0 || g.out[l-1].depth != 1 || !strings.HasPrefix(g.out[l-1].text, "return ") {
-		g.emit("return rt.Fail()")
+		g.loc = n.kids[3].loc
+		g.ret("rt.Null", "false")
 	}
 
 	var statics []string
@@ -1243,13 +1383,45 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 	if len(params) > 0 {
 		fmt.Fprintf(b, ", %s rt.Value", strings.Join(params, ", "))
 	}
+	args := strings.Join(params, ", ")
+	traced := fmt.Sprintf("%q", p.Name)
+	if args != "" {
+		traced += ", " + args
+	}
+	ending := ""
 	if g.suspends[p.Name] {
-		b.WriteString(") rt.Results {\nreturn in.Generator(func(suspend func(rt.Value) bool) (rt.Value, bool) {\n")
+		b.WriteString(") rt.Results {\nreturn ")
+		ending = "})\n"
+		if g.uses.trace {
+			fmt.Fprintf(b, "in.TraceResults(%q, ", p.Name)
+			ending = "})" + strings.TrimPrefix(traced, fmt.Sprintf("%q", p.Name)) + ")\n"
+		}
+		b.WriteString("in.Generator(func(suspend func(rt.Value) bool) (rt.Value, bool) {\n")
+		if args != "" {
+			fmt.Fprintf(b, "defer func() {\nif in.Unwinding() {\nin.Args(%s)\n}\n}()\n", args)
+		}
 	} else {
-		b.WriteString(") (rt.Value, bool) {\nin.Enter()\ndefer in.Leave()\n")
+		b.WriteString(") (rt.Value, bool) {\n")
+		if g.uses.trace {
+			fmt.Fprintf(b, "defer in.TraceLeave(in.TraceEnter(%s))\n", traced)
+		}
+		if args != "" {
+			fmt.Fprintf(b, "defer func() {\nif in.Unwinding() {\nin.Args(%s)\n}\nin.Leave()\n}()\n", args)
+		} else {
+			b.WriteString("defer in.Leave()\n")
+		}
+		b.WriteString("in.Enter()\n")
 	}
 	if len(vars) > 0 {
 		fmt.Fprintf(b, "var %s rt.Value\n", strings.Join(vars, ", "))
+	}
+	if g.uses.frames {
+		frame := g.frame(func(name string) string { return g.locals[name].goName })
+		if g.suspends[p.Name] {
+			fmt.Fprintf(b, "%s\n", frame)
+		} else {
+			fmt.Fprintf(b, "defer in.PopFrame(%s)\n", frame)
+		}
 	}
 	if g.saveRet {
 		b.WriteString("var ret rt.Value\nvar retOK bool\n")
@@ -1260,7 +1432,12 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 			fmt.Fprintf(b, "_ = %s\n", name)
 		}
 	}
+	var was location
 	for _, l := range g.out {
+		if l.loc.line > 0 && !sameLine(l.loc, was) {
+			was = l.loc
+			fmt.Fprintf(b, "%s%s:%d\n", lineMark, was.file, was.line)
+		}
 		text, lit, _ := strings.Cut(l.text, litEnd)
 		b.WriteString(text)
 		b.WriteByte('\n')
@@ -1274,10 +1451,22 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 			}
 		}
 	}
-	if g.suspends[p.Name] {
-		b.WriteString("})\n")
+	b.WriteString(ending + "}\n\n")
+}
+
+// frame returns a call of Frame. goName gives the Go variable for each variable of
+// the procedure.
+func (g *goGen) frame(goName func(name string) string) string {
+	p := g.proc
+	names := append(slices.Clone(p.Locals), p.Statics...)
+	s := fmt.Sprintf("in.Frame(%q, %#v", p.Name, names)
+	if names == nil {
+		s = fmt.Sprintf("in.Frame(%q, nil", p.Name)
 	}
-	b.WriteString("}\n\n")
+	for _, name := range names {
+		s += ", &" + goName(name)
+	}
+	return s + ")"
 }
 
 var (

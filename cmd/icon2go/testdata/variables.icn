@@ -1,0 +1,46 @@
+# This tests variable, name, and display where conversion needs care: statics,
+# co-expressions, suspended procedures, and references to locals.
+
+global g
+
+procedure main()
+   local a, L
+   a := 1; g := 2; L := [1, 2]
+   variable("a") := 5
+   write(a, name(a), name(g), name(L[2]), name(&pos), name(helper))
+   every variable("a" | "g") +:= 10
+   write(a, " ", g, " ", variable("nothing") | "none")
+   write(image(result()), " ", image(result2()))
+   every write(helper(1 to 2), " ", a)
+   write(@create { variable("a") := 7; a }, " ", a)
+   write(image(name(result3())))
+   variable("helper") := write
+   helper("reassigned")
+end
+
+procedure result()
+   local a
+   return variable("a") := 3
+end
+
+procedure result2()
+   local a
+   return variable("a") <- 4
+end
+
+procedure result3()
+   local a
+   g := create |@&source
+   @g
+   return (variable("a" | "g") @ g) & variable("g")
+end
+
+procedure helper(x)
+   local y
+   static s
+   initial s := 100
+   y := x * 2
+   variable("s") +:= 1
+   suspend name(y) || name(s) || name(x) || s
+   display(2, &output)
+end

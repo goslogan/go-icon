@@ -109,6 +109,14 @@ type Interp struct {
 	opArgs     [3]Value // of the operator in progress
 	resumed    transfer // to the co-expression that is being resumed
 	abandoned  abandonedList
+	unwind     *unwinding // not nil if there has been an error
+	unchecked  bool       // an operation has failed because of &error; see Check
+	at         position   // when tracing
+	returning  bool       // when tracing, the result is a procedure's last
+	frame      *goFrame   // of the current procedure, if goFrames
+	goErrorKw  bool       // see GoProgram
+	goFrames   bool
+	goLines    []GoLines
 
 	prof      *profile // nil if not profiling
 	profOut   io.Writer

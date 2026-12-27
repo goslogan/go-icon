@@ -16,11 +16,11 @@ import (
 	"github.com/spf13/pflag"
 )
 
-const usageText = "usage: icon2go [-su] [-f s] [-o dir] [-m module] [--force] file ...\n"
+const usageText = "usage: icon2go [-stu] [-f s] [-o dir] [-m module] [--force] file ...\n"
 
 type options struct {
-	silent, undeclared, force, version bool
-	features, dir, module              string
+	silent, undeclared, trace, force, version bool
+	features, dir, module                     string
 }
 
 func main() { os.Exit(run(os.Args[1:])) }
@@ -32,9 +32,10 @@ func run(args []string) int {
 	f.Usage = func() { fmt.Fprint(os.Stderr, usageText, "\n", f.FlagUsages()) }
 	f.StringVarP(&opt.dir, "output", "o", ".", "write the Go program in `dir`, which is made if necessary")
 	f.StringVarP(&opt.module, "module", "m", "", "the `path` of the Go module, if one is made (default example.com/ and the first file's name)")
-	f.BoolVar(&opt.force, "force", false, "replace a main.go that is different")
+	f.BoolVar(&opt.force, "force", false, "replace a main.go or lines.go that is different")
 	f.StringVarP(&opt.features, "features", "f", "", "enable features: `s` keeps all procedures, for string invocation")
 	f.BoolVarP(&opt.silent, "silent", "s", false, "don't say what to do next")
+	f.BoolVarP(&opt.trace, "trace", "t", false, "trace procedure calls when the program runs")
 	f.BoolVarP(&opt.undeclared, "undeclared", "u", false, "warn about undeclared identifiers")
 	f.BoolVarP(&opt.version, "version", "V", false, "print the version")
 	if err := f.Parse(args); err == pflag.ErrHelp {
@@ -76,7 +77,7 @@ func convert(names []string, opt *options) error {
 	for _, name := range names {
 		from = append(from, fmt.Sprintf("%q", filepath.Base(name)))
 	}
-	source, errs := trans.GoSource(prog, procs, "Made by icon2go from "+strings.Join(from, ", ")+".")
+	source, lines, errs := trans.GoSource(prog, procs, "Made by icon2go from "+strings.Join(from, ", ")+".", opt.trace)
 	if errs != nil {
 		for _, err := range errs[:len(errs)-1] {
 			fmt.Fprintln(os.Stderr, err)
@@ -88,6 +89,7 @@ func convert(names []string, opt *options) error {
 		Module: opt.module,
 		Name:   names[0],
 		Main:   source,
+		Files:  map[string][]byte{"lines.go": lines},
 		Force:  opt.force,
 		Silent: opt.silent,
 	})

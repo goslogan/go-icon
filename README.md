@@ -40,13 +40,23 @@ procedure. It is used in the same way as `icongo`:
 
     bin/icon2go -o hello hello.icn
 
-The result doesn't have an interpreter in it, and runs faster. **This is
-unfinished**: `icon2go` says so if a program uses something that it can't convert
-yet. That is `&error`, `&trace`, `&line`, `&file`, and the functions `display`,
-`name`, and `variable`. Run-time errors are reported without the line number and
-traceback. It needs the source of the files that the program links, not their
-ucode. It looks for them beside the program and in the directories of `LPATH` and
-`IPATH`.
+The result doesn't have an interpreter in it, and runs faster. `main.go` has the
+program, and `lines.go` says which lines of the Icon program it came from, so that
+error messages can. After changing `main.go`, run-time errors in the functions
+that have changed can give the wrong lines; without `lines.go`, they give none.
+
+`icon2go` needs the source of the files that the program links, not their ucode. It
+looks for them beside the program and in the directories of `LPATH` and `IPATH`.
+There are some differences from `iconx`:
+
+- `TRACE` works only if the program mentions `&trace`, or was converted with `-t`,
+  because tracing needs extra code. `&error` also makes the code longer, and the
+  functions `display`, `name`, and `variable` make it slower.
+- `"display"(1)` and the like, which call those functions by name, work only if the
+  program also mentions one of them as usual.
+- An error in an expression that is spread over several lines is reported at the
+  line that has the operator. `iconx`, like C Icon, sometimes gives a later one.
+- There is no debugger. Use `iconx -d` before converting the program.
 
 `IPATH` and `LPATH` say where to look for linked ucode files and for `$include`
 files, after the current directory. The `lib` directory next to `bin` is searched
@@ -148,7 +158,8 @@ and with `CompileFiles`, those that the source files are in.
 - `internal/gosrc`: what `icongo` and `icon2go` have in common
 - `runner`: runs the programs that `icongo` embeds
 - `compiled`: what the Go code that `icon2go` writes needs. It is a thin layer over
-  `internal/rt/compiled.go`.
+  `internal/rt/compiled.go`. `internal/rt/goframes.go` makes error messages and
+  traces for them.
 - `cmd`: the commands
 
 ## Tests
@@ -164,8 +175,8 @@ there, run C `icont -c prog.icn`, and save the output of the C version (standard
 output and standard error together) as `prog.std`. Input, if any, goes in
 `prog.dat`.
 
-The test of `icon2go` converts and builds the same programs, apart from those that it
-can't convert yet, and the ones in `cmd/icon2go/testdata`.
+The test of `icon2go` converts and builds the same programs, and the ones in
+`cmd/icon2go/testdata`.
 
 `internal/trans/testdata/errors.txt` has incorrect programs and the messages that
 C `icont` gives for them. `tpp.icn` is Icon's own test of the preprocessor.

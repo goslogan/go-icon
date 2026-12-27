@@ -152,20 +152,33 @@ type Project struct {
 	Name   string // the Icon source file, for making up a module path
 	Main   []byte // contents of main.go
 	Files  map[string][]byte
-	Force  bool // replace a main.go that is different
+	Force  bool // replace Go files that are different
 	Silent bool // don't say what to do next
 }
 
 // Write writes a Go program. It checks for files that it shouldn't replace
 // before it writes anything.
 func Write(p Project) error {
-	mainFile := filepath.Join(p.Dir, "main.go")
-	if old, err := os.ReadFile(mainFile); err == nil {
-		if !bytes.Equal(old, p.Main) && !p.Force {
-			return fmt.Errorf("%s already exists, and is different; use --force to replace it", mainFile)
+	check := func(name string, b []byte) error {
+		name = filepath.Join(p.Dir, name)
+		if old, err := os.ReadFile(name); err == nil {
+			if !bytes.Equal(old, b) && !p.Force {
+				return fmt.Errorf("%s already exists, and is different; use --force to replace it", name)
+			}
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return err
 		}
-	} else if !errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err := check("main.go", p.Main); err != nil {
 		return err
+	}
+	for name, b := range p.Files {
+		if strings.HasSuffix(name, ".go") {
+			if err := check(name, b); err != nil {
+				return err
+			}
+		}
 	}
 	goMod, err := findGoMod(p.Dir)
 	if err != nil {

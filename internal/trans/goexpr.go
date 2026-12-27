@@ -27,9 +27,6 @@ var comparisons = map[int]string{
 func (g *goGen) identifier(n *node) operand {
 	s := g.symbol(n.str)
 	if s.global != nil {
-		if s.global.Kind == ucode.GlobalBuiltin && unconverted[s.global.Name] {
-			g.unsupported(n, "the function "+s.global.Name)
-		}
 		s.global.varUsed = true
 	}
 	return operand{code: s.goName, variable: true, local: s.local}
@@ -41,9 +38,20 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 	g.inExpr++
 	defer func() { g.inExpr-- }()
 	kids := n.kids
-	// give passes on a new value.
-	give := func(format string, args ...any) {
-		g.result(operand{code: fmt.Sprintf(format, args...), compound: true}, w, k)
+	if hasLocation(n) {
+		// What k writes belongs to the expression that this is part of.
+		outer, after := g.loc, k
+		g.loc = n.loc
+		k = func(o operand) {
+			if o.compound && !sameLine(n.loc, outer) {
+				o = g.hold(o)
+			}
+			loc := g.loc
+			g.loc = outer
+			after(o)
+			g.loc = loc
+		}
+		defer func() { g.loc = outer }()
 	}
 	asRef := w >= wantLate
 	partWant := max(w, wantValue) // of an operand that the result can be part of
@@ -142,6 +150,13 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 		op := kids[0].val
 		g.operands(kids[1:], []want{partWant, wantValue, wantValue}, func(v []operand) {
 			i, j := v[1].value(), v[2].value()
+			part := func(j string) {
+				if asRef {
+					g.maybe(fmt.Sprintf("in.SectionRef(%s, %s, %s)", g.partOf(v[0], w), i, j), true, w, k)
+				} else {
+					g.maybe(fmt.Sprintf("in.Section(%s, %s, %s)", v[0].value(), i, j), false, w, k)
+				}
+			}
 			if op != tokCOLON {
 				v[1] = g.hold(v[1])
 				i = v[1].value()
@@ -149,13 +164,10 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 				if op == tokMCOLON {
 					f = "Sub"
 				}
-				j = fmt.Sprintf("in.%s(%s, %s)", f, i, j)
+				g.give(fmt.Sprintf("in.%s(%s, %s)", f, i, j), false, wantValue, func(o operand) { part(o.code) })
+				return
 			}
-			if asRef {
-				g.maybe(fmt.Sprintf("in.SectionRef(%s, %s, %s)", g.partOf(v[0], w), i, j), true, w, k)
-			} else {
-				g.maybe(fmt.Sprintf("in.Section(%s, %s, %s)", v[0].value(), i, j), false, w, k)
-			}
+			part(j)
 		})
 	case nField:
 		id, ok := g.fields[kids[1].str]
@@ -166,14 +178,10 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 		field += " /* " + kids[1].str + " */"
 		g.values(func(v []operand) {
 			if asRef {
-				g.result(operand{code: fmt.Sprintf("in.FieldRef(%s, %s)", v[0].value(), field), ref: true, compound: true}, w, k)
+				g.give(fmt.Sprintf("in.FieldRef(%s, %s)", v[0].value(), field), true, w, k)
 				return
 			}
-			o := operand{code: fmt.Sprintf("in.Field(%s, %s)", v[0].value(), field), compound: true}
-			if w == wantNone {
-				g.emit("%s", o.code) // it might be an error
-			}
-			g.result(o, w, k)
+			g.give(fmt.Sprintf("in.Field(%s, %s)", v[0].value(), field), false, w, k)
 		}, kids[0])
 	case nTo:
 		g.values(func(v []operand) { g.each("in.To("+valueList(v)+")", false, w, k) }, kids...)
@@ -185,7 +193,7 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 			if w == wantNone {
 				g.emit("in.List(%s)", valueList(v)) // lists are numbered
 			}
-			give("in.List(%s)", valueList(v))
+			g.result(operand{code: "in.List(" + valueList(v) + ")", compound: true}, w, k)
 		}, list...)
 
 	case nInvok:
@@ -309,12 +317,30 @@ func (g *goGen) returned(target *node, w want, k func(operand)) func(operand) {
 	if w != wantRet {
 		return k
 	}
+	if g.uses.variable {
+		return derefLocals(g.allLocals(), k) // any of them could be meant
+	}
 	var locals []string
 	g.variables(target, true, func(n *node) {
 		if s := g.symbol(n.str); s.local && !slices.Contains(locals, "&"+s.goName) {
 			locals = append(locals, "&"+s.goName)
 		}
 	})
+	return derefLocals(locals, k)
+}
+
+// allLocals returns references to all the local variables of the procedure.
+func (g *goGen) allLocals() []string {
+	var list []string
+	for _, name := range g.proc.Locals {
+		list = append(list, "&"+g.locals[name].goName)
+	}
+	return list
+}
+
+// derefLocals returns a function that dereferences references to local variables
+// before it calls k.
+func derefLocals(locals []string, k func(operand)) func(operand) {
 	if locals == nil {
 		return k
 	}
@@ -363,11 +389,7 @@ func (g *goGen) binary(op int, a, b operand, w want, k func(operand)) {
 	c := comparisons[op]
 	if c == "" {
 		f := arithmetic[binaryOps[op]]
-		o := operand{code: fmt.Sprintf("in.%s(%s, %s)", f, a.value(), b.value()), compound: true}
-		if w == wantNone {
-			g.emit("%s", o.code) // it might be an error
-		}
-		g.result(o, w, k)
+		g.give(fmt.Sprintf("in.%s(%s, %s)", f, a.value(), b.value()), false, w, k)
 		return
 	}
 	same := strings.HasSuffix(c, "Same")
@@ -433,19 +455,10 @@ func (g *goGen) unary(ops []string, n *node, w want, k func(operand)) {
 	case "value":
 		arg(wantValue, func(o operand) { g.result(operand{code: o.value(), compound: true}, w, k) })
 	case "refresh":
-		arg(wantValue, func(o operand) {
-			if w == wantNone {
-				g.emit("in.Refresh(%s)", o.value())
-			}
-			g.result(operand{code: "in.Refresh(" + o.value() + ")", compound: true}, w, k)
-		})
+		arg(wantValue, func(o operand) { g.give("in.Refresh("+o.value()+")", false, w, k) })
 	default:
 		arg(wantValue, func(o operand) {
-			r := operand{code: fmt.Sprintf("in.%s(%s)", arithmetic[op], o.value()), compound: true}
-			if w == wantNone {
-				g.emit("%s", r.code)
-			}
-			g.result(r, w, k)
+			g.give(fmt.Sprintf("in.%s(%s)", arithmetic[op], o.value()), false, w, k)
 		})
 	}
 }
@@ -456,8 +469,10 @@ func (g *goGen) keywordExpr(n *node, w want, k func(operand)) {
 	case name == "fail":
 	case name == "null":
 		g.result(operand{code: "rt.Null"}, w, k)
-	case name == "line" || name == "file" || name == "trace" || name == "error":
-		g.unsupported(n, "&"+name)
+	case name == "line":
+		g.result(operand{code: fmt.Sprintf("rt.Int(%d)", n.loc.line)}, w, k)
+	case name == "file":
+		g.result(operand{code: fmt.Sprintf("rt.Str(%q)", n.loc.file)}, w, k)
 	case w == wantNone && (keywordVars[name] != "" || keywordConsts[name] || keywordValues[name]):
 		k(operand{})
 	case keywordVars[name] != "":
@@ -472,9 +487,6 @@ func (g *goGen) keywordExpr(n *node, w want, k func(operand)) {
 		g.maybe(fmt.Sprintf("in.Keyword(%q)", name), true, w, k)
 	}
 }
-
-// unconverted lists functions that look at the variables of procedures.
-var unconverted = map[string]bool{"display": true, "name": true, "variable": true}
 
 func (g *goGen) invocation(n *node, w want, k func(operand)) {
 	f, args := n.kids[0], argList(n.kids[1])
@@ -494,6 +506,9 @@ func (g *goGen) invocation(n *node, w want, k func(operand)) {
 	p := g.callee(f)
 	if p == nil {
 		// It might be an integer, or a function that needs references.
+		if w == wantRet && g.uses.variable {
+			k = derefLocals(g.allLocals(), k)
+		}
 		wants := make([]want, len(args)+1)
 		wants[0] = wantValue
 		for i := range args {
@@ -512,10 +527,31 @@ func (g *goGen) invocation(n *node, w want, k func(operand)) {
 		return
 	}
 
-	if p.Kind == ucode.GlobalBuiltin && unconverted[p.Name] {
-		g.unsupported(n, "the function "+p.Name)
-	}
 	p.callUsed = true
+	if p.Kind == ucode.GlobalBuiltin && (p.Name == "name" || p.Name == "variable") {
+		wants := make([]want, len(args))
+		for i := range wants {
+			if i == 0 {
+				wants[i] = wantValue
+				if p.Name == "name" {
+					wants[i] = wantRef
+				}
+			}
+		}
+		if p.Name == "variable" && w == wantRet {
+			k = derefLocals(g.allLocals(), k)
+		}
+		g.operands(args, wants, func(v []operand) {
+			s := ""
+			if len(v) > 0 && p.Name == "name" {
+				s = ", " + v[0].reference()
+			} else if len(v) > 0 {
+				s = ", " + v[0].value()
+			}
+			g.maybe("in.Call("+p.callName+s+")", p.Name == "variable", w, k)
+		})
+		return
+	}
 	if p.Kind != ucode.GlobalProc {
 		g.values(func(v []operand) {
 			call := "in.Call"
@@ -577,6 +613,10 @@ func (g *goGen) invocation(n *node, w want, k func(operand)) {
 func (g *goGen) scan(subject string, n *node, w want, k func(operand)) {
 	env := g.name("scan")
 	g.emit("%s := in.Scan(%s)", env, subject)
+	if g.uses.errorKw {
+		g.open("if _, ok := in.Check(rt.Null); ok")
+		defer g.close("")
+	}
 	inner := w
 	if w == wantValue {
 		inner = wantLate // it might be &subject itself, which means the outer one
@@ -641,6 +681,13 @@ func (g *goGen) create(n *node, w want, k func(operand)) {
 		}
 	}
 	mentions(n.kids[0])
+	nargs := g.proc.NArgs()
+	for i, name := range g.proc.Locals {
+		// The arguments are needed for tracebacks.
+		if s := g.locals[name].goName; (i < nargs || g.uses.frames) && !slices.Contains(vars, s) {
+			vars = append(vars, s)
+		}
+	}
 
 	lits, loops, scans, root := g.lits, g.loops, g.scans, g.root
 	g.lits, g.loops, g.scans, g.root = nil, nil, nil, n
@@ -651,6 +698,9 @@ func (g *goGen) create(n *node, w want, k func(operand)) {
 			g.emit("return")
 			g.close("")
 		})
+		if g.uses.trace {
+			g.at()
+		}
 	})
 	g.depth -= 2
 	g.lits, g.loops, g.scans, g.root = lits, loops, scans, root
@@ -676,6 +726,20 @@ func (g *goGen) create(n *node, w want, k func(operand)) {
 		}
 	}
 	g.open("return func(yield func(rt.Value) bool)")
+	if nargs > 0 {
+		var args []string
+		for _, name := range g.proc.Locals[:nargs] {
+			args = append(args, g.locals[name].goName)
+		}
+		g.open("defer func()")
+		g.open("if in.Unwinding()")
+		g.emit("in.Args(%s)", strings.Join(args, ", "))
+		g.close("")
+		g.close("()")
+	}
+	if g.uses.frames {
+		g.emit("%s", g.frame(func(name string) string { return g.locals[name].goName }))
+	}
 	g.out = append(g.out, l...)
 	g.close("")
 	t = strings.TrimSuffix(t, " := ")

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strconv"
 
 	"github.com/goslogan/go-icon/internal/rt"
 )
@@ -26,6 +27,8 @@ type (
 	Program = rt.GoProgram
 	// Global is a global variable.
 	Global = rt.GoGlobal
+	// Lines says which lines of an Icon procedure its code comes from.
+	Lines = rt.GoLines
 )
 
 // Null is the null value.
@@ -89,14 +92,23 @@ func Record(name string, fields []string, ids []int) *Proc { return rt.NewGoReco
 // Builtin returns a built-in function.
 func Builtin(name string) *Proc { return rt.Builtin(name) }
 
+// LinesOf says where the code of a procedure came from. f is the Go function, name
+// and file are the Icon procedure and its source file, and lines has the lines.
+func LinesOf(f any, name, file, lines string) Lines {
+	return Lines{Func: f, Name: name, File: file, Lines: lines}
+}
+
 // Main runs a program with the arguments and standard files of the process, and
 // returns its exit status.
 func Main(p *Program) int {
+	// If the program doesn't use &trace, this has no effect.
+	trace, _ := strconv.ParseInt(os.Getenv("TRACE"), 10, 64)
 	status, err := rt.RunGo(p, rt.Config{
 		Stdin:  os.Stdin,
 		Stdout: os.Stdout,
 		Stderr: os.Stderr,
 		Name:   os.Args[0],
+		Trace:  trace,
 	}, os.Args[1:])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%s: %v\n", os.Args[0], err)

@@ -3,23 +3,17 @@ package main
 import (
 	"bytes"
 	"errors"
+	"go/format"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/goslogan/go-icon/internal/gosrc"
 	"github.com/goslogan/go-icon/internal/trans"
 )
-
-// unsupported lists the test programs that can't be converted yet.
-var unsupported = strings.Fields(`
-	coexpr edge1 edge2 edge3 endetab errkwds errors large lgint nargs optimize overflow tracer
-	transmit
-`)
 
 // TestPrograms converts the interpreter's test programs, and compares their
 // output with that of the C implementation. They are built together, as commands
@@ -48,15 +42,7 @@ func TestPrograms(t *testing.T) {
 	var converted []string
 	for _, file := range files {
 		name := strings.TrimSuffix(filepath.Base(file), ".icn")
-		src, err := convertFile(file)
-		if slices.Contains(unsupported, name) {
-			if err == nil {
-				t.Errorf("%s can be converted now", name)
-			} else if !strings.Contains(err.Error(), "can't be converted yet") {
-				t.Errorf("%s: %v", name, err)
-			}
-			continue
-		}
+		src, lines, err := convertFile(file)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -66,6 +52,12 @@ func TestPrograms(t *testing.T) {
 		}
 		if err := os.WriteFile(filepath.Join(dir, name, "main.go"), src, 0o666); err != nil {
 			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name, "lines.go"), lines, 0o666); err != nil {
+			t.Fatal(err)
+		}
+		if b, err := format.Source(src); err != nil || !bytes.Equal(b, src) {
+			t.Errorf("%s: gofmt would change the source (%v)", name, err)
 		}
 		converted = append(converted, strings.TrimSuffix(file, ".icn"))
 	}
@@ -113,13 +105,23 @@ func TestPrograms(t *testing.T) {
 	}
 }
 
-func convertFile(name string) ([]byte, error) {
-	prog, procs, err := gosrc.Compile([]string{name}, gosrc.Options{Source: true})
+// convertFile converts a file from its own directory, because error messages have
+// the name that it is given.
+func convertFile(name string) (source, lines []byte, err error) {
+	old, err := os.Getwd()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	src, errs := trans.GoSource(prog, procs, "Made by icon2go.")
-	return src, errors.Join(errs...)
+	if err := os.Chdir(filepath.Dir(name)); err != nil {
+		return nil, nil, err
+	}
+	defer os.Chdir(old)
+	prog, procs, err := gosrc.Compile([]string{filepath.Base(name)}, gosrc.Options{Source: true})
+	if err != nil {
+		return nil, nil, err
+	}
+	source, lines, errs := trans.GoSource(prog, procs, "Made by icon2go.", false)
+	return source, lines, errors.Join(errs...)
 }
 
 func firstDifference(got, want []byte) string {
@@ -171,35 +173,29 @@ end
 			t.Fatalf("go %v: %v\n%s", args, err, out)
 		}
 	}
+	cmd := exec.Command(filepath.Join(dir, "prog.exe"), "exit")
+	cmd.Env = append(os.Environ(), "TRACE=-1") // has no effect without -t
+	if out, _ := cmd.CombinedOutput(); string(out) != "1exit\n" {
+		t.Errorf("with TRACE: %q", out)
+	}
+	prog, helper := filepath.Join(src, "prog.icn"), filepath.Join(src, "helper.icn")
 	for _, test := range []struct {
-		arg, want string
+		arg, want string // want is the start of the output
 		status    int
 	}{
 		{"exit", "1exit\n", 3},
-		{"deep", "1deep\n\nRun-time error 301\nevaluation stack overflow\n", 1},
-		{"error", "1error\n\nRun-time error 102\nnumeric expected\noffending value: \"x\"\n", 1},
+		{"deep", "1deep\n\nRun-time error 301\nFile " + prog + "; Line 8\nevaluation stack overflow\nTraceback:\nmain(list_1 = [\"deep\"])\n" +
+			"deep(1) from line 4 in " + prog + "\ndeep(2) from line 8 in " + prog + "\n", 1},
+		{"error", "1error\n\nRun-time error 102\nFile " + helper + "; Line 1\nnumeric expected\noffending value: \"x\"\nTraceback:\n" +
+			"main(list_1 = [\"error\"])\nhelper(\"x\") from line 5 in " + prog + "\n{\"x\" + 1} from line 1 in " + helper + "\n", 1},
 	} {
 		cmd := exec.Command(filepath.Join(dir, "prog.exe"), test.arg)
 		out, _ := cmd.CombinedOutput()
-		if string(out) != test.want || cmd.ProcessState.ExitCode() != test.status {
-			t.Errorf("%s: got %q, status %d; want %q, status %d", test.arg, out, cmd.ProcessState.ExitCode(), test.want, test.status)
+		if len(out) > 1000 {
+			out = out[:1000]
 		}
-	}
-}
-
-func TestUnsupported(t *testing.T) {
-	name := filepath.Join(t.TempDir(), "p.icn")
-	for code, want := range map[string]string{
-		"&error := 1":    "&error",
-		"x := &line":     "&line",
-		"display()":      "the function display",
-		"every !name(x)": "the function name",
-		"x := variable":  "the function variable",
-	} {
-		write(t, name, "procedure main(); local x; "+code+"; end\n")
-		if _, err := convertFile(name); err == nil || !strings.Contains(err.Error(), "Line 1 # "+want) ||
-			!strings.Contains(err.Error(), "can't be converted yet") {
-			t.Errorf("%s: %v", code, err)
+		if !strings.HasPrefix(string(out), test.want) || cmd.ProcessState.ExitCode() != test.status {
+			t.Errorf("%s: got %q, status %d; want %q, status %d", test.arg, out, cmd.ProcessState.ExitCode(), test.want, test.status)
 		}
 	}
 }
@@ -214,7 +210,7 @@ func TestLink(t *testing.T) {
 	write(t, filepath.Join(lib, "p2.icn"), "procedure three(); end\n")
 	t.Setenv("LPATH", "")
 	t.Setenv("IPATH", lib)
-	src, err := convertFile(filepath.Join(dir, "p.icn"))
+	src, _, err := convertFile(filepath.Join(dir, "p.icn"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +220,7 @@ func TestLink(t *testing.T) {
 		}
 	}
 	os.Remove(filepath.Join(lib, "p2.icn"))
-	if _, err := convertFile(filepath.Join(dir, "p.icn")); err == nil || !strings.Contains(err.Error(), "cannot resolve reference to file 'p2.u1'") {
+	if _, _, err := convertFile(filepath.Join(dir, "p.icn")); err == nil || !strings.Contains(err.Error(), "cannot resolve reference to file 'p2.u1'") {
 		t.Errorf("a missing file: %v", err)
 	}
 }

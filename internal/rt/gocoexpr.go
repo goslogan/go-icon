@@ -26,6 +26,9 @@ type goCoexpr struct {
 	next   func() (transfer, bool) // resumes it, once it has started
 	yield  func(transfer) bool     // leaves it
 	active bool                    // it is current, or waiting for one that it resumed
+	origin []uintptr               // the Go call stack when it was created
+	proc   string                  // the procedure that created it, when tracing
+	at     position                // that it ended at, when tracing
 	done   bool
 }
 
@@ -41,7 +44,12 @@ type transfer struct {
 // the local variables.
 func (in *Interp) Create(body func(vars []Value) Results, vars ...Value) Value {
 	in.coexprSer++
-	return Value{&Coexpr{id: in.coexprSer, compiled: goCoexpr{vars: vars, body: body}}, 0}
+	c := goCoexpr{vars: vars, body: body, proc: in.at.proc}
+	// This is enough to find out where the procedure was called from, unless there
+	// are many generators in it.
+	var pcs [24]uintptr
+	c.origin = append(c.origin, pcs[:runtime.Callers(2, pcs[:])]...)
+	return Value{&Coexpr{id: in.coexprSer, compiled: c}, 0}
 }
 
 // Refresh performs ^x.
@@ -53,9 +61,12 @@ func (in *Interp) Refresh(x Value) Value {
 func (in *Interp) Activate(v, x Value) (Value, bool) {
 	c, ok := x.ref.(*Coexpr)
 	if !ok {
-		return in.outcome(in.err(118, x))
+		in.err(118, x)
+		in.compiledError(ucode.OpCoact, []Value{Null, v, x}, -1)
+		return Null, false
 	}
 	c.pushActivator(in.cur)
+	in.traceTransfer(c, v, "@")
 	return in.transfer(transfer{to: c, v: v})
 }
 
@@ -69,13 +80,19 @@ func (in *Interp) transfer(t transfer) (Value, bool) {
 			return t.v, !t.failed
 		case to.compiled.done:
 			t = transfer{to: to.popActivator(), failed: true}
+			self, at := in.cur, in.at
+			in.cur, in.at = to, to.compiled.at
+			in.traceTransfer(t.to, Null, "failed")
+			in.cur, in.at = self, at
 		case to.compiled.active || to == in.main:
 			// It is waiting, directly or not, for this one.
+			frame, at := in.frame, in.at
 			in.cur.compiled.active = false
 			if !in.cur.compiled.yield(t) {
 				panic(abandoned{})
 			}
 			t = in.resumed
+			in.frame, in.at = frame, at
 		default:
 			if to.compiled.next == nil {
 				in.stopAbandoned()
@@ -83,28 +100,49 @@ func (in *Interp) transfer(t transfer) (Value, bool) {
 				to.compiled.next, stop = iter.Pull(in.coroutine(to.compiled.body, to.compiled.vars))
 				runtime.AddCleanup(to, in.abandoned.add, stop) // a stop that isn't needed is harmless
 			}
-			self := in.cur
+			self, frame, at := in.cur, in.frame, in.at
+			in.frame, in.at.proc = nil, to.compiled.proc
 			to.compiled.active = true
 			in.cur, in.resumed = to, t
 			var ok bool
 			if t, ok = to.compiled.next(); !ok {
 				to.compiled.active, to.compiled.done = false, true
 				t = transfer{to: to.popActivator(), failed: true}
+				to.compiled.at = in.at
+				in.traceTransfer(t.to, Null, "failed")
 			}
-			in.cur = self
+			in.cur, in.frame, in.at = self, frame, at
 		}
 	}
 }
 
-// coroutine runs a co-expression from the start.
+// coroutine runs a co-expression from the start. Tracebacks depend on its name.
+//
+//go:noinline
 func (in *Interp) coroutine(body func([]Value) Results, vars []Value) iter.Seq[transfer] {
 	return func(yield func(transfer) bool) {
-		defer func() { in.abandoned.running-- }()
+		defer func() {
+			in.abandoned.running--
+			if in.unwind != nil {
+				in.unwind.left()
+				in.unwind.done = true // the traceback ends here
+			}
+		}()
 		in.cur.compiled.yield = yield
 		for v := range body(append([]Value(nil), vars...)) {
 			in.cur.size++
-			in.transfer(transfer{to: in.cur.popActivator(), v: v})
+			to := in.cur.popActivator()
+			in.traceTransfer(to, v, "returned")
+			in.transfer(transfer{to: to, v: v})
 		}
+	}
+}
+
+func (in *Interp) traceTransfer(to *Coexpr, v Value, how string) {
+	if in.trace != 0 {
+		in.trace--
+		in.traceAt(in.at.file, in.at.line)
+		in.showSwitch(in.at.proc, in.cur, to, v, how)
 	}
 }
 
@@ -145,7 +183,7 @@ func (in *Interp) stopAbandoned() {
 		a.limit = 2 * a.running // until the list has been filled
 	}
 	in.abandoned.running++
-	level := in.level
+	level, at, frame := in.level, in.at, in.frame
 	for _, stop := range list {
 		func() {
 			defer func() {
@@ -156,5 +194,5 @@ func (in *Interp) stopAbandoned() {
 			stop()
 		}()
 	}
-	in.level = level
+	in.level, in.at, in.frame = level, at, frame
 }

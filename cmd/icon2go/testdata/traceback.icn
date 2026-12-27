@@ -1,0 +1,31 @@
+# This tests what an error message says when the error is in a generator, in a
+# co-expression, while other procedures are suspended.
+
+procedure main()
+   local c
+   every outer(1 to 2, "unused")
+end
+
+procedure outer(n, x)
+   local c
+   x := [n, "changed"]
+   if n = 1 then return
+   every idle(n) do c := create inner(n, idle(3))
+   every idle(4) do @c
+end
+
+procedure idle(n)
+   suspend n
+   suspend &null
+end
+
+procedure inner(a, b)
+   every idle(b) & deeper(a + b)
+end
+
+procedure deeper(n)
+   "subject" ? {
+      if n > 0 then suspend deeper(n - 1)
+      write(&pos + "ten")
+      }
+end
