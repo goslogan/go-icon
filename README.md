@@ -20,6 +20,21 @@ Each option also has a long form; `icont --help` lists them.
 It doesn't need the other two. `icont` does the same if it is called `icon`, for
 example through a symbolic link.
 
+`icongo` turns an Icon program into the source of a Go program, in the current
+directory or the one that `-o` names:
+
+    bin/icongo -o hello hello.icn
+    cd hello
+    go mod tidy
+    go build                        # makes hello
+
+The result is a single executable file that needs neither Icon nor any other file.
+It has the interpreter in it, with the compiled program and everything that it
+links. As usual with Go, setting `GOOS` and `GOARCH` builds it for another system.
+If the directory is already part of a Go module, `icongo` leaves `go.mod` alone,
+and says how to add what is needed. After changing the Icon program, run `icongo`
+again.
+
 `IPATH` and `LPATH` say where to look for linked ucode files and for `$include`
 files, after the current directory. The `lib` directory next to `bin` is searched
 last. This repository doesn't include the Icon program library; to use an existing
@@ -95,7 +110,9 @@ and with `CompileFiles`, those that the source files are in.
   when it is loaded, and `host.go` has calls between Go and Icon. All state is in
   an `Interp`.
 - `internal/command`: what the commands have in common
-- `cmd/icont`, `cmd/iconx`: the commands
+- `internal/icont`: the `icont` and `icon` commands
+- `runner`: runs the programs that `icongo` embeds
+- `cmd`: the commands
 
 ## Tests
 
