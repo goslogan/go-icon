@@ -1,4 +1,4 @@
-package main
+package icont
 
 import (
 	"bytes"
@@ -11,10 +11,11 @@ import (
 	"testing"
 )
 
-// The tests run this test binary as if it were icont.
+// The tests run this test binary as if it were icont, or icon if it is called
+// cmd/icon.
 func TestMain(m *testing.M) {
 	if os.Getenv("ICONT_TEST_MAIN") != "" {
-		main()
+		os.Exit(Main(os.Args, os.Args[0] == "cmd/icon"))
 	}
 	os.Exit(m.Run())
 }
@@ -39,7 +40,8 @@ func icont(t *testing.T) (dir string, run func(stdin, name string, args ...strin
 	return dir, func(stdin, name string, args ...string) string {
 		t.Helper()
 		cmd := &exec.Cmd{Path: exe, Args: append([]string{name}, args...), Dir: dir}
-		cmd.Env = append(os.Environ(), "ICONT_TEST_MAIN=1")
+		// The race detector would make each command wait for a second at its end.
+		cmd.Env = append(os.Environ(), "ICONT_TEST_MAIN=1", "GORACE=atexit_sleep_ms=0")
 		return output(t, cmd, stdin)
 	}
 }
@@ -158,6 +160,20 @@ func TestOptions(t *testing.T) {
 	}
 }
 
+// TestIcon checks that the icon command doesn't depend on its name.
+func TestIcon(t *testing.T) {
+	dir, run := icont(t)
+	for _, name := range []string{"cmd/icon", "icon", "bin/icon.exe"} {
+		expect(t, run("", name, "hello.icn", "-V"), "Hello, -V.\n")
+		expect(t, run(hello, name, "-", "d"), "Hello, d.\n")
+		expect(t, run("", name, "-P", hello, "e"), "Hello, e.\n")
+		expect(t, run("", name, "nosuch.icn"), "icon: cannot open: nosuch.icn\n[exit status 1]")
+		expect(t, run("", name, "-q"), "icon: unknown shorthand flag: 'q' in -q\n"+usageText+"[exit status 1]")
+		expect(t, run("", name), usageText+"[exit status 1]")
+	}
+	files(t, dir)
+}
+
 func TestFailures(t *testing.T) {
 	dir, run := icont(t)
 	write(t, filepath.Join(dir, "bad.icn"), "procedure main(); )(; end\n")
@@ -187,7 +203,7 @@ func TestExecutable(t *testing.T) {
 	}
 	dir, run := icont(t)
 	iconx := filepath.Join(dir, "iconx")
-	if out, err := exec.Command("go", "build", "-o", iconx, "../iconx").CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "build", "-o", iconx, "../../cmd/iconx").CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	expect(t, run("", "icont", "-s", "hello"), "")
