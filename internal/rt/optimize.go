@@ -488,10 +488,6 @@ func needsOnlyValue(code []instr, pc int) bool {
 // optimize sets p.plain and p.code, given the code as it was linked.
 // If the program can be interrupted, there is a check in each loop.
 func (p *Proc) optimize(code []instr, interruptible bool) {
-	for pc := range code {
-		code[pc].next = int32(pc) + 1
-		code[pc].fail = -1
-	}
 	code = elideMarks(code)
 	if interruptible {
 		code = checkLoops(code)

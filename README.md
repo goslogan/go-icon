@@ -41,6 +41,23 @@ last. This repository doesn't include the Icon program library; to use an existi
 one, set `IPATH` to its directory of ucode files. Setting `TRACE=-1` turns on
 tracing.
 
+### Debugging
+
+`iconx -d` runs a program in a debugger. It needs no special compilation, only the
+source files if you want to see them:
+
+    icont prog.icn
+    iconx -d prog [args...]
+
+It stops at the start of `main`. `help` lists the commands: the main ones are
+`step`, `next`, `break`, `continue`, `print`, and `variables`, and one letter is
+enough for most. `print` takes any Icon expression, which can use and change the
+variables of the program and call its procedures; so does the condition in
+`break 12 if x > 3`. Interrupting the program with Control-C stops it in the
+debugger, and so does a run-time error, after which you can still look around.
+
+Commands come from the terminal, or from the file that `--commands` names.
+
 Not done yet:
 
 - graphics, `loadfunc`, `fattrib`, and the keyboard functions
@@ -111,6 +128,8 @@ and with `CompileFiles`, those that the source files are in.
   an `Interp`.
 - `internal/command`: what the commands have in common
 - `internal/icont`: the `icont` and `icon` commands
+- `internal/debug`: the debugger's commands. `internal/rt/debug.go` has what they
+  need from the interpreter.
 - `runner`: runs the programs that `icongo` embeds
 - `cmd`: the commands
 

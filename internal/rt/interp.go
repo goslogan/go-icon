@@ -6,6 +6,7 @@ import (
 	"io"
 	"maps"
 	"math/big"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -25,6 +26,9 @@ type Config struct {
 	// Profile receives a profile when the program ends, if the program was
 	// linked for profiling.
 	Profile io.Writer
+
+	// Debug, if not nil, controls the program.
+	Debug *Debugger
 
 	// These are for programs that are part of another one.
 
@@ -95,6 +99,8 @@ type Interp struct {
 	result  Value
 	yielded bool             // there is a result
 	capture *strings.Builder // where diag writes, if not nil
+
+	debug *Debugger // nil if not debugging
 
 	prof      *profile // nil if not profiling
 	profOut   io.Writer
@@ -198,9 +204,22 @@ func New(p *ucode.Program, cfg Config) (*Interp, error) {
 	in.globals = make([]Value, len(p.Globals))
 	procs := make([]*Proc, len(p.Procs))
 	for i, up := range p.Procs {
-		pr, err := in.loadProc(up)
+		pr, err := in.loadProc(up, func(pc int) *Value {
+			switch c := up.Code[pc]; c.Op {
+			case ucode.OpGlobal:
+				return &in.globals[c.A]
+			case ucode.OpStatic:
+				return &in.statics[c.A]
+			}
+			return nil
+		})
 		if err != nil {
 			return nil, err
+		}
+		if cfg.Debug != nil {
+			pr.code = slices.Clone(pr.plain) // attach adds to it
+		} else {
+			pr.optimize(pr.plain, in.hosted)
 		}
 		procs[i] = pr
 	}
@@ -217,10 +236,16 @@ func New(p *ucode.Program, cfg Config) (*Interp, error) {
 			in.globals[i] = Value{in.builtins[g.Name], 0}
 		}
 	}
+	if cfg.Debug != nil {
+		in.debug = cfg.Debug
+		in.debug.attach(in)
+	}
 	return in, nil
 }
 
-func (in *Interp) loadProc(up *ucode.Proc) (*Proc, error) {
+// loadProc makes a procedure whose code, in Proc.plain, isn't optimized yet.
+// variable returns the global or static variable that an instruction refers to.
+func (in *Interp) loadProc(up *ucode.Proc, variable func(pc int) *Value) (*Proc, error) {
 	p := &Proc{
 		name:    up.Name,
 		nparam:  up.NParam,
@@ -258,17 +283,15 @@ func (in *Interp) loadProc(up *ucode.Proc) (*Proc, error) {
 	}
 	code := make([]instr, len(up.Code))
 	for i, c := range up.Code {
-		code[i] = instr{op: c.Op, a: c.A}
+		code[i] = instr{op: c.Op, a: c.A, fail: -1, next: int32(i) + 1}
 		switch c.Op {
 		case ucode.OpConst, ucode.OpKeywd:
 			code[i].p = &p.consts[c.A]
-		case ucode.OpGlobal:
-			code[i].p = &in.globals[c.A]
-		case ucode.OpStatic:
-			code[i].p = &in.statics[c.A]
+		case ucode.OpGlobal, ucode.OpStatic:
+			code[i].p = variable(i)
 		}
 	}
-	p.optimize(code, in.hosted)
+	p.plain = code
 	return p, nil
 }
 
@@ -395,6 +418,7 @@ type frame struct {
 	callSite *procSource // the caller's source
 	efp, gfp int32       // the caller's
 	scan     *scanEnv
+	line     int32 // that the debugger last saw it at
 }
 
 const maxPooled = 16
@@ -418,7 +442,7 @@ func (in *Interp) freeFrame(f *frame) {
 	n := len(f.vars)
 	if n < maxPooled && len(in.frames[n]) < 64 {
 		clear(f.vars)
-		f.scan, f.caller, f.callSite = nil, nil, nil
+		f.scan, f.caller, f.callSite, f.line = nil, nil, nil, 0
 		in.frames[n] = append(in.frames[n], f)
 	}
 }
