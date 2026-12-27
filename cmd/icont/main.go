@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"github.com/goslogan/go-icon/internal/rt"
 	"github.com/goslogan/go-icon/internal/trans"
 	"github.com/goslogan/go-icon/internal/ucode"
+	"github.com/spf13/pflag"
 )
 
 const usageText = `usage: icon  sourcefile   [args]
@@ -52,89 +54,106 @@ func quitf(format string, args ...any) {
 
 type translator struct {
 	silent     bool   // -s
-	noLink     bool   // -c or -E
+	compile    bool   // -c
 	preprocess bool   // -E
 	noIconx    bool   // -N
-	keepAll    bool   // -f s
 	profile    bool   // -p
+	version    bool   // -V
+	features   string // -f
 	output     string // -o
 	stderr     string // -e
+	source     string // -P
+	script     string // -X
 	trans      trans.Options
 }
 
-// parseOptions handles the options in args[1:], and returns the rest. An
-// option that takes a value can have it attached, and others can be combined.
-func (t *translator) parseOptions(args []string) []string {
-	args = args[1:]
-	for len(args) > 0 && len(args[0]) > 1 && args[0][0] == '-' {
-		opts := args[0][1:]
-		args = args[1:]
-		if opts == "-" {
-			break
+// flags returns the options of the command. Those that say which program to run
+// at once, and so end the options, set source or script.
+func (t *translator) flags() *pflag.FlagSet {
+	f := pflag.NewFlagSet("icont", pflag.ContinueOnError)
+	f.SetInterspersed(false) // options after a file name can be the program's
+	f.SortFlags = false
+	f.Usage = func() {} // run prints it
+	f.BoolVarP(&t.compile, "compile", "c", false, "only make ucode files")
+	f.StringVarP(&t.stderr, "stderr", "e", "", "write the program's standard error output to `file`, or to standard output if it is -")
+	f.StringVarP(&t.features, "features", "f", "", "enable features: `s` keeps all procedures, for string invocation")
+	f.StringVarP(&t.output, "output", "o", "", "write the executable program to `file`")
+	f.BoolVarP(&t.profile, "profile", "p", false, "make a program that can be profiled")
+	f.BoolVarP(&t.silent, "silent", "s", false, "don't report progress")
+	f.BoolVarP(&t.trans.Trace, "trace", "t", false, "turn on tracing in the program")
+	f.BoolVarP(&t.trans.Undeclared, "undeclared", "u", false, "warn about undeclared identifiers")
+	f.FuncP("verbosity", "v", "report progress unless `n` is 0", func(s string) error {
+		n, err := strconv.Atoi(s)
+		if err != nil {
+			return errors.New("not an integer")
 		}
-		for opts != "" {
-			opt := opts[0]
-			opts = opts[1:]
-			value := ""
-			if strings.IndexByte("efovPX", opt) >= 0 {
-				if value, opts = opts, ""; value == "" {
-					if len(args) == 0 {
-						usage()
-					}
-					value, args = args[0], args[1:]
-				}
+		t.silent = n == 0
+		return nil
+	})
+	f.BoolVarP(&t.preprocess, "preprocess", "E", false, "only write the preprocessed source")
+	f.BoolVarP(&t.noIconx, "no-iconx", "N", false, "don't put the location of iconx in the program")
+	f.StringVarP(&t.source, "program", "P", "", "run the program in `text`; its arguments follow")
+	f.BoolVarP(&t.version, "version", "V", false, "print the version")
+	f.StringVarP(&t.script, "script", "X", "", "run the source `file`; the program's arguments follow")
+	return f
+}
+
+// endOfOptions returns the number of arguments up to and including a -P or -X
+// option, or all of them if there isn't one. What follows such an option
+// belongs to the program, even if it looks like an option.
+func endOfOptions(f *pflag.FlagSet, args []string) int {
+	errFound := errors.New("found")
+	found := func(args []string) bool {
+		return f.ParseAll(args, func(flag *pflag.Flag, _ string) error {
+			if flag.Shorthand == "P" || flag.Shorthand == "X" {
+				return errFound
 			}
-			switch opt {
-			case 'c': // compile only
-				t.noLink = true
-			case 'e': // redirect the program's standard error output
-				t.stderr = value
-			case 'f': // enable features; the only one is string invocation
-				t.keepAll = strings.ContainsAny(value, "as")
-			case 'o':
-				t.output = value
-			case 'p':
-				t.profile = true
-			case 's':
-				t.silent = true
-			case 't':
-				t.trans.Trace = true
-			case 'u':
-				t.trans.Undeclared = true
-			case 'v':
-				n, err := strconv.Atoi(value)
-				if err != nil {
-					quitf("bad operand to -v option: %s", value)
-				}
-				t.silent = n == 0
-			case 'E':
-				t.preprocess = true
-				t.noLink = true
-			case 'N':
-				t.noIconx = true
-			case 'P':
-				t.runInline(value, args)
-			case 'V':
-				fmt.Fprintln(os.Stderr, command.Version())
-				if len(args) == 0 {
-					panic(exit(0))
-				}
-			case 'X':
-				t.runScript(value, args)
-			default:
-				usage()
+			return nil
+		}) == errFound
+	}
+	if found(args) {
+		// pflag doesn't say where it stopped, so find what it needs to get there.
+		for n := range args {
+			if found(args[:n]) {
+				return n
 			}
 		}
 	}
-	return args
+	return len(args)
+}
+
+// parseOptions handles the options in args, and returns the other arguments.
+func (t *translator) parseOptions(args []string) []string {
+	f := t.flags()
+	end := endOfOptions(f, args)
+	if err := f.Parse(args[:end]); err == pflag.ErrHelp {
+		fmt.Fprint(os.Stderr, usageText, "\n", f.FlagUsages())
+		panic(exit(0))
+	} else if err != nil {
+		fmt.Fprintln(os.Stderr, "icont:", err)
+		usage()
+	}
+	rest := append(f.Args(), args[end:]...)
+	if t.version {
+		fmt.Fprintln(os.Stderr, command.Version())
+		if len(rest) == 0 && !f.Changed("program") && !f.Changed("script") {
+			panic(exit(0))
+		}
+	}
+	if f.Changed("program") {
+		t.runInline(t.source, rest)
+	}
+	if f.Changed("script") {
+		t.runScript(t.script, rest)
+	}
+	return rest
 }
 
 func (t *translator) run(args []string) int {
 	t.trans.Path = command.SearchPath("LPATH")
 	t.trans.Defines = trans.DefaultDefines
-	t.profile = os.Getenv("ICONPROFILE") != ""
 	name := strings.TrimSuffix(filepath.Base(args[0]), ".exe")
-	args = t.parseOptions(args)
+	args = t.parseOptions(args[1:])
 
 	if strings.HasSuffix(name, "icon") {
 		if len(args) == 0 {
@@ -187,7 +206,7 @@ func (t *translator) run(args []string) int {
 			return 1
 		}
 	}
-	if t.noLink {
+	if t.compile || t.preprocess {
 		return 0
 	}
 
@@ -287,8 +306,8 @@ func (t *translator) link(names []string, files map[string][]byte) (*ucode.Progr
 		IsBuiltin: rt.IsBuiltin,
 		Warn:      func(m string) { fmt.Fprintln(os.Stderr, m) },
 		Files:     files,
-		KeepAll:   t.keepAll,
-		Profile:   t.profile,
+		KeepAll:   strings.ContainsAny(t.features, "as"),
+		Profile:   t.profile || os.Getenv("ICONPROFILE") != "",
 	})
 }
 

@@ -9,7 +9,7 @@
     ./prog [args...]
 
 `icont` takes the options of the C version, including `-c` to make ucode
-(`.u1` and `.u2`) files, which are the same as those that C `icont` makes. If
+(`.u1` and `.u2`) files, which are the same as those that C `icont` makes. Each option also has a long form; `icont --help` lists them. If
 the command is called `icon`, for example through a symbolic link, it runs a
 source file directly:
 

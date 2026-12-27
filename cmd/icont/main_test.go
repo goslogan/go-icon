@@ -122,6 +122,42 @@ func TestScripts(t *testing.T) {
 	files(t, dir)
 }
 
+// TestOptions checks the ways to write options, and where they end.
+func TestOptions(t *testing.T) {
+	dir, run := icont(t)
+	const list = "procedure main(a); every writes(!a, \";\"); end"
+	for _, args := range [][]string{
+		{"-P", list}, {"-P" + list}, {"-sP", list}, {"-s", "-uP" + list},
+		{"-o", "-P", "-P", list}, {"--silent", "--program", list}, {"--program=" + list},
+	} {
+		args = append(args, "-s", "--", "-X", "--nosuch", "-P", "x")
+		expect(t, run("", "icont", args...), "-s;--;-X;--nosuch;-P;x;")
+	}
+	write(t, filepath.Join(dir, "list.icn"), list)
+	expect(t, run("", "icont", "-X", "list.icn", "-h", "-P"), "-h;-P;")
+	expect(t, run("", "icon", "list.icn", "-h", "-P"), "-h;-P;")
+	expect(t, run("", "icon", "--", "list.icn", "--", "-V"), "--;-V;")
+	expect(t, run(list, "icont", "-X", "-", "-V"), "-V;")
+	expect(t, run("", "icont", "-s", "list", "-x", "-s", "-x", "--help"), "-s;-x;--help;")
+	files(t, dir, "list", "list.icn")
+	expect(t, run("", "icont", "-v1", "-soolleh", "hello"), "")
+	expect(t, run("", "icont", "--output=yy", "-v", "0", "hello"), "")
+	expect(t, run("", "icont", "-sv1", "-c", "hello"), "Translating:\nhello.icn:\n  main\nNo errors\n")
+	files(t, dir, "hello.u1", "hello.u2", "list", "list.icn", "olleh", "yy")
+
+	const usage = usageText + "[exit status 1]"
+	expect(t, run("", "icont", "-q", "hello"), "icont: unknown shorthand flag: 'q' in -q\n"+usage)
+	expect(t, run("", "icont", "-o"), "icont: flag needs an argument: 'o' in -o\n"+usage)
+	expect(t, run("", "icont", "-v", "x", "hello"),
+		"icont: invalid argument \"x\" for \"-v, --verbosity\" flag: not an integer\n"+usage)
+	if out := run("", "icont", "--help"); strings.Count(out, "usage:") != 1 || !strings.Contains(out, "-o, --output file") {
+		t.Errorf("--help wrote:\n%s", out)
+	}
+	if out := run("", "icont", "-V"); strings.Count(out, "\n") != 1 || strings.Contains(out, "exit") {
+		t.Errorf("-V wrote:\n%s", out)
+	}
+}
+
 func TestFailures(t *testing.T) {
 	dir, run := icont(t)
 	write(t, filepath.Join(dir, "bad.icn"), "procedure main(); )(; end\n")
