@@ -102,6 +102,12 @@ type Interp struct {
 
 	debug *Debugger // nil if not debugging
 
+	// These are for programs that are compiled to Go; see compiled.go.
+	compiled   bool
+	globalVars []*Value // instead of globals
+	args       []Value  // of the calls in progress
+	opArgs     [3]Value // of the operator in progress
+
 	prof      *profile // nil if not profiling
 	profOut   io.Writer
 	profLines []ucode.SourceLine
@@ -305,6 +311,12 @@ func (in *Interp) exit(code int) { panic(exitPanic{code: code}) }
 
 // Run executes the program and returns its exit status.
 func (in *Interp) Run(args []string) (status int) {
+	return in.finish(func() { in.runMain(args) })
+}
+
+// finish runs the program by calling f, tidies up after it, and returns its exit
+// status.
+func (in *Interp) finish(f func()) (status int) {
 	defer func() {
 		if r := recover(); r != nil {
 			e, ok := r.(exitPanic)
@@ -322,6 +334,11 @@ func (in *Interp) Run(args []string) (status int) {
 			in.prof.report(in.profOut)
 		}
 	}()
+	f()
+	return 0
+}
+
+func (in *Interp) runMain(args []string) {
 	if in.profOut != nil {
 		in.prof = newProfile(in.profLines)
 	}
@@ -350,7 +367,6 @@ func (in *Interp) Run(args []string) (status int) {
 	c.marks = append(c.marks, mark{kind: markExpr, pc: pcQuit, efp: -1, gfp: -1})
 	c.gfp = -1
 	in.run(runMain, nargs)
-	return 0
 }
 
 // stringSpace holds strings made by concatenation. Appending to the string

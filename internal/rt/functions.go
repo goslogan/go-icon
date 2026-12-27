@@ -150,6 +150,10 @@ func init() {
 func (in *Interp) lookupProc(name string, arity int) *Proc {
 	for i, n := range in.globalNames {
 		if n == name {
+			if in.compiled {
+				p, _ := in.globalVars[i].ref.(*Proc)
+				return p
+			}
 			p, _ := in.globals[i].ref.(*Proc)
 			return p
 		}

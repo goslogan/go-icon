@@ -35,6 +35,19 @@ If the directory is already part of a Go module, `icongo` leaves `go.mod` alone,
 and says how to add what is needed. After changing the Icon program, run `icongo`
 again.
 
+`icon2go` converts an Icon program into Go source code, with a Go function for each
+procedure. It is used in the same way as `icongo`:
+
+    bin/icon2go -o hello hello.icn
+
+The result doesn't have an interpreter in it, and runs faster. **This is
+unfinished**: `icon2go` says so if a program uses something that it can't convert
+yet. That is `suspend`, string scanning with `?`, co-expressions, `&error`,
+`&trace`, `&line`, `&file`, and the functions `display`, `name`, and `variable`.
+It needs the source of every procedure, so list the files that the program links
+on the command line too. Run-time errors are reported without the line number and
+traceback.
+
 `IPATH` and `LPATH` say where to look for linked ucode files and for `$include`
 files, after the current directory. The `lib` directory next to `bin` is searched
 last. This repository doesn't include the Icon program library; to use an existing
@@ -119,7 +132,9 @@ and with `CompileFiles`, those that the source files are in.
 
 - `internal/trans`: the translator, from the preprocessor to the code generator.
   `tables.go` has the parse tables that yacc made for the C version, so that
-  syntax errors get the same messages; `gentables.go` extracts them.
+  syntax errors get the same messages; `gentables.go` extracts them. `gogen.go`,
+  `goexpr.go`, and `goanalysis.go` generate Go code instead of ucode, for
+  `icon2go`; the opening comment of `gogen.go` explains how.
 - `internal/ucode`: links ucode, producing a `Program`, and reads and writes
   executable files
 - `internal/rt`: the runtime. `vm.go` is the interpreter; its opening comment
@@ -130,7 +145,10 @@ and with `CompileFiles`, those that the source files are in.
 - `internal/icont`: the `icont` and `icon` commands
 - `internal/debug`: the debugger's commands. `internal/rt/debug.go` has what they
   need from the interpreter.
+- `internal/gosrc`: what `icongo` and `icon2go` have in common
 - `runner`: runs the programs that `icongo` embeds
+- `compiled`: what the Go code that `icon2go` writes needs. It is a thin layer over
+  `internal/rt/compiled.go`.
 - `cmd`: the commands
 
 ## Tests
@@ -145,6 +163,9 @@ result with the ucode files there, which C `icont` made. They are from Icon's
 there, run C `icont -c prog.icn`, and save the output of the C version (standard
 output and standard error together) as `prog.std`. Input, if any, goes in
 `prog.dat`.
+
+The test of `icon2go` converts and builds the same programs, apart from those that it
+can't convert yet, and the ones in `cmd/icon2go/testdata`.
 
 `internal/trans/testdata/errors.txt` has incorrect programs and the messages that
 C `icont` gives for them. `tpp.icn` is Icon's own test of the preprocessor.

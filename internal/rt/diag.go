@@ -72,7 +72,9 @@ func (in *Interp) runtimeError(op ucode.Op, base int) {
 	}
 	c := in.cur
 
-	if c.fr == nil {
+	if in.compiled {
+		in.compiledError()
+	} else if c.fr == nil {
 		in.diag("\nRun-time error %d in startup code\n", e.num)
 	} else if in.errorKw != 0 {
 		in.errorKw--

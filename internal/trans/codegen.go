@@ -11,6 +11,7 @@ type generator struct {
 	*report
 	opt    *Options
 	u1, u2 bytes.Buffer
+	procs  []*Procedure
 
 	nextLabel int
 	loops     []loop
@@ -105,6 +106,7 @@ func (g *generator) procedure(n *node, syms *symbols) {
 	g.cases = g.cases[:0]
 	g.creates = 0
 	name := n.kids[0].str
+	g.procs = append(g.procs, &Procedure{name, n})
 	fmt.Fprintf(&g.u1, "proc %s\n", name)
 	g.setFile(n)
 	for i, s := range syms.locals.list {

@@ -205,6 +205,8 @@ type Proc struct {
 	room    int  // stack space to have ready
 	stub    bool // for a call from Go; hidden from the program
 
+	goProc GoProc // for a program compiled to Go, instead of code
+
 	// Record constructors only.
 	fields  []string
 	fieldAt []int32 // indexed by field id; -1 if there is no such field

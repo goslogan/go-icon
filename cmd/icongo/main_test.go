@@ -8,6 +8,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/goslogan/go-icon/internal/gosrc"
 )
 
 func write(t *testing.T, name, s string) {
@@ -112,11 +114,11 @@ func TestInModule(t *testing.T) {
 		t.Error("there is another go.mod")
 	}
 	// What icongo says to do:
-	_, local := goIcon()
+	_, local := gosrc.GoIcon()
 	if local == "" {
 		t.Skip("the source directory of go-icon is unknown")
 	}
-	goRun(t, dir, "mod", "edit", "-replace", modulePath+"="+local)
+	goRun(t, dir, "mod", "edit", "-replace", gosrc.ModulePath+"="+local)
 	goRun(t, dir, "mod", "tidy")
 	goRun(t, dir, "build")
 	expect(t, dir, "p", "p\n", 0)
@@ -144,22 +146,5 @@ func TestKeep(t *testing.T) {
 	}
 	if !strings.HasPrefix(read(t, filepath.Join(dir, "go.mod")), "module example.org/x\n") {
 		t.Error("-m didn't name the module")
-	}
-}
-
-func TestModule(t *testing.T) {
-	want := "module m\n\ngo " + goVersion + "\n\nrequire " + modulePath + " v1.2.3\n"
-	if got := modText("m", "v1.2.3", ""); string(got) != want {
-		t.Errorf("got:\n%s", got)
-	}
-	if !strings.Contains(read(t, "../../go.mod"), "\ngo "+goVersion+"\n") {
-		t.Error("goVersion is not the version in go.mod")
-	}
-	for file, want := range map[string]string{
-		"dir/a.icn": "a", "a b.c.icn": "a-b-c", "+.icn": "program", "x.u1": "x",
-	} {
-		if got := moduleName(file); got != want {
-			t.Errorf("moduleName(%q) = %q, not %q", file, got, want)
-		}
 	}
 }

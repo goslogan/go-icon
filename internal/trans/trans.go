@@ -60,6 +60,13 @@ func (r *report) errorAt(file string, line int, what, msg string) {
 // code, and a .u2 file, which holds the global declarations.
 type Ucode struct {
 	U1, U2 []byte
+	Procs  []*Procedure
+}
+
+// Procedure is the parse tree of a procedure.
+type Procedure struct {
+	name string
+	tree *node
 }
 
 // Translate translates the source code in r. It prints any errors in it, and
@@ -70,7 +77,7 @@ func Translate(name string, r io.Reader, opt *Options) (Ucode, int) {
 	fmt.Fprintf(&g.u2, "version\t%s\n", ucode.Version)
 	p := &parser{lexer: newLexer(rep, newPreprocessor(rep, name, r, opt), name), gen: g}
 	p.parse()
-	return Ucode{g.u1.Bytes(), g.u2.Bytes()}, rep.errors
+	return Ucode{g.u1.Bytes(), g.u2.Bytes(), g.procs}, rep.errors
 }
 
 // Preprocess writes the preprocessed source code to w, and returns the number
