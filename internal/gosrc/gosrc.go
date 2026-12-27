@@ -31,6 +31,7 @@ type Options struct {
 	Undeclared bool // warn about undeclared identifiers
 	Trace      bool // turn on tracing in the program
 	KeepAll    bool // keep procedures that nothing refers to
+	Source     bool // look for the source of linked files, instead of ucode
 }
 
 // ErrTranslation means that there were errors in the Icon program, which have
@@ -45,6 +46,26 @@ func Compile(names []string, opt Options) (*ucode.Program, []*trans.Procedure, e
 	var procs []*trans.Procedure
 	files := map[string][]byte{}
 	failed := false
+	translate := func(name, base string) error {
+		r, err := os.Open(name)
+		if err != nil {
+			return err
+		}
+		defer r.Close()
+		u, n := trans.Translate(name, r, &trans.Options{
+			Path:       append([]string{filepath.Dir(name)}, command.SearchPath("LPATH")...),
+			Defines:    trans.DefaultDefines,
+			Undeclared: opt.Undeclared,
+			Trace:      opt.Trace,
+			Silent:     true,
+			Stderr:     os.Stderr,
+		})
+		failed = failed || n > 0
+		procs = append(procs, u.Procs...)
+		files[base+".u1"], files[base+".u2"] = u.U1, u.U2
+		link = append(link, base+".u1")
+		return nil
+	}
 	for i, name := range names {
 		dir := filepath.Dir(name)
 		if !slices.Contains(dirs, dir) {
@@ -62,25 +83,28 @@ func Compile(names []string, opt Options) (*ucode.Program, []*trans.Procedure, e
 		default:
 			return nil, nil, fmt.Errorf("bad argument %s", name)
 		}
-		r, err := os.Open(name)
-		if err != nil {
+		base = filepath.Base(base)
+		if _, dup := files[base+".u1"]; dup || !opt.Source {
+			base = fmt.Sprintf("\x00%d/%s", i, base) // a name that no file has
+		}
+		if err := translate(name, base); err != nil {
 			return nil, nil, err
 		}
-		u, n := trans.Translate(name, r, &trans.Options{
-			Path:       append([]string{dir}, command.SearchPath("LPATH")...),
-			Defines:    trans.DefaultDefines,
-			Undeclared: opt.Undeclared,
-			Trace:      opt.Trace,
-			Silent:     true,
-			Stderr:     os.Stderr,
-		})
-		r.Close()
-		failed = failed || n > 0
-		procs = append(procs, u.Procs...)
-		// Give the ucode a name that no file has.
-		base = fmt.Sprintf("\x00%d/%s", i, filepath.Base(base))
-		files[base+".u1"], files[base+".u2"] = u.U1, u.U2
-		link = append(link, base+".u1")
+	}
+	if opt.Source {
+		path := slices.Concat(dirs, command.SearchPath("LPATH"), command.SearchPath("IPATH"))
+		for i := 0; i < len(link); i++ { // link grows
+			for _, name := range linked(files[strings.TrimSuffix(link[i], "1")+"2"]) {
+				if _, ok := files[name+".u1"]; ok {
+					continue
+				}
+				if file := findSource(name, path); file != "" {
+					if err := translate(file, name); err != nil {
+						return nil, nil, err
+					}
+				}
+			}
+		}
 	}
 	if failed {
 		return nil, nil, ErrTranslation
@@ -93,6 +117,32 @@ func Compile(names []string, opt Options) (*ucode.Program, []*trans.Procedure, e
 		KeepAll:   opt.KeepAll,
 	})
 	return prog, procs, err
+}
+
+// linked returns the names of the files that a .u2 file links, without suffixes.
+func linked(u2 []byte) []string {
+	var names []string
+	for s := range strings.Lines(string(u2)) {
+		if name, ok := strings.CutPrefix(s, "link\t"); ok {
+			names = append(names, strings.TrimSuffix(strings.TrimSpace(name), ".u1"))
+		}
+	}
+	return names
+}
+
+// findSource returns the source file for a linked name. Like the linker, it looks
+// for the name itself, and then for its last part in each directory of path.
+func findSource(name string, path []string) string {
+	list := []string{name + ".icn"}
+	for _, dir := range path {
+		list = append(list, filepath.Join(dir, filepath.Base(name)+".icn"))
+	}
+	for _, file := range list {
+		if fi, err := os.Stat(file); err == nil && !fi.IsDir() {
+			return file
+		}
+	}
+	return ""
 }
 
 // Project is a Go program to be written.

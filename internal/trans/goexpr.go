@@ -259,10 +259,14 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 	case nBreak:
 		// The operand is evaluated outside the loop.
 		l := g.loops[len(g.loops)-1]
+		scans := g.scans
+		g.endScans(l.brk.scans)
+		g.scans = scans[:min(len(scans), l.brk.scans)]
 		g.loops = g.loops[:len(g.loops)-1]
 		l.result(kids[0])
 		g.loops = append(g.loops, l)
 		g.jump(l.brk)
+		g.scans = scans
 	case nRet:
 		if kids[0].val == tokFAIL {
 			g.ret("rt.Null", "false")
@@ -270,6 +274,9 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 		}
 		depth, sure := g.depth, false
 		g.first(kids[1], wantRet, true, func(o operand) {
+			if len(g.scans) > 0 {
+				o = g.hold(o) // its value can depend on &subject and &pos
+			}
 			sure = sure || g.depth == depth
 			g.ret(o.code, "true")
 		})
@@ -278,11 +285,19 @@ func (g *goGen) expr(n *node, w want, k func(operand)) {
 		}
 
 	case nActivat:
-		g.unsupported(n, "co-expression activation")
+		g.activation(n, w, k)
 	case nCreate:
-		g.unsupported(n, "create")
+		g.create(n, w, k)
 	case nScan:
-		g.unsupported(n, "string scanning with ?")
+		if kids[0].val == tokAUGQMARK {
+			k = g.returned(kids[1], w, k)
+			g.expr(kids[1], wantRef, func(o operand) {
+				target := g.hold(o)
+				g.scan(target.value(), kids[2], wantValue, func(x operand) { g.store(target, x.value(), w, k) })
+			})
+			return
+		}
+		g.expr(kids[1], wantValue, func(o operand) { g.scan(o.value(), kids[2], w, k) })
 	default:
 		panic(fmt.Sprintf("trans: unexpected node type %d", n.kind))
 	}
@@ -418,7 +433,12 @@ func (g *goGen) unary(ops []string, n *node, w want, k func(operand)) {
 	case "value":
 		arg(wantValue, func(o operand) { g.result(operand{code: o.value(), compound: true}, w, k) })
 	case "refresh":
-		g.unsupported(n, "^ (refresh)")
+		arg(wantValue, func(o operand) {
+			if w == wantNone {
+				g.emit("in.Refresh(%s)", o.value())
+			}
+			g.result(operand{code: "in.Refresh(" + o.value() + ")", compound: true}, w, k)
+		})
 	default:
 		arg(wantValue, func(o operand) {
 			r := operand{code: fmt.Sprintf("in.%s(%s)", arithmetic[op], o.value()), compound: true}
@@ -544,8 +564,123 @@ func (g *goGen) invocation(n *node, w want, k func(operand)) {
 			}
 			s = append(s, "in.List("+valueList(rest)+")")
 		}
-		g.maybe(fmt.Sprintf("%s(%s)", p.callName, strings.Join(s, ", ")), g.refs[p.Name], w, k)
+		call := fmt.Sprintf("%s(%s)", p.callName, strings.Join(s, ", "))
+		if g.suspends[p.Name] {
+			g.each(call, g.refs[p.Name], w, k)
+		} else {
+			g.maybe(call, g.refs[p.Name], w, k)
+		}
 	})
+}
+
+// scan writes subject ? n.
+func (g *goGen) scan(subject string, n *node, w want, k func(operand)) {
+	env := g.name("scan")
+	g.emit("%s := in.Scan(%s)", env, subject)
+	inner := w
+	if w == wantValue {
+		inner = wantLate // it might be &subject itself, which means the outer one
+	}
+	outside := g.scans
+	g.scans = append(slices.Clip(outside), env)
+	g.expr(n, inner, func(o operand) {
+		o = g.hold(o)
+		// The result is used in the outer environment.
+		inside := g.scans
+		g.scans = outside
+		l := g.capture(func() { g.result(o, w, k) })
+		g.scans = inside
+		if len(l) > 0 {
+			g.emit("in.SwitchScan(&%s)", env)
+			g.out = append(g.out, l...)
+			g.emit("in.SwitchScan(&%s)", env)
+		}
+	})
+	g.scans = outside
+	g.emit("in.EndScan(&%s)", env)
+}
+
+// activation writes v @ c or v @:= c.
+func (g *goGen) activation(n *node, w want, k func(operand)) {
+	aug := n.kids[0].val == tokAUGAT
+	wants := []want{wantRet, wantValue}
+	if aug {
+		wants[0] = wantRef
+		k = g.returned(n.kids[2], w, k)
+	}
+	g.operands([]*node{n.kids[2], n.kids[1]}, wants, func(v []operand) {
+		if !aug {
+			g.maybe(fmt.Sprintf("in.Activate(%s, %s)", v[0].code, v[1].value()), true, w, k)
+			return
+		}
+		target := g.hold(v[0])
+		target.ref = !target.variable
+		g.maybe(fmt.Sprintf("in.Activate(%s, %s)", target.value(), v[1].value()), true, wantValue, func(x operand) {
+			g.store(target, x.value(), w, k)
+		})
+	})
+}
+
+// create writes a create expression. It has its own copy of the local variables
+// that it mentions.
+func (g *goGen) create(n *node, w want, k func(operand)) {
+	var vars []string
+	var mentions func(n *node)
+	mentions = func(n *node) {
+		if n.kind == nId {
+			if s := g.symbol(n.str); s.local && !slices.Contains(vars, s.goName) {
+				vars = append(vars, s.goName)
+			}
+		}
+		kids := n.kids
+		if n.kind == nField {
+			kids = kids[:len(kids)-1] // the last is the field's name
+		}
+		for _, k := range kids {
+			mentions(k)
+		}
+	}
+	mentions(n.kids[0])
+
+	lits, loops, scans, root := g.lits, g.loops, g.scans, g.root
+	g.lits, g.loops, g.scans, g.root = nil, nil, nil, n
+	g.depth += 2
+	l := g.capture(func() {
+		g.expr(n.kids[0], wantRet, func(o operand) {
+			g.open("if !yield(%s)", o.code)
+			g.emit("return")
+			g.close("")
+		})
+	})
+	g.depth -= 2
+	g.lits, g.loops, g.scans, g.root = lits, loops, scans, root
+
+	param := "saved"
+	if vars == nil {
+		param = "_"
+	}
+	t := ""
+	if w != wantNone {
+		t = g.temp("t")
+		t += " := "
+	}
+	g.open("%sin.Create(func(%s []rt.Value) rt.Results", t, param)
+	if vars != nil {
+		from := make([]string, len(vars))
+		for i := range vars {
+			from[i] = fmt.Sprintf("saved[%d]", i)
+		}
+		g.emit("%s := %s", strings.Join(vars, ", "), strings.Join(from, ", "))
+		for _, v := range vars {
+			g.emit("_ = %s", v)
+		}
+	}
+	g.open("return func(yield func(rt.Value) bool)")
+	g.out = append(g.out, l...)
+	g.close("")
+	t = strings.TrimSuffix(t, " := ")
+	g.close(strings.Join(append([]string{""}, vars...), ", ") + ")" + litEnd + t)
+	g.result(operand{code: t}, w, k)
 }
 
 func (g *goGen) alternation(n *node, w want, k func(operand)) {

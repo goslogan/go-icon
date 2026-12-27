@@ -479,6 +479,9 @@ func opRefresh(in *Interp, a []Value) (Value, signal) {
 	if !ok {
 		return in.err(118, a[0])
 	}
+	if c.compiled.body != nil {
+		return ret(in.Create(c.compiled.body, c.compiled.vars...))
+	}
 	if c.origin == nil {
 		return in.err(215, a[0])
 	}

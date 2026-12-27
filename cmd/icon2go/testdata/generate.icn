@@ -1,0 +1,261 @@
+# This tests suspend, string scanning, and co-expressions where they meet
+# jumps, references, and each other.
+
+global g, a, b, c
+
+procedure main()
+   &subject := "outer"
+   suspension()
+   scanning()
+   leaving()
+   coexpressions()
+   transfers()
+   write(&subject, &pos, " ", &level)
+end
+
+procedure suspension()
+   local x, L
+   write("suspension")
+   every writes(count(3) | -count(2), " ")
+   write()
+   every writes(count(2) * count(3), " ")
+   write()
+   write(count(5) = 4, " ", count(5) > 5 | "none")
+   every x := count(10) do if x = 3 then break
+   write(x, " ", &level)
+   every writes(last(), " ")
+   write()
+   every writes(limited(6), " ")
+   write()
+   every writes(tree([1, [2, [3, 4]], 5]), " ")
+   write()
+   every variables() +:= 1
+   write(g)
+   L := [1, 2, 3]
+   every element(L) *:= 10
+   every writes(!L, " ")
+   write(image(own(5)))
+   every x := own(5) do writes(image(x), " ")
+   write()
+   every writes(jumpy(), " ")
+   write()
+   every writes((if x := count(3) then count(x + 1)) \ 5, " ")
+   write()
+   every x := count | "count" | 2 do every writes(x(3, 4), " ")
+   write()
+   every writes(count ! [3], " ")
+   write(&level)
+   write(deep(200))
+   every writes(varargs(1, 2, 3), " ")
+   write()
+end
+
+procedure count(n)
+   local i
+   every i := 1 to n do suspend i
+end
+
+procedure last()
+   suspend 1 | 2
+   suspend 3 do writes("again ")
+   return 4 | write("not reached")
+end
+
+procedure limited(n)
+   local i
+   i := 0
+   while (i +:= 1) <= n do {
+      if i = 2 then next
+      if i = 5 then fail
+      suspend i
+      }
+end
+
+procedure tree(x)
+   if type(x) == "list" then suspend tree(!x)
+   else return x
+end
+
+procedure variables()
+   g := 1
+   suspend g
+   suspend g
+   return g
+end
+
+procedure element(L)
+   suspend !L
+end
+
+procedure own(x)
+   suspend x := 6
+   suspend x
+   suspend (if x = 6 then x else g) := 7
+   return x +:= 1
+end
+
+procedure jumpy()
+   local i
+   every i := 1 to 3 do
+      suspend i | (if i = 2 then { i := 20; next }) | -i do if i = -20 then break
+   repeat suspend 100 | (break break)
+   suspend (|(i +:= 1) \ 3) | (return "end")
+end
+
+procedure deep(n)
+   if n = 0 then suspend "bottom" else suspend deep(n - 1)
+end
+
+procedure varargs(x, y[])
+   suspend x | *y | !y
+end
+
+procedure scanning()
+   local s, w, x
+   write("scanning")
+   s := "one two  three"
+   s ? while tab(upto(&letters)) do write(tab(many(&letters)), " ", &pos)
+   write(&subject, &pos)
+   every write("abcabc" ? (tab(find("b")) || "-" || move(1)))
+   write("key=value" ? ((w := tab(upto('='))) & move(1) & (x := tab(0))), w, x)
+   write(("abc" ? (tab(2) & ("xyz" ? (tab(3) || &subject)) || &pos || tab(0))))
+   write("abc" ? &subject, " ", "abc" ? *&subject, " ", "abc" ? (tab(3) & &pos))
+   write("abc" ? (move(2) & .&pos))
+   s ?:= (tab(4) || "!")
+   write(s)
+   "abcdef" ? { &pos := 3; write(&pos, tab(-1)); &subject := "new"; write(&pos, tab(0)) }
+   "a1b22c" ? every write(tab(upto(&digits)), "|", tab(many(&digits)))
+   every write(words("the quick  brown fox"), " ", &subject)
+   "outer words" ? every write(words("in here") || tab(4), &pos)
+   write(("aaa" | "bab") ? (="b" & tab(0)))
+   write(123 ? (tab(2) + tab(0)))
+   every writes(parens("(a(b)c)"), " ")
+   write()
+   "xyz" ? (&subject[2] := "--" & write(&subject, &pos))
+   write("ab" ? (&subject[1] := "Q", &subject) | "no", &subject)
+end
+
+procedure words(s)
+   local w
+   s ? while tab(upto(&letters)) do {
+      w := tab(many(&letters))
+      suspend w do write(&subject, &pos)
+      }
+end
+
+procedure parens(s)
+   s ? suspend tab(bal(')')) | (tab(2) & ("in" ? suspend move(1 | 2))) | &subject
+end
+
+# Leaving scanning expressions in every way.
+procedure leaving()
+   local i, x
+   write("leaving")
+   write(scan_return(1), scan_return(2) | "failed", scan_return(3), scan_return(4), &subject)
+   every i := 1 to 4 do {
+      "loop" ? {
+         move(i)
+         if i = 2 then next
+         if i = 4 then break write(&subject, &pos)
+         "deeper" ? (move(1) & if i = 3 then next)
+         writes(&subject, &pos, " ")
+         }
+      write(&subject)
+      }
+   write(&subject)
+   x := while 1 do "inside" ? (move(1), break (&subject | "more") || &pos)
+   write(x)
+   every write(while 1 do "inside" ? (move(1), break (&subject | "more") || &pos))
+   every write(("s" | "t") ? (tab(0) | (if &subject == "t" then break "never") | (&subject || "!"))) do i := 0 | break
+   write(("abc" ? (tab(2 to 4) \ 2)), &subject)
+   if "abc" ? (tab(3) & &pos > 3) then write("wrong") else write(&subject)
+   if not ("abc" ? tab(3)) then write("wrong") else write(&subject)
+   write("abc" ? (tab(many('ab')) & &fail) | &subject)
+   write("abc" ? ((tab(3) | "nothing") & not tab(5) & &pos), &subject)
+   (("ab" | "cde") ? (tab(0), *&subject = 3)) & write(&subject)
+end
+
+procedure scan_return(n)
+   "scanned" ? {
+      move(3)
+      case n of {
+         1: return &pos || tab(0)
+         2: fail
+         3: "nested" ? return &subject || &pos
+         4: return &subject
+         }
+      }
+end
+
+procedure coexpressions()
+   local c, d, i, x, L
+   write("coexpressions")
+   i := 1
+   c := create (i to i + 2) | (i := 10) | i
+   i := 5
+   while writes(@c, " ")
+   write(*c, i, image(@c) | " finished")
+   c := ^c
+   write(@c, *c)
+   d := ^c
+   write(@d, @d, @c)
+   c := create suspend_in()
+   write(@c, @c, @c | "end", &level)
+   L := [create |1, create |2]
+   every i := 1 to 5 do writes(@L[i % 2 + 1])
+   write()
+   c := create ("scan" ? (move(1) | tab(0)))
+   write(@c, &subject, &pos, @c, &subject)
+   c := create g := 3
+   @c := 4
+   write(g)
+   x := "local"
+   c := create x := "changed"
+   write(@c, x)
+   write(image(c)[1:14], type(c))
+   write(pdco{1 to 3, "a" | "b"})
+   c := create |@(create 1 | 2)
+   write(@c, @c, @c)
+   x := create create "inner"
+   write(@@x)
+   c := create { every i := 1 to 3 do i @ &source; "done" }
+   write(@c, @c, @c, @c)
+   (x := 1) @:= (create 6)
+   write(x)
+   (create write("not run")) & write("skipped")
+   every 1 to 1000 do { c := create |g; @c }
+   write(@c)
+end
+
+procedure suspend_in()
+   suspend &level > 0
+   return "last"
+end
+
+procedure pdco(L)
+   local s
+   s := ""
+   while s ||:= @!L do s ||:= @L[2] | "."
+   return s
+end
+
+# Co-expressions that activate each other directly.
+procedure transfers()
+   local x
+   write("transfers")
+   a := create { every x := 1 to 4 do writes("a", image(x @ &source), " "); "over" }
+   every 10 | 20 | 30 do writes(@a, " ")
+   write()
+   writes(5 @ a, " ")
+   write()
+   b := create { every x := !"xyz" do write("b sends ", x, " gets ", x @ c); "b ends" @ &main }
+   c := create { x := "first"; repeat { write("c got ", image(x)); x := (image(x) || "?") @ b } }
+   write(@b)
+   write(image(3 @ &main))
+   c := create (@&main | "resumed")
+   write(image(@c), @c, image(@c) | "none")
+   a := create { write("a:", image(&current === a)[1:3]); @b; write("a again"); @b; "a done" }
+   b := create { write("b:", image(&source === a)[1:3]); @a; write("b again"); @a }
+   write(@a | "failed")
+   write(image(&main)[1:14], type(&current === &main), type(&source === &main))
+end

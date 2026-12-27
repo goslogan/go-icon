@@ -1,6 +1,10 @@
 package trans
 
-import "github.com/goslogan/go-icon/internal/ucode"
+import (
+	"slices"
+
+	"github.com/goslogan/go-icon/internal/ucode"
+)
 
 // This file answers questions about expressions that decide what Go code they
 // need. When the answer isn't certain, it errs towards the more general code.
@@ -157,11 +161,11 @@ func (g *goGen) single(n *node) bool {
 			return all(args...)
 		}
 		f := g.callee(n.kids[0])
-		return f != nil && !(f.Kind == ucode.GlobalBuiltin && builtinGenerators[f.Name]) && all(args...)
+		return f != nil && !(f.Kind == ucode.GlobalProc && g.suspends[f.Name]) && !(f.Kind == ucode.GlobalBuiltin && builtinGenerators[f.Name]) && all(args...)
 	case nBinop, nAugop:
 		op := n.kids[0].val
 		return op != tokREVASSIGN && op != tokREVSWAP && all(n.kids[1:]...)
-	case nConj, nSect:
+	case nConj, nSect, nScan, nActivat:
 		return all(n.kids[1:]...)
 	case nUnop:
 		switch n.kids[0].val {
@@ -265,6 +269,14 @@ func (g *goGen) variables(n *node, asVar bool, found func(*node)) {
 	case nAugop:
 		walk(kids[1], true)
 		walk(kids[2], false)
+	case nActivat:
+		walk(kids[1], false)
+		walk(kids[2], true)
+	case nScan:
+		walk(kids[1], kids[0].val == tokAUGQMARK)
+		walk(kids[2], asVar && kids[0].val != tokAUGQMARK)
+	case nCreate:
+		walk(kids[0], true)
 	case nConj:
 		walk(kids[1], kids[0].val == tokAUGAND)
 		walk(kids[2], asVar && kids[0].val != tokAUGAND)
@@ -300,6 +312,9 @@ func (g *goGen) variables(n *node, asVar bool, found func(*node)) {
 		for _, k := range kids[1:] {
 			walk(k, false)
 		}
+	case nLoop:
+		walk(kids[1], kids[0].val == tokSUSPEND)
+		walk(kids[2], false)
 	default:
 		for _, k := range kids {
 			walk(k, false)
@@ -323,9 +338,14 @@ type changeKey struct {
 	name string
 }
 
+// canSuspend reports whether there is a suspend expression in n.
+func canSuspend(n *node) bool {
+	return n.kind == nLoop && n.kids[0].val == tokSUSPEND || slices.ContainsFunc(n.kids, canSuspend)
+}
+
 // returnsRef reports whether a procedure might return a reference to a variable.
 func (g *goGen) returnsRef(n *node) bool {
-	if n.kind == nRet && g.maybeRef(n.kids[1]) {
+	if (n.kind == nRet || n.kind == nLoop && n.kids[0].val == tokSUSPEND) && g.maybeRef(n.kids[1]) {
 		return true
 	}
 	for _, k := range n.kids {
@@ -364,6 +384,11 @@ func (g *goGen) maybeRef(n *node) bool {
 		return false
 	case nAugop:
 		return any(kids[1])
+	case nScan:
+		if kids[0].val == tokAUGQMARK {
+			return any(kids[1])
+		}
+		return any(kids[2])
 	case nConj:
 		return any(kids[1:]...)
 	case nSlist:

@@ -107,6 +107,8 @@ type Interp struct {
 	globalVars []*Value // instead of globals
 	args       []Value  // of the calls in progress
 	opArgs     [3]Value // of the operator in progress
+	resumed    transfer // to the co-expression that is being resumed
+	abandoned  abandonedList
 
 	prof      *profile // nil if not profiling
 	profOut   io.Writer

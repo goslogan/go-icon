@@ -24,6 +24,9 @@ type Results = func(yield func(Value) bool)
 // many arguments as the procedure has parameters.
 type GoProc = func(in *Interp, a []Value) (Value, bool)
 
+// GoGenerator is an Icon procedure that can suspend, as a Go function.
+type GoGenerator = func(in *Interp, a []Value) Results
+
 // GoGlobal is a global variable of a compiled program.
 type GoGlobal struct {
 	Name string
@@ -52,6 +55,7 @@ func RunGo(p *GoProgram, cfg Config, args []string) (int, error) {
 		return 0, err
 	}
 	in.compiled = true
+	in.main.pushActivator(in.main)
 	in.maxLevel = min(in.maxLevel, maxGoLevel)
 	in.globalVars = make([]*Value, len(p.Globals))
 	in.globalNames = make([]string, len(p.Globals))
@@ -82,6 +86,11 @@ func RunGo(p *GoProgram, cfg Config, args []string) (int, error) {
 // takes a variable number of arguments.
 func NewGoProc(name string, nparam int, f GoProc) *Proc {
 	return &Proc{name: name, nparam: nparam, nargs: max(nparam, -nparam), kind: kindProcedure, goProc: f}
+}
+
+// NewGoGenerator is like NewGoProc for a procedure that can suspend.
+func NewGoGenerator(name string, nparam int, f GoGenerator) *Proc {
+	return &Proc{name: name, nparam: nparam, nargs: max(nparam, -nparam), kind: kindProcedure, goGen: f}
 }
 
 // NewGoRecord returns a record constructor. ids are the field ids.
@@ -126,6 +135,26 @@ func (in *Interp) Enter() {
 
 // Leave ends a procedure.
 func (in *Interp) Leave() { in.level-- }
+
+// Generator returns the results of a procedure that can suspend. body is given a
+// function that produces a result, which returns false if no more are wanted. It
+// returns the last result, as other procedures do.
+func (in *Interp) Generator(body func(suspend func(Value) bool) (Value, bool)) Results {
+	return func(yield func(Value) bool) {
+		in.Enter()
+		more := true
+		v, ok := body(func(v Value) bool {
+			in.level--
+			more = yield(v)
+			in.level++
+			return more
+		})
+		in.Leave()
+		if ok && more {
+			yield(v)
+		}
+	}
+}
 
 // Deref returns the value of a reference.
 func (in *Interp) Deref(v Value) Value { return in.deref(v) }
@@ -444,6 +473,36 @@ func (in *Interp) Limit(x Value) int64 {
 	return n
 }
 
+// String scanning.
+
+// Scan is a scanning environment that isn't in use: the one outside a scanning
+// expression while that is being evaluated, and the one inside while its result
+// is being used.
+type Scan struct {
+	subject Value
+	pos     int64
+}
+
+// Scan begins to scan a string, and returns the environment outside.
+func (in *Interp) Scan(x Value) Scan {
+	outside := Scan{in.subject, in.pos}
+	s, ok := toStr(x)
+	if !ok {
+		in.outcome(in.err(103, x))
+	}
+	in.subject, in.pos = Str(s), 1
+	return outside
+}
+
+// SwitchScan exchanges the current environment and s.
+func (in *Interp) SwitchScan(s *Scan) {
+	in.subject, s.subject = s.subject, in.subject
+	in.pos, s.pos = s.pos, in.pos
+}
+
+// EndScan goes back to s.
+func (in *Interp) EndScan(s *Scan) { in.subject, in.pos = s.subject, s.pos }
+
 // Keywords.
 
 // Keyword returns the first result of a keyword.
@@ -465,9 +524,9 @@ func (in *Interp) KeywordResults(name string) Results {
 
 // Invocation.
 
-// apply calls p with the arguments that begin at base in in.args, which it
-// removes.
-func (in *Interp) apply(p *Proc, base int) (Value, signal) {
+// arguments removes the arguments that begin at base from in.args, and returns as
+// many as p needs. They must be used before anything else is put there.
+func (in *Interp) arguments(p *Proc, base int) []Value {
 	if p.kind == kindProcedure && p.nparam < 0 {
 		// The last parameter gets a list of the remaining arguments.
 		for len(in.args)-base < p.nargs-1 {
@@ -486,19 +545,24 @@ func (in *Interp) apply(p *Proc, base int) (Value, signal) {
 		in.args = in.args[:base+n]
 	}
 	a := in.args[base:len(in.args):len(in.args)]
-	var v Value
-	var sig signal
-	if p.goProc != nil {
-		var ok bool
-		if v, ok = p.goProc(in, a); !ok {
-			sig = sigFail
-		}
-	} else {
-		v, sig = p.fn(in, a)
-	}
-	clear(in.args[base:])
 	in.args = in.args[:base]
-	return v, sig
+	return a
+}
+
+// allFrom calls p with the arguments that begin at base, and passes on its results.
+func (in *Interp) allFrom(p *Proc, base int, yield func(Value) bool) {
+	a := in.arguments(p, base)
+	switch {
+	case p.goGen != nil:
+		p.goGen(in, a)(yield)
+	case p.goProc != nil:
+		if v, ok := p.goProc(in, a); ok {
+			yield(v)
+		}
+	default:
+		v, sig := p.fn(in, a)
+		in.results(yield, v, sig)
+	}
 }
 
 // Call calls a procedure, function, or record constructor that produces at
@@ -507,7 +571,16 @@ func (in *Interp) apply(p *Proc, base int) (Value, signal) {
 func (in *Interp) Call(p *Proc, args ...Value) (Value, bool) {
 	base := len(in.args)
 	in.args = append(in.args, args...)
-	return in.outcome(in.apply(p, base))
+	if p.goGen != nil {
+		for v := range p.goGen(in, in.arguments(p, base)) {
+			return v, true
+		}
+		return Null, false
+	}
+	if p.goProc != nil {
+		return p.goProc(in, in.arguments(p, base))
+	}
+	return in.outcome(p.fn(in, in.arguments(p, base)))
 }
 
 // CallAll is like Call for a function that is a generator.
@@ -515,8 +588,7 @@ func (in *Interp) CallAll(p *Proc, args ...Value) Results {
 	return func(yield func(Value) bool) {
 		base := len(in.args)
 		in.args = append(in.args, args...)
-		v, sig := in.apply(p, base)
-		in.results(yield, v, sig)
+		in.allFrom(p, base, yield)
 	}
 }
 
@@ -554,8 +626,7 @@ func (in *Interp) Invoke(f Value, args ...Value) Results {
 				in.args[i] = in.deref(in.args[i])
 			}
 		}
-		v, sig := in.apply(p, base)
-		in.results(yield, v, sig)
+		in.allFrom(p, base, yield)
 	}
 }
 

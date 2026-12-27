@@ -17,10 +17,8 @@ import (
 
 // unsupported lists the test programs that can't be converted yet.
 var unsupported = strings.Fields(`
-	btrees case checkfpc ck coerce coexpr collate cxprimes diffwrds edge1 edge2
-	edge3 endetab errkwds errors every genqueen image large level lgint meander
-	misc nargs optimize others overflow parse pdco prefix recogn scan scan1
-	scan2 sorting subjpos tracer transmit wordcnt
+	coexpr edge1 edge2 edge3 endetab errkwds errors large lgint nargs optimize overflow tracer
+	transmit
 `)
 
 // TestPrograms converts the interpreter's test programs, and compares their
@@ -116,7 +114,7 @@ func TestPrograms(t *testing.T) {
 }
 
 func convertFile(name string) ([]byte, error) {
-	prog, procs, err := gosrc.Compile([]string{name}, gosrc.Options{})
+	prog, procs, err := gosrc.Compile([]string{name}, gosrc.Options{Source: true})
 	if err != nil {
 		return nil, err
 	}
@@ -192,21 +190,41 @@ end
 func TestUnsupported(t *testing.T) {
 	name := filepath.Join(t.TempDir(), "p.icn")
 	for code, want := range map[string]string{
-		"suspend 1":        "suspend",
-		`"a" ? move(1)`:    "string scanning",
-		"create 1":         "create",
-		"@x":               "co-expression activation",
-		"&error := 1":      "&error",
-		"x := &line":       "&line",
-		"display()":        "the function display",
-		"every !name(x)":   "the function name",
-		"x := variable":    "the function variable",
-		"write{1 to 2, 3}": "create",
+		"&error := 1":    "&error",
+		"x := &line":     "&line",
+		"display()":      "the function display",
+		"every !name(x)": "the function name",
+		"x := variable":  "the function variable",
 	} {
 		write(t, name, "procedure main(); local x; "+code+"; end\n")
 		if _, err := convertFile(name); err == nil || !strings.Contains(err.Error(), "Line 1 # "+want) ||
 			!strings.Contains(err.Error(), "can't be converted yet") {
 			t.Errorf("%s: %v", code, err)
 		}
+	}
+}
+
+// TestLink looks for the source of linked files in the program's own directory
+// and in IPATH, and for files that those link.
+func TestLink(t *testing.T) {
+	dir, lib := t.TempDir(), t.TempDir()
+	write(t, filepath.Join(dir, "p.icn"), "link one, \"two\"\nprocedure main(); one(); two(); end\n")
+	write(t, filepath.Join(dir, "one.icn"), "link p2\nprocedure one(); three(); end\n")
+	write(t, filepath.Join(lib, "two.icn"), "link one\nprocedure two(); end\n")
+	write(t, filepath.Join(lib, "p2.icn"), "procedure three(); end\n")
+	t.Setenv("LPATH", "")
+	t.Setenv("IPATH", lib)
+	src, err := convertFile(filepath.Join(dir, "p.icn"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"one", "two", "three"} {
+		if !strings.Contains(string(src), "func "+f+"(") {
+			t.Errorf("there is no function %s", f)
+		}
+	}
+	os.Remove(filepath.Join(lib, "p2.icn"))
+	if _, err := convertFile(filepath.Join(dir, "p.icn")); err == nil || !strings.Contains(err.Error(), "cannot resolve reference to file 'p2.u1'") {
+		t.Errorf("a missing file: %v", err)
 	}
 }

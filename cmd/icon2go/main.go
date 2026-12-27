@@ -67,6 +67,7 @@ func convert(names []string, opt *options) error {
 	prog, procs, err := gosrc.Compile(names, gosrc.Options{
 		Undeclared: opt.undeclared,
 		KeepAll:    strings.ContainsAny(opt.features, "as"),
+		Source:     true,
 	})
 	if err != nil {
 		return err

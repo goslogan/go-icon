@@ -20,6 +20,8 @@ type (
 	Value = rt.Value
 	// Proc is a procedure, function, or record constructor.
 	Proc = rt.Proc
+	// Results is a sequence of results.
+	Results = rt.Results
 	// Program describes a program.
 	Program = rt.GoProgram
 	// Global is a global variable.
@@ -75,6 +77,11 @@ func Fail() (Value, bool) { return Value{}, false }
 // Procedure returns a procedure. nparam is negative if the last parameter takes
 // a variable number of arguments.
 func Procedure(name string, nparam int, f rt.GoProc) *Proc { return rt.NewGoProc(name, nparam, f) }
+
+// Generator is like Procedure for a procedure that can suspend.
+func Generator(name string, nparam int, f rt.GoGenerator) *Proc {
+	return rt.NewGoGenerator(name, nparam, f)
+}
 
 // Record returns a record constructor.
 func Record(name string, fields []string, ids []int) *Proc { return rt.NewGoRecord(name, fields, ids) }

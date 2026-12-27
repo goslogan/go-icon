@@ -58,6 +58,7 @@ type line struct {
 type jumpTarget struct {
 	code  string // a statement that goes there
 	lits  int    // how many literals it is in
+	scans int    // how many scanning expressions it is in
 	label string // that the statement needs, if any
 	used  bool
 }
@@ -86,7 +87,8 @@ type goGen struct {
 	statics  map[string]map[string]string // names of static variables
 	once     map[string]string            // names of variables for initial clauses
 	decls    []string                     // for csets and keywords
-	refs     map[string]bool
+	refs     map[string]bool              // whether each procedure can return a reference
+	suspends map[string]bool              // whether it can suspend
 	changed  map[changeKey]bool
 
 	// For the current procedure.
@@ -99,17 +101,18 @@ type goGen struct {
 	temps   []string
 	lits    []*literal
 	loops   []*goLoop
-	root    *node // the statement being evaluated
+	scans   []string // the variables of scanning expressions that are being evaluated
+	root    *node    // the statement being evaluated
 	inExpr  int
 	saveRet bool // a return needs variables for its result
 }
 
 var reservedNames = []string{
-	"in", "ok", "rt", "os", "yield", "ret", "retOK", "main", "init", "program", "any", "append", "bool", "byte",
+	"in", "ok", "rt", "os", "yield", "ret", "retOK", "main", "init", "program", "suspend", "saved", "any", "append", "bool", "byte",
 	"false", "int", "len", "nil", "range", "true", "string",
 }
 
-var tempName = regexp.MustCompile(`^((t|ok|n|got|sel|alt|jump|L|cset)[0-9]+|kw[A-Z]\w*)$`)
+var tempName = regexp.MustCompile(`^((t|ok|n|got|sel|alt|jump|more|scan|L|cset)[0-9]+|kw[A-Z]\w*)$`)
 
 // goName returns a Go name for an Icon one that taken doesn't have, and adds it.
 func goName(name string, taken ...map[string]bool) string {
@@ -140,6 +143,7 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 		statics:  map[string]map[string]string{},
 		once:     map[string]string{},
 		refs:     map[string]bool{},
+		suspends: map[string]bool{},
 		changed:  map[changeKey]bool{},
 	}
 	for i, f := range prog.Fields {
@@ -186,6 +190,7 @@ func GoSource(prog *ucode.Program, procs []*Procedure, comment string) ([]byte, 
 			g.errs = append(g.errs, fmt.Errorf("procedure %s: only ucode is available, and its source is needed", p.Name))
 			continue
 		}
+		g.suspends[p.Name] = canSuspend(n)
 		g.enter(p)
 		g.variables(n, false, func(id *node) {
 			if s := g.symbol(id.str); s.global != nil {
@@ -231,7 +236,7 @@ const RuntimePackage = "github.com/goslogan/go-icon/compiled"
 
 // program writes the declarations of the program and its global variables.
 func (g *goGen) program(b *bytes.Buffer, prog *ucode.Program, globals []*goGlobal) {
-	fmt.Fprintf(b, "// program describes the Icon program to the runtime package.\nvar program = rt.Program{\nMain: rt.Procedure(\"main\", %s),\nGlobals: []rt.Global{\n", g.adapter(prog.Procs[globals[0].Index], globals[0]))
+	fmt.Fprintf(b, "// program describes the Icon program to the runtime package.\nvar program = rt.Program{\nMain: %s,\nGlobals: []rt.Global{\n", g.adapter(prog.Procs[globals[0].Index], globals[0]))
 	for _, v := range globals {
 		fmt.Fprintf(b, "{Name: %q", v.Name)
 		if v.varUsed {
@@ -239,7 +244,7 @@ func (g *goGen) program(b *bytes.Buffer, prog *ucode.Program, globals []*goGloba
 		}
 		switch v.Kind {
 		case ucode.GlobalProc:
-			fmt.Fprintf(b, ", Proc: rt.Procedure(%q, %s)", v.Name, g.adapter(prog.Procs[v.Index], v))
+			fmt.Fprintf(b, ", Proc: %s", g.adapter(prog.Procs[v.Index], v))
 		case ucode.GlobalRecord:
 			if v.callUsed {
 				fmt.Fprintf(b, ", Proc: %s", v.callName)
@@ -289,7 +294,7 @@ func recordText(r *ucode.Record) string {
 	return strings.ReplaceAll(s, "[]string(nil), []int(nil)", "nil, nil")
 }
 
-// adapter returns the arguments of rt.Procedure that follow the name.
+// adapter returns code that describes a procedure to the runtime.
 func (g *goGen) adapter(p *ucode.Proc, v *goGlobal) string {
 	args := "in"
 	for i := range p.NArgs() {
@@ -299,7 +304,11 @@ func (g *goGen) adapter(p *ucode.Proc, v *goGlobal) string {
 	if p.NArgs() == 0 {
 		a = "_"
 	}
-	return fmt.Sprintf("%d, func(in *rt.Interp, %s []rt.Value) (rt.Value, bool) { return %s(%s) }", p.NParam, a, v.callName, args)
+	kind, result := "Procedure", "(rt.Value, bool)"
+	if g.suspends[p.Name] {
+		kind, result = "Generator", "rt.Results"
+	}
+	return fmt.Sprintf("rt.%s(%q, %d, func(in *rt.Interp, %s []rt.Value) %s { return %s(%s) })", kind, p.Name, p.NParam, a, result, v.callName, args)
 }
 
 // unsupported reports the first use of something that can't be converted.
@@ -394,10 +403,23 @@ var declaration = regexp.MustCompile(`^\w+(, \w+)* := `)
 // Jumps.
 
 func (g *goGen) labelled(statement, label string) *jumpTarget {
-	return &jumpTarget{code: statement + label, label: label, lits: len(g.lits)}
+	return &jumpTarget{code: statement + label, label: label, lits: len(g.lits), scans: len(g.scans)}
+}
+
+// endScans goes back to the environment of a scanning expression, or to that of
+// the procedure's caller if n is 0.
+func (g *goGen) endScans(n int) {
+	if len(g.scans) > n {
+		g.emit("in.EndScan(&%s)", g.scans[n])
+	}
 }
 
 func (g *goGen) jump(t *jumpTarget) {
+	g.endScans(t.scans)
+	g.leave(t)
+}
+
+func (g *goGen) leave(t *jumpTarget) {
 	if t.lits == len(g.lits) {
 		t.used = true
 		g.emit("%s", t.code)
@@ -415,6 +437,7 @@ func (g *goGen) jump(t *jumpTarget) {
 }
 
 func (g *goGen) ret(value, ok string) {
+	g.endScans(0)
 	if len(g.lits) == 0 {
 		if ok == "false" {
 			g.emit("return rt.Fail()")
@@ -425,7 +448,7 @@ func (g *goGen) ret(value, ok string) {
 	}
 	g.saveRet = true
 	g.emit("ret, retOK = %s, %s", value, ok)
-	g.jump(returnTarget)
+	g.leave(returnTarget)
 }
 
 var returnTarget = &jumpTarget{code: "return ret, retOK"}
@@ -657,7 +680,7 @@ func (g *goGen) merge(one bool, w want, k func(operand), body func(k func(operan
 	g.close("")
 	for i, target := range lit.targets {
 		g.open("if jump%d == %d", lit.id, i+1)
-		g.jump(target)
+		g.leave(target)
 		g.close("")
 	}
 }
@@ -1064,18 +1087,21 @@ func (g *goGen) withResult(n *node, body func(operand)) {
 func (g *goGen) loop(n *node, result func(*node)) {
 	control, body := n.kids[1], n.kids[2]
 	op := n.kids[0].val
-	if op == tokSUSPEND {
-		g.unsupported(n, "suspend")
-		return
-	}
 	label := g.name("L")
 	l := &goLoop{result: result}
-	if op == tokEVERY {
+	if op == tokEVERY || op == tokSUSPEND {
 		next := g.name("L")
 		l.brk, l.next, l.control = g.labelled("goto ", label), g.labelled("goto ", next), true
 		g.loops = append(g.loops, l)
 		g.block(g.capture(func() {
-			g.expr(control, wantNone, func(operand) {
+			w := wantNone
+			if op == tokSUSPEND {
+				w = wantRet
+			}
+			g.expr(control, w, func(o operand) {
+				if op == tokSUSPEND {
+					g.suspend(o)
+				}
 				l.control = false
 				g.block(g.capture(func() { g.stmt(body) }), l.next)
 				l.control = true
@@ -1141,6 +1167,23 @@ func (g *goGen) loop(n *node, result func(*node)) {
 	g.emit("}")
 }
 
+// suspend writes the suspension of the procedure with a result.
+func (g *goGen) suspend(o operand) {
+	if len(g.scans) == 0 {
+		g.open("if !suspend(%s)", o.code)
+	} else {
+		// The caller has its own scanning environment.
+		o = g.hold(o)
+		more := g.name("more")
+		g.emit("in.SwitchScan(&%s)", g.scans[0])
+		g.emit("%s := suspend(%s)", more, o.code)
+		g.emit("in.SwitchScan(&%s)", g.scans[0])
+		g.open("if !%s", more)
+	}
+	g.ret("rt.Null", "false")
+	g.close("")
+}
+
 // Procedures.
 
 // enter makes p the current procedure.
@@ -1156,7 +1199,7 @@ func (g *goGen) enter(p *ucode.Proc) {
 	}
 	clear(g.changed)
 	g.out, g.depth, g.next, g.temps = nil, 0, map[string]int{}, nil
-	g.lits, g.loops, g.root, g.inExpr, g.saveRet = nil, nil, nil, 0, false
+	g.lits, g.loops, g.scans, g.root, g.inExpr, g.saveRet = nil, nil, nil, nil, 0, false
 }
 
 func (g *goGen) procedure(b *bytes.Buffer, n *node) {
@@ -1200,7 +1243,11 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 	if len(params) > 0 {
 		fmt.Fprintf(b, ", %s rt.Value", strings.Join(params, ", "))
 	}
-	b.WriteString(") (rt.Value, bool) {\nin.Enter()\ndefer in.Leave()\n")
+	if g.suspends[p.Name] {
+		b.WriteString(") rt.Results {\nreturn in.Generator(func(suspend func(rt.Value) bool) (rt.Value, bool) {\n")
+	} else {
+		b.WriteString(") (rt.Value, bool) {\nin.Enter()\ndefer in.Leave()\n")
+	}
 	if len(vars) > 0 {
 		fmt.Fprintf(b, "var %s rt.Value\n", strings.Join(vars, ", "))
 	}
@@ -1227,6 +1274,9 @@ func (g *goGen) procedure(b *bytes.Buffer, n *node) {
 			}
 		}
 	}
+	if g.suspends[p.Name] {
+		b.WriteString("})\n")
+	}
 	b.WriteString("}\n\n")
 }
 
@@ -1241,7 +1291,7 @@ var (
 const litEnd = "\x00"
 
 func declaredIn(s string) []string {
-	if strings.HasSuffix(s, "range func(yield func(rt.Value) bool) {") {
+	if strings.HasSuffix(s, " func(yield func(rt.Value) bool) {") || strings.HasSuffix(s, " rt.Results {") {
 		return nil
 	}
 	if m := declares.FindStringSubmatch(s); m != nil {

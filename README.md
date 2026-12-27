@@ -42,11 +42,11 @@ procedure. It is used in the same way as `icongo`:
 
 The result doesn't have an interpreter in it, and runs faster. **This is
 unfinished**: `icon2go` says so if a program uses something that it can't convert
-yet. That is `suspend`, string scanning with `?`, co-expressions, `&error`,
-`&trace`, `&line`, `&file`, and the functions `display`, `name`, and `variable`.
-It needs the source of every procedure, so list the files that the program links
-on the command line too. Run-time errors are reported without the line number and
-traceback.
+yet. That is `&error`, `&trace`, `&line`, `&file`, and the functions `display`,
+`name`, and `variable`. Run-time errors are reported without the line number and
+traceback. It needs the source of the files that the program links, not their
+ucode. It looks for them beside the program and in the directories of `LPATH` and
+`IPATH`.
 
 `IPATH` and `LPATH` say where to look for linked ucode files and for `$include`
 files, after the current directory. The `lib` directory next to `bin` is searched
